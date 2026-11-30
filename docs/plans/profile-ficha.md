@@ -138,7 +138,7 @@ Reglas:
       validador, admin) en `dev`, dentro de una transacción que se deshace
       (`supabase/scripts/test_profile_access.sql`). Listo: ensayo con rollback en verde, `db push` a `dev` y
       script en verde.
-- [ ] **2. Roles.** Editor de roles, pestañas por permiso, multi-rol en Usuarios y alta (`admin-create-user`,
+- [x] **2. Roles.** Editor de roles, pestañas por permiso, multi-rol en Usuarios y alta (`admin-create-user`,
       requiere desplegarla; asignar roles solo admin), solicitud de rol. Quitar `admin_set_user_role(uuid, text)`
       en una migración.
 - [ ] **3. Ficha.** Servicios y tarjetas (sin ubicación); usuario y admin. Verificación solo lectura y aviso al editar.
