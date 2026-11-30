@@ -10,6 +10,7 @@ import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import { hasAdminAccess } from '../services/adminTabs'
 import MessagesSection from './account/MessagesSection'
 import ProfileSection from './account/ProfileSection'
+import ProfileSheetSection from './account/ProfileSheetSection'
 import ProjectsSection from './account/ProjectsSection'
 import RequestsSection from './account/RequestsSection'
 import { sectionsFor } from './account/sections'
@@ -19,6 +20,7 @@ const CONTENT: Record<AccountSection, ComponentType> = {
   solicitudes: RequestsSection,
   proyectos: ProjectsSection,
   perfil: ProfileSection,
+  ficha: ProfileSheetSection,
 }
 
 function Panel() {

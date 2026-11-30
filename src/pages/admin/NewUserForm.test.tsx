@@ -68,6 +68,22 @@ describe('NewUserForm', () => {
     expect(onCreated).toHaveBeenCalled()
   })
 
+  it('offers to fill the new profile to who may edit profiles', async () => {
+    setup()
+    await userEvent.type(screen.getByLabelText('Correo'), 'ana@b.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear usuario' }))
+    expect(await screen.findByRole('link', { name: 'Completar ficha' })).toHaveAttribute('href', '#/admin/usuarios/u9')
+  })
+
+  it('does not offer it without that permission', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    setup()
+    await userEvent.type(screen.getByLabelText('Correo'), 'ana@b.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear usuario' }))
+    await screen.findByRole('region', { name: 'Usuario creado' })
+    expect(screen.queryByRole('link', { name: 'Completar ficha' })).not.toBeInTheDocument()
+  })
+
   it('only lets admins choose roles', async () => {
     vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
     setup()

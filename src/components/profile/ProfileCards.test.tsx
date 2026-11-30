@@ -1,0 +1,155 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const svc = vi.hoisted(() => ({
+  canEditProfile: vi.fn(),
+  getProfileDetails: vi.fn(),
+  updateProfileDetails: vi.fn(),
+  getSkillChoices: vi.fn(),
+  setUserSkills: vi.fn(),
+  getTrainingChoices: vi.fn(),
+  setUserTrainings: vi.fn(),
+  listBackers: vi.fn(),
+  addBacker: vi.fn(),
+  updateBacker: vi.fn(),
+  deleteBacker: vi.fn(),
+  getVerificationStates: vi.fn(),
+}))
+vi.mock('../../services/profileDetails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/profileDetails')>()),
+  ...svc,
+}))
+
+import ProfileCards from './ProfileCards'
+
+const SKILLS = [
+  { id: 'm1', category: 'manual', nameEs: 'Plomería', nameEn: 'Plumbing', active: true },
+  { id: 'm2', category: 'manual', nameEs: 'Herrería', nameEn: 'Smithing', active: false },
+  { id: 's1', category: 'spiritual', nameEs: 'Enseñar', nameEn: 'Teaching', active: true },
+]
+const backer = (n: number) => ({ id: `b${n}`, kind: 'church', name: `Iglesia ${n}`, phone: '123', email: '' })
+
+beforeEach(() => {
+  Object.values(svc).forEach((f) => f.mockReset().mockResolvedValue(undefined))
+  svc.canEditProfile.mockResolvedValue(true)
+  svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: '', homeDescription: '' })
+  svc.getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: [] })
+  svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [] })
+  svc.listBackers.mockResolvedValue([])
+  svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
+})
+
+const card = async (name: string) => {
+  const form = await screen.findByRole('form', { name })
+  return within(form)
+}
+const save = (form: ReturnType<typeof within>) => userEvent.click(form.getByRole('button', { name: 'Guardar' }))
+
+describe('ProfileCards', () => {
+  it('saves only what changed in the testimony card', async () => {
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Tipo y testimonio')
+    await userEvent.click(form.getByRole('radio', { name: 'Familia' }))
+    await save(form)
+    expect(svc.updateProfileDetails).toHaveBeenCalledWith('u1', { household: 'family' })
+    expect(await form.findByRole('status')).toHaveTextContent('Cambios guardados')
+    // Read once on opening and once after saving: with the testimony unchanged there is nothing to warn about.
+    await waitFor(() => expect(svc.getVerificationStates).toHaveBeenCalledTimes(2))
+  })
+
+  it('warns before saving over a verified testimony', async () => {
+    svc.getVerificationStates.mockResolvedValue({ testimony: 'verified', spiritual_skills: 'none' })
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Tipo y testimonio')
+    await userEvent.type(form.getByLabelText('Testimonio'), ' y después ')
+    await save(form)
+    expect(await form.findByRole('alert')).toHaveTextContent('pendiente de nueva validación')
+    await userEvent.click(form.getByRole('button', { name: 'Cancelar' }))
+    expect(svc.updateProfileDetails).not.toHaveBeenCalled()
+
+    await save(form)
+    await userEvent.click(await form.findByRole('button', { name: 'Guardar de todos modos' }))
+    expect(svc.updateProfileDetails).toHaveBeenCalledWith('u1', { testimony: 'Antes y después' })
+    // The status card reads again.
+    await waitFor(() => expect(svc.getVerificationStates).toHaveBeenCalledTimes(4))
+  })
+
+  it('saves the changed skill category and never offers an inactive skill', async () => {
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Habilidades')
+    expect(form.queryByRole('checkbox', { name: 'Herrería' })).not.toBeInTheDocument()
+    await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
+    await save(form)
+    await form.findByRole('status')
+    expect(svc.setUserSkills.mock.calls).toEqual([['u1', 'manual', ['m1']]])
+  })
+
+  it('warns before changing verified spiritual skills', async () => {
+    svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'verified' })
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Habilidades')
+    await userEvent.click(form.getByRole('checkbox', { name: 'Enseñar' }))
+    await save(form)
+    expect(await form.findByRole('button', { name: 'Guardar de todos modos' })).toBeInTheDocument()
+    expect(svc.setUserSkills).not.toHaveBeenCalled()
+  })
+
+  it('refuses a country that is not on the list, and saves the list spelling', async () => {
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Origen')
+    const country = form.getByRole('combobox', { name: 'País de origen' })
+    await userEvent.type(country, 'Narnia')
+    await save(form)
+    expect(form.getByRole('alert')).toHaveTextContent('Elige un país de la lista')
+    expect(svc.updateProfileDetails).not.toHaveBeenCalled()
+    await userEvent.clear(country)
+    await userEvent.type(country, 'mexico')
+    await userEvent.tab()
+    await save(form)
+    expect(svc.updateProfileDetails).toHaveBeenCalledWith('u1', { homeCountry: 'México' })
+  })
+
+  it('asks a new reference for a phone or an email', async () => {
+    render(<ProfileCards userId="u1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar respaldo' }))
+    const form = await card('Nuevo respaldo')
+    await userEvent.type(form.getByLabelText('Nombre'), 'Casa')
+    await save(form)
+    expect(form.getByRole('alert')).toHaveTextContent('Escribe un teléfono o un correo')
+    await userEvent.type(form.getByLabelText('Correo'), 'c@b.com')
+    await save(form)
+    expect(svc.addBacker).toHaveBeenCalledWith('u1', { kind: 'church', name: 'Casa', phone: '', email: 'c@b.com' })
+    await waitFor(() => expect(svc.listBackers).toHaveBeenCalledTimes(2))
+  })
+
+  it('stops at five references and asks before deleting one', async () => {
+    svc.listBackers.mockResolvedValue([1, 2, 3, 4, 5].map(backer))
+    render(<ProfileCards userId="u1" />)
+    await screen.findByText('Iglesia 5')
+    expect(screen.queryByRole('button', { name: 'Agregar respaldo' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
+    expect(svc.deleteBacker).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+    expect(svc.deleteBacker).toHaveBeenCalledWith('b1')
+  })
+
+  it('shows the verification states', async () => {
+    svc.getVerificationStates.mockResolvedValue({ testimony: 'verified', spiritual_skills: 'outdated' })
+    render(<ProfileCards userId="u1" />)
+    const region = await screen.findByRole('region', { name: 'Estado de validación' })
+    expect(await within(region).findByText('Validado')).toBeInTheDocument()
+    expect(within(region).getByText('Pendiente de nueva validación')).toBeInTheDocument()
+    expect(within(region).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('is read only for who may not edit', async () => {
+    svc.canEditProfile.mockResolvedValue(false)
+    svc.listBackers.mockResolvedValue([backer(1)])
+    render(<ProfileCards userId="u1" />)
+    await screen.findByText('Iglesia 1')
+    expect(screen.getByText(/Solo lectura/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('Testimonio')).toBeDisabled()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+})

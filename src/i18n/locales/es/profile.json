@@ -1,0 +1,72 @@
+{
+  "loading": "Cargando…",
+  "retry": "Reintentar",
+  "readOnly": "Solo lectura: no puedes editar esta ficha.",
+  "save": "Guardar",
+  "saving": "Guardando…",
+  "saved": "Cambios guardados",
+  "cancel": "Cancelar",
+  "revalidate": "Esto ya está validado. Si guardas, quedará pendiente de nueva validación.",
+  "saveAnyway": "Guardar de todos modos",
+  "testimony": {
+    "title": "Tipo y testimonio",
+    "household": "Participo como",
+    "person": "Persona",
+    "family": "Familia",
+    "label": "Testimonio"
+  },
+  "origin": {
+    "title": "Origen",
+    "country": "País de origen",
+    "countries": "Países",
+    "description": "Descripción del origen",
+    "invalidCountry": "Elige un país de la lista"
+  },
+  "skills": {
+    "title": "Habilidades",
+    "manual": "Manuales",
+    "spiritual": "Espirituales",
+    "none": "No hay opciones en el catálogo."
+  },
+  "trainings": {
+    "title": "Capacitación"
+  },
+  "backers": {
+    "title": "Respaldos",
+    "hint": "Hasta {{max}}, cada uno con teléfono o correo.",
+    "none": "Aún no hay respaldos.",
+    "add": "Agregar respaldo",
+    "formNew": "Nuevo respaldo",
+    "kind": "Tipo",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "nameRequired": "Escribe el nombre",
+    "contactRequired": "Escribe un teléfono o un correo",
+    "edit": "Editar",
+    "editAria": "Editar el respaldo {{name}}",
+    "remove": "Eliminar",
+    "confirmRemove": "Sí, eliminar",
+    "kinds": {
+      "ministry": "Ministerio",
+      "church": "Iglesia",
+      "pastor": "Pastor",
+      "person": "Persona",
+      "other": "Otro"
+    }
+  },
+  "verification": {
+    "title": "Estado de validación",
+    "testimony": "Testimonio",
+    "spiritual_skills": "Habilidades espirituales",
+    "verified": "Validado",
+    "outdated": "Pendiente de nueva validación",
+    "none": "Sin validar"
+  },
+  "view": {
+    "back": "Volver a usuarios",
+    "title": "Ficha de {{name}}",
+    "noName": "usuario sin nombre",
+    "notFound": "No se encontró este usuario."
+  }
+}

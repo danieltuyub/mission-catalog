@@ -1,0 +1,188 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLoad } from '../../hooks/useLoad'
+import { ghostButton, inputClass, primaryButton } from '../../pages/admin/styles'
+import { ConfirmButton } from '../../pages/admin/ui'
+import {
+  BACKER_KINDS,
+  MAX_BACKERS,
+  addBacker,
+  deleteBacker,
+  listBackers,
+  updateBacker,
+  type Backer,
+  type BackerInput,
+} from '../../services/profileDetails'
+import FormSelect from '../FormSelect'
+import { Card, ErrorText, Loaded, type CardProps } from './ui'
+import { useCardSave } from './useCardSave'
+
+const EMPTY: BackerInput = { kind: 'church', name: '', phone: '', email: '' }
+
+function BackerForm({
+  label,
+  initial,
+  write,
+  onDone,
+  onCancel,
+}: {
+  label: string
+  initial: BackerInput
+  write: (backer: BackerInput) => Promise<void>
+  onDone: () => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation('profile')
+  const [backer, setBacker] = useState(initial)
+  const status = useCardSave()
+  const set = (changes: Partial<BackerInput>) => setBacker({ ...backer, ...changes })
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!backer.name.trim()) return status.fail(t('backers.nameRequired'))
+    if (!backer.phone.trim() && !backer.email.trim()) return status.fail(t('backers.contactRequired'))
+    void status.save({
+      write: async () => {
+        await write(backer)
+        onDone()
+      },
+    })
+  }
+
+  const fields = [
+    { key: 'name', type: 'text', max: 150 },
+    { key: 'phone', type: 'tel', max: 40 },
+    { key: 'email', type: 'email', max: 200 },
+  ] as const
+
+  return (
+    <form noValidate aria-label={label} onSubmit={submit} className="space-y-3 rounded-md bg-stone-50 p-3">
+      <fieldset disabled={status.saving} className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm text-gray-700">
+          {t('backers.kind')}
+          <FormSelect
+            value={backer.kind}
+            onChange={(e) => set({ kind: e.target.value as BackerInput['kind'] })}
+            className={`${inputClass} mt-1 w-full bg-white`}
+          >
+            {BACKER_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`backers.kinds.${k}`)}
+              </option>
+            ))}
+          </FormSelect>
+        </label>
+        {fields.map((f) => (
+          <label key={f.key} className="block text-sm text-gray-700">
+            {t(`backers.${f.key}`)}
+            <input
+              type={f.type}
+              maxLength={f.max}
+              value={backer[f.key]}
+              onChange={(e) => set({ [f.key]: e.target.value })}
+              className={`${inputClass} mt-1 w-full bg-white`}
+            />
+          </label>
+        ))}
+      </fieldset>
+      {status.error && <ErrorText>{status.error}</ErrorText>}
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} disabled={status.saving} className={ghostButton}>
+          {t('cancel')}
+        </button>
+        <button type="submit" disabled={status.saving} className={primaryButton}>
+          {status.saving ? t('saving') : t('save')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers: Backer[]; reload: () => void }) {
+  const { t } = useTranslation('profile')
+  /** The backer open in the form: an id, or `new`. */
+  const [editing, setEditing] = useState<string | null>(null)
+  const removal = useCardSave()
+
+  const done = () => {
+    setEditing(null)
+    reload()
+  }
+  const remove = (id: string) =>
+    void removal.save({
+      write: async () => {
+        await deleteBacker(id)
+        reload()
+      },
+    })
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-stone-500">{t('backers.hint', { max: MAX_BACKERS })}</p>
+      {backers.length === 0 && <p className="text-sm text-stone-500">{t('backers.none')}</p>}
+      <ul className="divide-y divide-stone-100">
+        {backers.map((b) => (
+          <li key={b.id} className="py-3">
+            {editing === b.id ? (
+              <BackerForm
+                label={t('backers.editAria', { name: b.name })}
+                initial={b}
+                write={(next) => updateBacker(b.id, next)}
+                onDone={done}
+                onCancel={() => setEditing(null)}
+              />
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-brand-primary">{b.name}</p>
+                  <p className="text-sm text-stone-500">{[t(`backers.kinds.${b.kind}`), b.phone, b.email].filter(Boolean).join(' · ')}</p>
+                </div>
+                {!readOnly && (
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setEditing(b.id)} aria-label={t('backers.editAria', { name: b.name })} className={ghostButton}>
+                      {t('backers.edit')}
+                    </button>
+                    <ConfirmButton
+                      label={t('backers.remove')}
+                      confirmLabel={t('backers.confirmRemove')}
+                      disabled={removal.saving}
+                      onConfirm={() => remove(b.id)}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {removal.error && <ErrorText>{removal.error}</ErrorText>}
+      {!readOnly &&
+        (editing === 'new' ? (
+          <BackerForm
+            label={t('backers.formNew')}
+            initial={EMPTY}
+            write={(next) => addBacker(userId, next)}
+            onDone={done}
+            onCancel={() => setEditing(null)}
+          />
+        ) : (
+          backers.length < MAX_BACKERS && (
+            <button type="button" onClick={() => setEditing('new')} className={ghostButton}>
+              {t('backers.add')}
+            </button>
+          )
+        ))}
+    </div>
+  )
+}
+
+/** Up to five people or churches who can speak for the user. Changing them drops no verification. */
+export default function BackersCard(props: CardProps) {
+  const { t } = useTranslation('profile')
+  const state = useLoad(listBackers, props.userId)
+  return (
+    <Card title={t('backers.title')}>
+      <Loaded state={state}>{(backers) => <BackerList {...props} backers={backers} reload={state.reload} />}</Loaded>
+    </Card>
+  )
+}

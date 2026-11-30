@@ -57,5 +57,9 @@
   "roleInUse": "A role someone holds cannot be deleted.",
   "loadMyRoleRequests": "Your roles could not be loaded. Try again.",
   "roleRequestPending": "You already have a role request waiting.",
-  "roleRequestFailed": "The request could not be sent. Try again."
+  "roleRequestFailed": "The request could not be sent. Try again.",
+  "loadProfileDetails": "The profile could not be loaded. Try again.",
+  "profileDenied": "You are not allowed to edit this profile.",
+  "tooManyBackers": "You reached the maximum number of references.",
+  "invalidChoice": "One of the options is no longer available. Reload the page."
 }

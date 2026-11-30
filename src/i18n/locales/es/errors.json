@@ -57,5 +57,9 @@
   "roleInUse": "No se puede eliminar un rol que alguien tiene asignado.",
   "loadMyRoleRequests": "No se pudieron cargar tus roles. Inténtalo de nuevo.",
   "roleRequestPending": "Ya tienes una solicitud de rol pendiente.",
-  "roleRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
+  "roleRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+  "loadProfileDetails": "No se pudo cargar la ficha. Inténtalo de nuevo.",
+  "profileDenied": "No tienes permiso para editar esta ficha.",
+  "tooManyBackers": "Ya llegaste al máximo de respaldos.",
+  "invalidChoice": "Una de las opciones ya no está disponible. Recarga la página."
 }

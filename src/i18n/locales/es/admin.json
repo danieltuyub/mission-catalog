@@ -21,6 +21,8 @@
   "yesDelete": "Sí, eliminar",
   "error": "Error",
   "users": {
+    "profile": "Ficha",
+    "profileAria": "Ver la ficha de {{name}}",
     "search": "Buscar usuario",
     "none": "Ningún usuario coincide con la búsqueda.",
     "new": "Nuevo usuario",
@@ -52,6 +54,7 @@
     "languageNone": "Sin definir"
   },
   "newUser": {
+    "completeProfile": "Completar ficha",
     "title": "Nuevo usuario",
     "email": "Correo",
     "firstName": "Nombre",

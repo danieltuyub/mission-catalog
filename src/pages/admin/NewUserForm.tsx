@@ -5,7 +5,7 @@ import { useRoles } from '../../hooks/useRoles'
 import { createUser } from '../../services/adminUsers'
 import { MIN_PASSWORD_LENGTH } from '../../services/accountService'
 import { generatePassword } from '../../services/passwords'
-import { isAdmin } from '../../services/permissions'
+import { can, isAdmin } from '../../services/permissions'
 import { BASE_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import RoleCheckboxes from './RoleCheckboxes'
@@ -27,13 +27,15 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
   const [lastName, setLastName] = useState('')
   const [selected, setSelected] = useState<string[]>([BASE_ROLE])
   // Only admins hand out roles: anyone else creates plain accounts.
-  const canAssign = isAdmin(useAuth())
+  const auth = useAuth()
+  const canAssign = isAdmin(auth)
+  const canFillProfile = can(auth, 'profiles.edit_any')
   const { roles } = useRoles()
   const [password, setPassword] = useState(() => generatePassword())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // After creating: what to hand over. The password is not stored anywhere else.
-  const [created, setCreated] = useState<{ email: string; password: string } | null>(null)
+  const [created, setCreated] = useState<{ id: string; email: string; password: string } | null>(null)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -42,8 +44,8 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setSaving(true)
     setError(null)
     try {
-      await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), roles: selected, password })
-      setCreated({ email: email.trim(), password })
+      const id = await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), roles: selected, password })
+      setCreated({ id, email: email.trim(), password })
       onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : t('newUser.failed'))
@@ -98,6 +100,11 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           <button type="button" onClick={another} className={ghostButton}>
             {t('newUser.another')}
           </button>
+          {canFillProfile && (
+            <a href={`#/admin/usuarios/${created.id}`} className={ghostButton}>
+              {t('newUser.completeProfile')}
+            </a>
+          )}
         </div>
       </section>
     )

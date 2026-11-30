@@ -1,0 +1,89 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLoad } from '../../hooks/useLoad'
+import { currentLanguage } from '../../i18n'
+import {
+  SKILL_CATEGORIES,
+  getSkillChoices,
+  getVerificationStates,
+  setUserSkills,
+  type Choices,
+  type Skill,
+  type SkillCategory,
+} from '../../services/profileDetails'
+import { Card, CheckList, Loaded, SaveBar, type CardProps } from './ui'
+import { useCardSave } from './useCardSave'
+
+type Props = CardProps & { onSaved: () => void }
+
+function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: Choices<Skill> }) {
+  const { t } = useTranslation('profile')
+  const [saved, setSaved] = useState(initial.selected)
+  const [selected, setSelected] = useState(initial.selected)
+  const status = useCardSave()
+
+  const ofCategory = (ids: string[], category: SkillCategory) =>
+    ids.filter((id) => initial.catalog.some((s) => s.id === id && s.category === category))
+  const changed = (category: SkillCategory) => {
+    const before = ofCategory(saved, category)
+    const after = ofCategory(selected, category)
+    return before.length !== after.length || after.some((id) => !before.includes(id))
+  }
+
+  function submit(confirmed: boolean) {
+    void status.save({
+      needsWarning:
+        !confirmed && changed('spiritual')
+          ? async () => (await getVerificationStates(userId)).spiritual_skills === 'verified'
+          : undefined,
+      write: async () => {
+        for (const category of SKILL_CATEGORIES.filter(changed)) {
+          const ids = ofCategory(selected, category)
+          await setUserSkills(userId, category, ids)
+          // Kept per category: the next one may fail.
+          setSaved((now) => [...now.filter((id) => !ofCategory(now, category).includes(id)), ...ids])
+          onSaved()
+        }
+      },
+    })
+  }
+
+  return (
+    <form
+      noValidate
+      aria-label={t('skills.title')}
+      className="space-y-4"
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault()
+        submit(false)
+      }}
+    >
+      <fieldset disabled={readOnly || status.saving} className="space-y-4">
+        {SKILL_CATEGORIES.map((category) => (
+          <CheckList
+            key={category}
+            legend={t(`skills.${category}`)}
+            // An inactive skill can be kept, never added.
+            options={initial.catalog
+              .filter((s) => s.category === category && (s.active || saved.includes(s.id)))
+              .map((s) => ({ id: s.id, label: currentLanguage() === 'en' ? s.nameEn : s.nameEs }))}
+            selected={selected}
+            onChange={setSelected}
+          />
+        ))}
+      </fieldset>
+      {!readOnly && <SaveBar status={status} onConfirm={() => submit(true)} />}
+    </form>
+  )
+}
+
+/** Manual and spiritual skills, from the catalog. */
+export default function SkillsCard(props: Props) {
+  const { t } = useTranslation('profile')
+  const state = useLoad(getSkillChoices, props.userId)
+  return (
+    <Card title={t('skills.title')}>
+      <Loaded state={state}>{(choices) => <SkillsForm {...props} initial={choices} />}</Loaded>
+    </Card>
+  )
+}

@@ -21,6 +21,8 @@
   "yesDelete": "Yes, delete",
   "error": "Error",
   "users": {
+    "profile": "Profile",
+    "profileAria": "See the profile of {{name}}",
     "search": "Search user",
     "none": "No user matches the search.",
     "new": "New user",
@@ -52,6 +54,7 @@
     "languageNone": "Not set"
   },
   "newUser": {
+    "completeProfile": "Complete profile",
     "title": "New user",
     "email": "Email",
     "firstName": "First name",

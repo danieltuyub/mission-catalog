@@ -5,14 +5,16 @@ import FormSelect from '../../components/FormSelect'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
 import { useRoles } from '../../hooks/useRoles'
+import { useAdminUserId } from '../../hooks/useRoute'
 import { useUsers } from '../../hooks/useUsers'
 import { LANGUAGES, LANGUAGE_NAMES, isLanguage, type Language } from '../../i18n'
 import { INDEFINITE, blockState, setUserBan, setUserLanguage, setUserRoles, updateUserName, userLabel, type AdminUser } from '../../services/adminUsers'
-import { isAdmin } from '../../services/permissions'
+import { hasProfileAccess, isAdmin } from '../../services/permissions'
 import { ADMIN_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import NewUserForm from './NewUserForm'
 import RoleCheckboxes from './RoleCheckboxes'
+import UserProfileView from './UserProfileView'
 import { Empty, LoadError, Loading, SearchBox } from './ui'
 import { card, dateFormat, ghostButton, inputClass, matches, primaryButton } from './styles'
 
@@ -142,8 +144,22 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
   )
 }
 
-/** "Usuarios": create accounts, edit names, block accounts and, for admins, assign roles. Admin accounts are theirs to edit. */
+/** "Usuarios": the list, or one user's profile over it. The list stays mounted: what it holds survives the visit. */
 export default function UsersSection() {
+  const requested = useAdminUserId()
+  const profileId = hasProfileAccess(useAuth()) ? requested : null
+  return (
+    <>
+      {profileId && <UserProfileView key={profileId} userId={profileId} />}
+      <div hidden={!!profileId}>
+        <UserList />
+      </div>
+    </>
+  )
+}
+
+/** Create accounts, edit names, block accounts and, for admins, assign roles. Admin accounts are theirs to edit. */
+function UserList() {
   const { t } = useTranslation('admin')
   const blockText = useBlockText()
   const auth = useAuth()
@@ -223,17 +239,24 @@ export default function UsersSection() {
                       </span>
                     ))}
                   </div>
-                  {editable && (
-                    <button
-                      type="button"
-                      aria-expanded={editing === u.id}
-                      aria-label={t('users.editAria', { name: userLabel(u) })}
-                      onClick={() => setEditing(editing === u.id ? null : u.id)}
-                      className={`${ghostButton} col-start-2 row-start-1 sm:order-3`}
-                    >
-                      {t('edit')}
-                    </button>
-                  )}
+                  <div className="col-start-2 row-start-1 flex gap-2 sm:order-3">
+                    {hasProfileAccess(auth) && (
+                      <a href={`#/admin/usuarios/${u.id}`} aria-label={t('users.profileAria', { name: userLabel(u) })} className={ghostButton}>
+                        {t('users.profile')}
+                      </a>
+                    )}
+                    {editable && (
+                      <button
+                        type="button"
+                        aria-expanded={editing === u.id}
+                        aria-label={t('users.editAria', { name: userLabel(u) })}
+                        onClick={() => setEditing(editing === u.id ? null : u.id)}
+                        className={ghostButton}
+                      >
+                        {t('edit')}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <Collapsible open={editable && editing === u.id}>
                   <UserEditor

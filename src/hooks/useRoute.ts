@@ -64,7 +64,7 @@ export function useIsNewProject(): boolean {
 }
 
 /** Sections of the account area, `#/cuenta/<section>`. */
-export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil'] as const
+export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil', 'ficha'] as const
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]
 
 /** Section of `#/cuenta/<section>`; null on `#/cuenta`, on an unknown section or on any other route. */
@@ -122,6 +122,19 @@ export function useAdminSection(): AdminSection | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section] = segments()
     return name === 'admin' ? (ADMIN_SECTIONS.find((s) => s === section) ?? null) : null
+  })
+}
+
+/** `#/admin/usuarios/<id>` -> the user whose profile is open; null otherwise. */
+export function useAdminUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'usuarios' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
   })
 }
 

@@ -150,6 +150,18 @@ beforeEach(() => {
   window.location.hash = '#/admin/proyectos'
 })
 
+describe('UsersSection profiles', () => {
+  it('links each user to their profile, only for who may read profiles', async () => {
+    const { unmount } = render(<UsersSection />)
+    expect(await screen.findByRole('link', { name: 'Ver la ficha de Ana Paz' })).toHaveAttribute('href', '#/admin/usuarios/u1')
+    unmount()
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    render(<UsersSection />)
+    await screen.findByText('Ana Paz')
+    expect(screen.queryByRole('link', { name: 'Ver la ficha de Ana Paz' })).not.toBeInTheDocument()
+  })
+})
+
 describe('UsersSection new user', () => {
   it('opens the form from the button, and reloads the list once the user is created', async () => {
     render(<UsersSection />)

@@ -141,7 +141,7 @@ Reglas:
 - [x] **2. Roles.** Editor de roles, pestañas por permiso, multi-rol en Usuarios y alta (`admin-create-user`,
       requiere desplegarla; asignar roles solo admin), solicitud de rol. Quitar `admin_set_user_role(uuid, text)`
       en una migración.
-- [ ] **3. Ficha.** Servicios y tarjetas (sin ubicación); usuario y admin. Verificación solo lectura y aviso al editar.
+- [x] **3. Ficha.** Servicios y tarjetas (sin ubicación); usuario y admin. Verificación solo lectura y aviso al editar.
 - [ ] **4. Catálogos.** Alta, edición, orden, desactivar.
 - [ ] **5. Verificación.** Botones, pendientes y chip.
 - [ ] **6. Pin del usuario.** Tarjeta de ubicación, aprobación y mapa. Las listas y contadores actuales de
