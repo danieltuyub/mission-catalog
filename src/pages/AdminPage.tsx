@@ -72,7 +72,7 @@ export default function AdminPage() {
       <PageHeader title={t('title')}>
         <BackLink href="#/cuenta">{t('title', { ns: 'account' })}</BackLink>
       </PageHeader>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 lg:grid-cols-[3.5rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="lg:flex lg:gap-6">
         <AdminNav
           tabs={tabs}
           current={section}
@@ -81,7 +81,7 @@ export default function AdminPage() {
             contacto: { count: unreadContacts, label: t('pendingContacts', { count: unreadContacts }) },
           }}
         />
-        <div className="min-w-0">{Content ? <Content /> : <HomeSection pending={pending} unreadContacts={unreadContacts} />}</div>
+        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} unreadContacts={unreadContacts} />}</div>
       </div>
     </div>
   )

@@ -354,6 +354,8 @@
     "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo"
   },
   "menu": {
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú",
     "groups": {
       "revision": "Revisión",
       "contenido": "Contenido",

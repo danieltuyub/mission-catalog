@@ -354,6 +354,8 @@
     "moveAria": "Move {{name}}: drag it or use the up and down arrows"
   },
   "menu": {
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
     "groups": {
       "revision": "Review",
       "contenido": "Content",

@@ -28,6 +28,14 @@ function Camera({ pins, selected, visible }: { pins: MapPin[]; selected: LatLngT
     if (visible) map.invalidateSize()
   }, [map, visible])
 
+  // The space around the map changes without the window resizing (the admin menu folding).
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+
   // The pins in view (the list's filters) change: show them all.
   useEffect(() => {
     if (pins.length > 0) map.fitBounds(L.latLngBounds(pins.map((p) => p.position)), { padding: [40, 40], maxZoom: 12 })

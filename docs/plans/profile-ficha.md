@@ -128,7 +128,7 @@ Reglas:
 - Admin: `#/admin/roles` (lista, alta y permisos por casillas), `#/admin/usuarios/<id>`, `#/admin/catalogos`, `#/admin/validaciones`; solicitudes de rol y de pin en
   `#/admin/solicitudes`. Roles como casillas en Usuarios y en el alta.
 - Cada quien ve solo las pestañas que sus permisos permiten.
-- Panel admin: menú lateral con iconos y grupos (botón en móvil, solo iconos en pantallas medianas) e `#/admin/inicio`
+- Panel admin: menú lateral con iconos y grupos (botón en móvil; plegable a solo iconos, se recuerda) e `#/admin/inicio`
   (pendientes y actividad). Catálogos: lista agrupada junto a la tabla, `#/admin/catalogos/<catálogo>`.
 - Alta por admin: al crear ofrece "Completar ficha".
 - Textos es/en; países con `countries.ts`.

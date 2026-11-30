@@ -11,6 +11,7 @@ const PATHS = {
   contacto: 'M3 6h18v12H3zM3 7l9 6 9-6',
   auditoria: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
   // Actions.
+  collapse: 'M11 7l-5 5 5 5M18 7l-5 5 5 5',
   down: 'M6 9l6 6 6-6',
   edit: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4',
   plus: 'M12 5v14M5 12h14',
