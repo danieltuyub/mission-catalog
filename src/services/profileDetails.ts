@@ -184,7 +184,7 @@ export async function deleteBacker(id: string): Promise<void> {
   expectRow(await supabase.from('profile_backers').delete().eq('id', id).select('id'))
 }
 
-// --- Verifications (read only here) -----------------------------------------------------------
+// --- Verifications ----------------------------------------------------------------------------
 
 export async function getVerificationStates(userId: string): Promise<Record<Subject, VerificationState>> {
   const { data, error } = await supabase.from('profile_verifications').select('subject, invalidated_at').eq('user_id', userId)
@@ -196,4 +196,31 @@ export async function getVerificationStates(userId: string): Promise<Record<Subj
     return history.length > 0 ? 'outdated' : 'none'
   }
   return { testimony: stateOf('testimony'), spiritual_skills: stateOf('spiritual_skills') }
+}
+
+/** When each verifiable content last changed, exactly as the database wrote it; null if never. */
+export type ContentDates = Record<Subject, string | null>
+
+export async function getContentDates(userId: string): Promise<ContentDates> {
+  const { data, error } = await supabase
+    .from('profile_details')
+    .select('testimony_updated_at, spiritual_skills_updated_at')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error || !data) throw loadError()
+  const row = data as { testimony_updated_at: string | null; spiritual_skills_updated_at: string | null }
+  return { testimony: row.testimony_updated_at, spiritual_skills: row.spiritual_skills_updated_at }
+}
+
+/** The content is not the one the verifier read: nothing was written. */
+export class ContentChangedError extends Error {}
+
+/** Gives or removes a verification. `seen` is the content's date as the verifier read it. */
+export async function verifyProfile(userId: string, subject: Subject, verified: boolean, seen: string | null): Promise<void> {
+  const { error } = await supabase.rpc('verify_profile', { target: userId, subject, verified, seen_updated_at: seen })
+  if (!error) return
+  if (error.message.includes('content_changed')) throw new ContentChangedError(tError('verifyContentChanged'))
+  if (error.message.includes('empty_content')) throw new Error(tError('verifyEmpty'))
+  if (error.message.includes('own_profile')) throw new Error(tError('verifyOwn'))
+  throw new Error(tError(error.code === '42501' ? 'verifyDenied' : 'actionFailed'))
 }

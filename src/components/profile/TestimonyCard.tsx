@@ -13,7 +13,8 @@ import {
 import { Card, Loaded, SaveBar, type CardProps } from './ui'
 import { useCardSave } from './useCardSave'
 
-type Props = CardProps & { onSaved: () => void }
+/** `testimonyChanged`: false when only the household was saved. */
+type Props = CardProps & { onSaved: (testimonyChanged: boolean) => void }
 
 function TestimonyForm({ userId, readOnly, onSaved, initial }: Props & { initial: ProfileDetails }) {
   const { t } = useTranslation('profile')
@@ -38,7 +39,7 @@ function TestimonyForm({ userId, readOnly, onSaved, initial }: Props & { initial
         await updateProfileDetails(userId, changes)
         setSaved({ ...saved, ...changes })
         setTestimony(text)
-        onSaved()
+        onSaved(changes.testimony !== undefined)
       },
     })
   }

@@ -145,7 +145,7 @@ Reglas:
       en una migración.
 - [x] **3. Ficha.** Servicios y tarjetas (sin ubicación); usuario y admin. Verificación solo lectura y aviso al editar.
 - [x] **4. Catálogos.** Alta, edición, orden, desactivar.
-- [ ] **5. Verificación.** Botones, pendientes y chip.
+- [x] **5. Verificación.** Botones, pendientes y chip.
 - [ ] **6. Pin del usuario.** Tarjeta de ubicación, aprobación y mapa. Las listas y contadores actuales de
       solicitudes deben separar las de ficha (`profile_user_id`).
 - [ ] **7. Filtros en Usuarios.**

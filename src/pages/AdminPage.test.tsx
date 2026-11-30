@@ -14,6 +14,8 @@ vi.mock('../services/roleRequests', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/roleRequests')>()),
   countPendingRoleRequests,
 }))
+const listPendingVerifications = vi.hoisted(() => vi.fn())
+vi.mock('../services/verifications', () => ({ listPendingVerifications, getProfileNames: vi.fn() }))
 // The sections have their own tests: here only the shell.
 vi.mock('./admin/HomeSection', () => ({ default: () => <p>sección inicio</p> }))
 vi.mock('./admin/RequestsPanel', () => ({ default: () => <p>sección solicitudes</p> }))
@@ -29,6 +31,7 @@ beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   svc.countPendingRequests.mockReset().mockResolvedValue(0)
   countPendingRoleRequests.mockReset().mockResolvedValue(0)
+  listPendingVerifications.mockReset().mockResolvedValue([])
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -46,11 +49,11 @@ describe('AdminPage', () => {
     expect(window.location.hash).toBe('#/admin/inicio')
   })
 
-  it('lists the ten sections and marks the current one', () => {
+  it('lists the eleven sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(10)
+    expect(nav.querySelectorAll('a')).toHaveLength(11)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
   })
@@ -68,6 +71,15 @@ describe('AdminPage', () => {
     window.location.hash = '#/admin/solicitudes'
     render(<AdminPage />)
     expect(await screen.findByLabelText('5 pendientes')).toBeInTheDocument()
+  })
+
+  it('badges the profiles waiting for a verification, for validators', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['profiles.verify'] })
+    listPendingVerifications.mockResolvedValue([{ userId: 'u1', subjects: ['testimony'] }])
+    window.location.hash = '#/admin/inicio'
+    render(<AdminPage />)
+    expect(await screen.findByLabelText('1 ficha por validar')).toBeInTheDocument()
+    expect(listPendingVerifications).toHaveBeenCalledWith('sub-1')
   })
 
   it('shows only the tabs the permissions open, and leaves the others', async () => {

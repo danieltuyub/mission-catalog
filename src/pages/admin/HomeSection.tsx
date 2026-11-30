@@ -82,23 +82,33 @@ function RecentActivity() {
 }
 
 /** "Inicio": what is waiting and what happened lately, each block by its permission. */
-export default function HomeSection({ pending, unreadContacts }: { pending: number | null; unreadContacts: number }) {
+export default function HomeSection({
+  pending,
+  unverified,
+  unreadContacts,
+}: {
+  pending: number | null
+  unverified: number | null
+  unreadContacts: number
+}) {
   const { t } = useTranslation('admin')
   const auth = useAuth()
   const reviews = can(auth, 'pins.approve') || isAdmin(auth)
+  const verifies = can(auth, 'profiles.verify')
   const inbox = can(auth, 'messages.moderate')
   const history = can(auth, 'users.manage') || can(auth, 'profiles.audit_read')
 
   return (
     <section aria-label={t('tabs.inicio')} className="flex flex-col gap-6">
-      {(reviews || inbox) && (
+      {(reviews || verifies || inbox) && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {reviews && <CountCard href="#/admin/solicitudes" icon="solicitudes" label={t('home.pending')} count={pending} />}
+          {verifies && <CountCard href="#/admin/validaciones" icon="validaciones" label={t('home.validations')} count={unverified} />}
           {inbox && <CountCard href="#/admin/contacto" icon="contacto" label={t('home.contacts')} count={unreadContacts} />}
         </ul>
       )}
       {history && <RecentActivity />}
-      {!reviews && !inbox && !history && <Empty>{t('home.none')}</Empty>}
+      {!reviews && !verifies && !inbox && !history && <Empty>{t('home.none')}</Empty>}
     </section>
   )
 }

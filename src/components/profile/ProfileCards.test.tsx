@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const svc = vi.hoisted(() => ({
   canEditProfile: vi.fn(),
@@ -15,13 +15,21 @@ const svc = vi.hoisted(() => ({
   updateBacker: vi.fn(),
   deleteBacker: vi.fn(),
   getVerificationStates: vi.fn(),
+  getContentDates: vi.fn(),
+  verifyProfile: vi.fn(),
 }))
 vi.mock('../../services/profileDetails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/profileDetails')>()),
   ...svc,
 }))
 
+import { getAuthSnapshot } from '../../services/authService'
+import { ContentChangedError } from '../../services/profileDetails'
+import { ADMIN, SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
 import ProfileCards from './ProfileCards'
+
+const VALIDATOR = { ...SUBSCRIBER, userId: 'val-1', permissions: ['profiles.verify'] }
+const DATES = { testimony: '2026-11-01T10:00:00.123456+00:00', spiritual_skills: null }
 
 const SKILLS = [
   { id: 'm1', category: 'manual', nameEs: 'Plomería', nameEn: 'Plumbing', active: true },
@@ -38,6 +46,10 @@ beforeEach(() => {
   svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [] })
   svc.listBackers.mockResolvedValue([])
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
+  svc.getContentDates.mockResolvedValue(DATES)
+})
+afterEach(() => {
+  vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
 })
 
 const card = async (name: string) => {
@@ -151,5 +163,38 @@ describe('ProfileCards', () => {
     expect(screen.getByText(/Solo lectura/)).toBeInTheDocument()
     expect(await screen.findByLabelText('Testimonio')).toBeDisabled()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('lets a validator verify what was read, and remove it after confirming', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(VALIDATOR)
+    svc.canEditProfile.mockResolvedValue(false)
+    svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'verified' })
+    render(<ProfileCards userId="u1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Validar: Testimonio' }))
+    expect(svc.verifyProfile).toHaveBeenCalledWith('u1', 'testimony', true, DATES.testimony)
+    await waitFor(() => expect(svc.getVerificationStates).toHaveBeenCalledTimes(2))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar validación' }))
+    expect(svc.verifyProfile).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, quitar' }))
+    expect(svc.verifyProfile).toHaveBeenLastCalledWith('u1', 'spiritual_skills', false, null)
+  })
+
+  it('reads everything again when the content changed meanwhile', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(VALIDATOR)
+    svc.verifyProfile.mockRejectedValue(new ContentChangedError('cambió'))
+    render(<ProfileCards userId="u1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Validar: Testimonio' }))
+    await waitFor(() => expect(svc.getProfileDetails.mock.calls.length).toBeGreaterThan(2))
+    expect(svc.getContentDates).toHaveBeenCalledTimes(2)
+  })
+
+  it('offers no buttons on the own profile', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
+    render(<ProfileCards userId={ADMIN.userId!} />)
+    const region = await screen.findByRole('region', { name: 'Estado de validación' })
+    await within(region).findAllByText('Sin validar')
+    expect(within(region).queryByRole('button')).not.toBeInTheDocument()
+    expect(svc.getContentDates).not.toHaveBeenCalled()
   })
 })

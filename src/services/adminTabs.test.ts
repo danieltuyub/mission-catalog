@@ -7,17 +7,18 @@ const tabs = (...permissions: string[]) => adminTabsFor({ permissions }).slice(1
 
 describe('admin tabs', () => {
   it('gives admins every tab', () => {
-    expect(adminTabsFor(ADMIN)).toHaveLength(10)
+    expect(adminTabsFor(ADMIN)).toHaveLength(11)
   })
 
   it('keeps members without panel permissions out', () => {
     expect(hasAdminAccess(SUBSCRIBER)).toBe(false)
     expect(hasAdminAccess(CREATOR)).toBe(false)
-    expect(hasAdminAccess({ permissions: ['profiles.read_all', 'profiles.verify'] })).toBe(false)
+    expect(hasAdminAccess({ permissions: ['profiles.read_all', 'profiles.authorize_pin'] })).toBe(false)
   })
 
   it.each([
     ['pins.approve', ['solicitudes']],
+    ['profiles.verify', ['validaciones']],
     ['pins.write', ['pines']],
     ['projects.update_any', ['proyectos']],
     ['projects.delete_any', ['proyectos']],

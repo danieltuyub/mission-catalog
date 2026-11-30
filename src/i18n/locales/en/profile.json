@@ -61,7 +61,13 @@
     "spiritual_skills": "Spiritual skills",
     "verified": "Verified",
     "outdated": "Waiting for a new verification",
-    "none": "Not verified"
+    "none": "Not verified",
+    "verify": "Verify",
+    "verifyAria": "Verify: {{subject}}",
+    "remove": "Remove verification",
+    "confirmRemove": "Yes, remove",
+    "done": "Verification saved",
+    "removed": "Verification removed"
   },
   "view": {
     "back": "Back to users",

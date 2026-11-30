@@ -62,6 +62,11 @@
   "profileDenied": "You are not allowed to edit this profile.",
   "tooManyBackers": "You reached the maximum number of references.",
   "invalidChoice": "One of the options is no longer available. Reload the page.",
+  "loadPendingVerifications": "Pending verifications could not be loaded. Try again.",
+  "verifyContentChanged": "The profile changed while you were reviewing it. Read it again before verifying.",
+  "verifyEmpty": "There is no content to verify.",
+  "verifyOwn": "You cannot verify your own profile.",
+  "verifyDenied": "You are not allowed to verify profiles.",
   "loadCatalogs": "Catalogs could not be loaded. Try again.",
   "duplicateName": "There is already an option with that name."
 }

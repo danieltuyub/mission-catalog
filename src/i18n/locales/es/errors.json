@@ -62,6 +62,11 @@
   "profileDenied": "No tienes permiso para editar esta ficha.",
   "tooManyBackers": "Ya llegaste al máximo de respaldos.",
   "invalidChoice": "Una de las opciones ya no está disponible. Recarga la página.",
+  "loadPendingVerifications": "No se pudieron cargar las validaciones pendientes. Inténtalo de nuevo.",
+  "verifyContentChanged": "La ficha cambió mientras la revisabas. Léela de nuevo antes de validar.",
+  "verifyEmpty": "No hay contenido que validar.",
+  "verifyOwn": "No puedes validar tu propia ficha.",
+  "verifyDenied": "No tienes permiso para validar fichas.",
   "loadCatalogs": "No se pudieron cargar los catálogos. Inténtalo de nuevo.",
   "duplicateName": "Ya existe una opción con ese nombre."
 }

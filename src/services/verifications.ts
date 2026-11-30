@@ -1,0 +1,76 @@
+import { tError } from '../i18n'
+import { SUBJECTS, type Subject } from './profileDetails'
+import { supabase } from './supabaseClient'
+
+/** The API returns at most this many rows per request (`max_rows`). */
+const BATCH = 1000
+/** Ids per request, to keep the URL short. */
+const ID_BATCH = 100
+
+type Page = PromiseLike<{ data: unknown[] | null; error: unknown }>
+
+async function readAll<T>(page: (from: number, to: number) => Page): Promise<T[]> {
+  const rows: T[] = []
+  for (let from = 0; ; from += BATCH) {
+    const { data, error } = await page(from, from + BATCH - 1)
+    if (error || !data) throw new Error(tError('loadPendingVerifications'))
+    rows.push(...(data as T[]))
+    if (data.length < BATCH) return rows
+  }
+}
+
+export interface PendingVerification {
+  userId: string
+  subjects: Subject[]
+}
+
+/**
+ * Who has content without a current verification, `selfId` aside (nobody verifies themselves).
+ * Needs a `profiles.*` permission: without it only the own profile is readable.
+ */
+export async function listPendingVerifications(selfId: string): Promise<PendingVerification[]> {
+  const [testimonies, spiritual, current] = await Promise.all([
+    readAll<{ user_id: string }>((from, to) =>
+      supabase.from('profile_details').select('user_id').neq('testimony', '').order('user_id').range(from, to),
+    ),
+    readAll<{ user_id: string }>((from, to) =>
+      supabase
+        .from('user_skills')
+        .select('user_id, skills!inner(category)')
+        .eq('skills.category', 'spiritual')
+        .order('user_id')
+        .order('skill_id')
+        .range(from, to),
+    ),
+    readAll<{ user_id: string; subject: Subject }>((from, to) =>
+      supabase.from('profile_verifications').select('user_id, subject').is('invalidated_at', null).order('id').range(from, to),
+    ),
+  ])
+  const withContent: Record<Subject, Set<string>> = {
+    testimony: new Set(testimonies.map((r) => r.user_id)),
+    spiritual_skills: new Set(spiritual.map((r) => r.user_id)),
+  }
+  const verified = new Set(current.map((r) => `${r.user_id} ${r.subject}`))
+  const users = new Set(SUBJECTS.flatMap((subject) => [...withContent[subject]]))
+  users.delete(selfId)
+  return [...users].flatMap((userId) => {
+    const subjects = SUBJECTS.filter((s) => withContent[s].has(userId) && !verified.has(`${userId} ${s}`))
+    return subjects.length > 0 ? [{ userId, subjects }] : []
+  })
+}
+
+/** Full names by id (never emails). Whoever has no name gets an empty one. */
+export async function getProfileNames(ids: string[]): Promise<Map<string, string>> {
+  const names = new Map<string, string>()
+  for (let i = 0; i < ids.length; i += ID_BATCH) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('user_id, first_name, last_name')
+      .in('user_id', ids.slice(i, i + ID_BATCH))
+    if (error) throw new Error(tError('loadPendingVerifications'))
+    for (const r of data as { user_id: string; first_name: string; last_name: string }[]) {
+      names.set(r.user_id, `${r.first_name} ${r.last_name}`.trim())
+    }
+  }
+  return names
+}

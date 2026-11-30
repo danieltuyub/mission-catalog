@@ -18,6 +18,7 @@ export interface AdminTab {
  */
 const TABS: readonly AdminTab[] = [
   { id: 'solicitudes', group: 'revision', permissions: ['pins.approve'] },
+  { id: 'validaciones', group: 'revision', permissions: ['profiles.verify'] },
   { id: 'pines', group: 'contenido', permissions: ['pins.write'] },
   { id: 'proyectos', group: 'contenido', permissions: ['projects.update_any', 'projects.delete_any'] },
   { id: 'catalogos', group: 'contenido', permissions: ['catalogs.manage'] },

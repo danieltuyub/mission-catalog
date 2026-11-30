@@ -61,7 +61,13 @@
     "spiritual_skills": "Habilidades espirituales",
     "verified": "Validado",
     "outdated": "Pendiente de nueva validación",
-    "none": "Sin validar"
+    "none": "Sin validar",
+    "verify": "Validar",
+    "verifyAria": "Validar: {{subject}}",
+    "remove": "Quitar validación",
+    "confirmRemove": "Sí, quitar",
+    "done": "Validación registrada",
+    "removed": "Validación retirada"
   },
   "view": {
     "back": "Volver a usuarios",

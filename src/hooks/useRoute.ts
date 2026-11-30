@@ -114,7 +114,7 @@ export function useEditProjectId(): string | null {
 }
 
 /** Sections of the admin area, `#/admin/<section>`. */
-export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'pines', 'proyectos', 'usuarios', 'roles', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
+export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
 /** Section of `#/admin/<section>`; null on `#/admin`, on an unknown section or on any other route. */
@@ -138,6 +138,19 @@ export function useAdminUserId(): string | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section, id] = segments()
     if (name !== 'admin' || section !== 'usuarios' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/validaciones/<id>` -> the user whose profile is being reviewed; null otherwise. */
+export function useAdminValidationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'validaciones' || !id) return null
     try {
       return decodeURIComponent(id)
     } catch {

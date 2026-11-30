@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import { useAuth } from '../hooks/useAuth'
-import { useAdminSection, type AdminSection } from '../hooks/useRoute'
+import { useAdminSection, useAdminValidationId, type AdminSection } from '../hooks/useRoute'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
 import { adminTabsFor } from '../services/adminTabs'
 import { can, isAdmin } from '../services/permissions'
 import { countPendingRequests } from '../services/pinRequests'
 import { countPendingRoleRequests } from '../services/roleRequests'
+import { listPendingVerifications } from '../services/verifications'
 import AdminNav from './admin/AdminNav'
 import AuditSection from './admin/AuditSection'
 import CatalogsSection from './admin/CatalogsSection'
@@ -20,9 +21,11 @@ import ProjectsAdminSection from './admin/ProjectsAdminSection'
 import RequestsPanel from './admin/RequestsPanel'
 import RolesSection from './admin/RolesSection'
 import UsersSection from './admin/UsersSection'
+import ValidationsSection from './admin/ValidationsSection'
 
 const CONTENT: Record<Exclude<AdminSection, 'inicio'>, ComponentType> = {
   solicitudes: RequestsPanel,
+  validaciones: ValidationsSection,
   pines: PinsSection,
   proyectos: ProjectsAdminSection,
   usuarios: UsersSection,
@@ -46,6 +49,10 @@ export default function AdminPage() {
   /** Null until counted. */
   const [pending, setPending] = useState<number | null>(null)
   const unreadContacts = useUnreadContacts()
+  const verifierId = can(auth, 'profiles.verify') ? auth.userId : null
+  const reviewing = useAdminValidationId()
+  /** Profiles waiting for a verification; null until counted. */
+  const [unverified, setUnverified] = useState<number | null>(null)
 
   // `#/admin`, an unknown section or one this account cannot open: go to the first one it can.
   useEffect(() => {
@@ -64,6 +71,19 @@ export default function AdminPage() {
     }
   }, [section, reviewsPins, reviewsRoles])
 
+  // The count of "Validaciones": also refreshed on leaving a reviewed profile.
+  useEffect(() => {
+    if (!verifierId) return
+    let cancelled = false
+    listPendingVerifications(verifierId).then(
+      (rows) => !cancelled && setUnverified(rows.length),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [section, reviewing, verifierId])
+
   if (!section) return null
   const Content = section === 'inicio' ? null : CONTENT[section]
 
@@ -78,10 +98,11 @@ export default function AdminPage() {
           current={section}
           badges={{
             solicitudes: { count: pending ?? 0, label: t('pending', { count: pending ?? 0 }) },
+            validaciones: { count: unverified ?? 0, label: t('pendingValidations', { count: unverified ?? 0 }) },
             contacto: { count: unreadContacts, label: t('pendingContacts', { count: unreadContacts }) },
           }}
         />
-        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} unreadContacts={unreadContacts} />}</div>
+        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} unverified={unverified} unreadContacts={unreadContacts} />}</div>
       </div>
     </div>
   )

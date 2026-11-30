@@ -14,7 +14,8 @@ import {
 import { Card, CheckList, Loaded, SaveBar, type CardProps } from './ui'
 import { useCardSave } from './useCardSave'
 
-type Props = CardProps & { onSaved: () => void }
+/** Called once per saved category; `spiritualChanged`: it was the verifiable one. */
+type Props = CardProps & { onSaved: (spiritualChanged: boolean) => void }
 
 function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: Choices<Skill> }) {
   const { t } = useTranslation('profile')
@@ -42,7 +43,7 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
           await setUserSkills(userId, category, ids)
           // Kept per category: the next one may fail.
           setSaved((now) => [...now.filter((id) => !ofCategory(now, category).includes(id)), ...ids])
-          onSaved()
+          onSaved(category === 'spiritual')
         }
       },
     })

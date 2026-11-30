@@ -5,8 +5,14 @@ import ProfileCards from '../../components/profile/ProfileCards'
 import { useProfile } from '../../hooks/useProfile'
 import { Empty, LoadError, Loading } from './ui'
 
-/** `#/admin/usuarios/<id>`: another user's profile. Shows their name, never their email. */
-export default function UserProfileView({ userId }: { userId: string }) {
+interface Props {
+  userId: string
+  /** Where the link goes back to; the list of users by default. */
+  back?: { href: string; label: string }
+}
+
+/** `#/admin/usuarios/<id>` and `#/admin/validaciones/<id>`: another user's profile. Shows their name, never their email. */
+export default function UserProfileView({ userId, back }: Props) {
   const { t } = useTranslation('profile')
   const { profile, loading, error } = useProfile(userId)
 
@@ -18,7 +24,7 @@ export default function UserProfileView({ userId }: { userId: string }) {
 
   return (
     <section aria-label={t('view.title', { name })} className="flex flex-col items-start gap-4">
-      <BackLink href="#/admin/usuarios">{t('view.back')}</BackLink>
+      <BackLink href={back?.href ?? '#/admin/usuarios'}>{back?.label ?? t('view.back')}</BackLink>
       {loading ? (
         <Loading />
       ) : error ? (

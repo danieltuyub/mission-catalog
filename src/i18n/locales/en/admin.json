@@ -3,6 +3,7 @@
   "tabs": {
     "inicio": "Home",
     "solicitudes": "Requests",
+    "validaciones": "Verifications",
     "pines": "Pins",
     "proyectos": "Projects",
     "usuarios": "Users",
@@ -14,6 +15,8 @@
   },
   "pending_one": "{{count}} pending",
   "pending_other": "{{count}} pending",
+  "pendingValidations_one": "{{count}} profile to verify",
+  "pendingValidations_other": "{{count}} profiles to verify",
   "loading": "Loading…",
   "retry": "Retry",
   "confirm": "Confirm",
@@ -371,9 +374,16 @@
   },
   "home": {
     "pending": "Pending requests",
+    "validations": "Profiles to verify",
     "contacts": "Unread contact messages",
     "activity": "Recent activity",
     "seeAll": "See all",
     "none": "Pick a section from the menu."
+  },
+  "validations": {
+    "none": "No profiles are waiting for verification.",
+    "review": "Review",
+    "reviewAria": "Review the profile of {{name}}",
+    "back": "Back to verifications"
   }
 }

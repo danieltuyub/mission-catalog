@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
-import { canEditProfile } from '../../services/profileDetails'
+import { can } from '../../services/permissions'
+import { canEditProfile, getContentDates, type ContentDates, type Subject } from '../../services/profileDetails'
 import BackersCard from './BackersCard'
 import OriginCard from './OriginCard'
 import SkillsCard from './SkillsCard'
@@ -10,31 +12,66 @@ import TrainingsCard from './TrainingsCard'
 import { Loaded } from './ui'
 import VerificationCard from './VerificationCard'
 
-/** A user's whole profile, one card per block, each saving on its own. Read only for who may not edit it. */
-export default function ProfileCards({ userId }: { userId: string }) {
+/** For who does not verify: there is nothing to read. */
+const noDates = async (): Promise<ContentDates | null> => null
+
+function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
   const { t } = useTranslation('profile')
+  const auth = useAuth()
+  // Nobody verifies themselves.
+  const verifies = can(auth, 'profiles.verify') && userId !== auth.userId
   const access = useLoad(canEditProfile, userId)
+  // Read before the cards read the content, so a change in between is refused when verifying.
+  const dates = useLoad<ContentDates | null>(verifies ? getContentDates : noDates, userId)
+  /** The dates after the viewer's own saves. */
+  const [own, setOwn] = useState<Partial<ContentDates>>({})
   const [version, setVersion] = useState(0)
-  const saved = () => setVersion((v) => v + 1)
+  const reread = () => setVersion((v) => v + 1)
+
+  function saved(subject: Subject, contentChanged: boolean) {
+    reread()
+    if (!verifies || !contentChanged) return
+    getContentDates(userId).then(
+      (now) => setOwn((before) => ({ ...before, [subject]: now[subject] })),
+      () => {}, // the old date stays: verifying then reloads everything
+    )
+  }
 
   return (
     <div className="max-w-3xl space-y-4">
       <Loaded state={access}>
-        {(canEdit) => {
-          const props = { userId, readOnly: !canEdit }
-          return (
-            <>
-              {!canEdit && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
-              <TestimonyCard {...props} onSaved={saved} />
-              <OriginCard {...props} />
-              <SkillsCard {...props} onSaved={saved} />
-              <TrainingsCard {...props} />
-              <BackersCard {...props} />
-              <VerificationCard userId={userId} version={version} />
-            </>
-          )
-        }}
+        {(canEdit) => (
+          <Loaded state={dates}>
+            {(read) => {
+              const props = { userId, readOnly: !canEdit }
+              return (
+                <>
+                  {!canEdit && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
+                  <TestimonyCard {...props} onSaved={(changed) => saved('testimony', changed)} />
+                  <OriginCard {...props} />
+                  <SkillsCard {...props} onSaved={(changed) => saved('spiritual_skills', changed)} />
+                  <TrainingsCard {...props} />
+                  <BackersCard {...props} />
+                  <VerificationCard
+                    userId={userId}
+                    version={version}
+                    review={read ? { seen: { ...read, ...own }, onDone: reread, onStale } : undefined}
+                  />
+                </>
+              )
+            }}
+          </Loaded>
+        )}
       </Loaded>
     </div>
   )
+}
+
+/**
+ * A user's whole profile, one card per block, each saving on its own. Read only for who may not edit it;
+ * validators also get the verification buttons.
+ */
+export default function ProfileCards({ userId }: { userId: string }) {
+  const [round, setRound] = useState(0)
+  return <Sheet key={`${userId} ${round}`} userId={userId} onStale={() => setRound((r) => r + 1)} />
 }

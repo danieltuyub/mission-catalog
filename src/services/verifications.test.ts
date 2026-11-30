@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const from = vi.hoisted(() => vi.fn())
+vi.mock('./supabaseClient', () => ({ supabase: { from } }))
+
+import { listPendingVerifications } from './verifications'
+
+/** A query that answers `rows` by ranges, whatever the filters. */
+function query(rows: unknown[]) {
+  const q = {
+    select: () => q,
+    neq: () => q,
+    eq: () => q,
+    is: () => q,
+    order: () => q,
+    range: (a: number, b: number) => Promise.resolve({ data: rows.slice(a, b + 1), error: null }),
+  }
+  return q
+}
+
+const tables: Record<string, unknown[]> = {}
+
+beforeEach(() => {
+  from.mockReset().mockImplementation((name: string) => query(tables[name] ?? []))
+})
+
+describe('listPendingVerifications', () => {
+  it('lists content without a current verification, never the own', async () => {
+    tables.profile_details = [{ user_id: 'a' }, { user_id: 'b' }, { user_id: 'me' }]
+    // Two skills of one user count once.
+    tables.user_skills = [{ user_id: 'a' }, { user_id: 'a' }, { user_id: 'c' }]
+    tables.profile_verifications = [
+      { user_id: 'b', subject: 'testimony' },
+      { user_id: 'a', subject: 'spiritual_skills' },
+    ]
+    expect(await listPendingVerifications('me')).toEqual([
+      { userId: 'a', subjects: ['testimony'] },
+      { userId: 'c', subjects: ['spiritual_skills'] },
+    ])
+  })
+
+  it('reads past the row limit of one request', async () => {
+    tables.profile_details = Array.from({ length: 1001 }, (_, i) => ({ user_id: `u${i}` }))
+    tables.user_skills = []
+    tables.profile_verifications = []
+    expect(await listPendingVerifications('me')).toHaveLength(1001)
+  })
+})

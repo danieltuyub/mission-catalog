@@ -2,6 +2,7 @@ const PATHS = {
   // The admin sections.
   inicio: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
   solicitudes: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
+  validaciones: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',
   pines: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   proyectos: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16',
   catalogos: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',

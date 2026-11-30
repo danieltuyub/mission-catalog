@@ -3,6 +3,7 @@
   "tabs": {
     "inicio": "Inicio",
     "solicitudes": "Solicitudes",
+    "validaciones": "Validaciones",
     "pines": "Pines",
     "proyectos": "Proyectos",
     "usuarios": "Usuarios",
@@ -14,6 +15,8 @@
   },
   "pending_one": "{{count}} pendiente",
   "pending_other": "{{count}} pendientes",
+  "pendingValidations_one": "{{count}} ficha por validar",
+  "pendingValidations_other": "{{count}} fichas por validar",
   "loading": "Cargando…",
   "retry": "Reintentar",
   "confirm": "Confirmar",
@@ -371,9 +374,16 @@
   },
   "home": {
     "pending": "Solicitudes pendientes",
+    "validations": "Fichas por validar",
     "contacts": "Contactos sin leer",
     "activity": "Actividad reciente",
     "seeAll": "Ver todo",
     "none": "Elige una sección en el menú."
+  },
+  "validations": {
+    "none": "No hay fichas por validar.",
+    "review": "Revisar",
+    "reviewAria": "Revisar la ficha de {{name}}",
+    "back": "Volver a validaciones"
   }
 }
