@@ -343,6 +343,11 @@
     "editAria": "Edit {{name}}",
     "saved": "Catalog saved",
     "list": "Catalogs",
+    "short": {
+      "manual": "Manual",
+      "spiritual": "Spiritual",
+      "training": "Trainings"
+    },
     "pick": "Catalog",
     "groups": {
       "skills": "Skills",

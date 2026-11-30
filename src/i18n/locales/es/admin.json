@@ -343,6 +343,11 @@
     "editAria": "Editar {{name}}",
     "saved": "Catálogo guardado",
     "list": "Catálogos",
+    "short": {
+      "manual": "Manuales",
+      "spiritual": "Espirituales",
+      "training": "Capacitaciones"
+    },
     "pick": "Catálogo",
     "groups": {
       "skills": "Habilidades",

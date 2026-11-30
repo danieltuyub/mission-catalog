@@ -64,7 +64,7 @@ describe('CatalogsSection', () => {
     render(<CatalogsSection />)
     const list = await screen.findByRole('navigation', { name: 'Catálogos' })
     expect(within(list).getByRole('link', { name: /Capacitaciones/ })).toHaveAttribute('aria-current', 'page')
-    expect(within(list).getByRole('link', { name: /manuales/ })).toHaveAttribute('href', '#/admin/catalogos/manuales')
+    expect(within(list).getByRole('link', { name: /Manuales/ })).toHaveAttribute('href', '#/admin/catalogos/manuales')
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Catálogo' }), 'spiritual')
     expect(window.location.hash).toBe('#/admin/catalogos/espirituales')
     expect(await screen.findByText('Este catálogo está vacío.')).toBeInTheDocument()

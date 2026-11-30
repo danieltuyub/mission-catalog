@@ -119,7 +119,7 @@ function CatalogPicker({ current, catalogs }: { current: CatalogKind; catalogs: 
             <optgroup key={group.id} label={t(`catalogs.groups.${group.id}`)}>
               {group.kinds.map((kind) => (
                 <option key={kind} value={kind}>
-                  {t(`catalogs.kinds.${kind}`)}
+                  {t(`catalogs.short.${kind}`)}
                 </option>
               ))}
             </optgroup>
@@ -128,19 +128,22 @@ function CatalogPicker({ current, catalogs }: { current: CatalogKind; catalogs: 
       </label>
       <nav aria-label={t('catalogs.list')} className="hidden @2xl:block">
         {GROUPS.map((group) => (
-          <div key={group.id}>
-            <p className="px-3 pb-1 pt-3 text-xs text-stone-500 first:pt-0">{t(`catalogs.groups.${group.id}`)}</p>
+          <div key={group.id} className="mt-3 border-t border-stone-200 pt-3 first:mt-0 first:border-0 first:pt-0">
+            <p className="flex items-center gap-2 px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-stone-500">
+              <Icon name={group.id} />
+              {t(`catalogs.groups.${group.id}`)}
+            </p>
             <ul>
               {group.kinds.map((kind) => (
                 <li key={kind}>
                   <a
                     href={hrefOf(kind)}
                     aria-current={kind === current ? 'page' : undefined}
-                    className={`flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-sage ${
-                      kind === current ? 'bg-brand-blush font-medium text-brand-primary' : 'text-stone-600 hover:bg-brand-blush/50 hover:text-brand-primary'
+                    className={`flex min-h-10 items-center justify-between gap-2 rounded-lg py-1 pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-sage ${
+                      kind === current ? 'bg-brand-blush font-medium text-brand-primary' : 'text-stone-600 hover:bg-stone-200/60 hover:text-brand-primary'
                     }`}
                   >
-                    {t(`catalogs.kinds.${kind}`)}
+                    {t(`catalogs.short.${kind}`)}
                     <span className="text-xs text-stone-500">{catalogs[kind].length}</span>
                   </a>
                 </li>

@@ -10,6 +10,9 @@ const PATHS = {
   mensajes: 'M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6.5A8 8 0 1 1 21 12z',
   contacto: 'M3 6h18v12H3zM3 7l9 6 9-6',
   auditoria: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  // Catalog groups.
+  skills: 'M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7V21h3.3l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-2.4z',
+  training: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',
   // Actions.
   collapse: 'M11 7l-5 5 5 5M18 7l-5 5 5 5',
   down: 'M6 9l6 6 6-6',

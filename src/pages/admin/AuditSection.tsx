@@ -31,6 +31,10 @@ const dateClass = `${inputClass} mt-1 block w-40 py-0 leading-10 [&::-webkit-dat
 
 const NO_FILTERS: Filters = { actorId: '', action: '', from: '', to: '' }
 
+/** Smaller than the panel's buttons: it sits in every row of the log. */
+const rowButton =
+  'inline-flex h-7 shrink-0 items-center rounded-full bg-white px-3 text-xs text-brand-primary ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-sage'
+
 interface ChangesProps {
   entry: AuditEntry
   names: (id: string) => string
@@ -42,7 +46,7 @@ function Changes({ entry, names, roleName }: ChangesProps) {
   const { t, i18n } = useTranslation('admin')
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const keys = [...new Set([...Object.keys(entry.before ?? {}), ...Object.keys(entry.after ?? {})])]
-  if (keys.length === 0) return <p className="text-sm text-stone-500">{t('audit.noDetails')}</p>
+  if (keys.length === 0) return <p className="text-stone-500">{t('audit.noDetails')}</p>
 
   const show = (key: string, value: unknown): string => {
     if (value === null || value === undefined || value === '') return t('audit.empty')
@@ -123,7 +127,7 @@ export default function AuditSection() {
   const totalPages = Math.max(Math.ceil((result?.total ?? 0) / pageSize), 1)
 
   return (
-    <section aria-label={t('audit.list')} className="flex flex-col gap-4">
+    <section aria-label={t('audit.list')} className="@container flex flex-col gap-4">
       <div role="group" aria-label={t('audit.filters')} className="flex flex-wrap items-end gap-3">
         <label className="block text-sm text-stone-600">
           {t('audit.actor')}
@@ -168,30 +172,31 @@ export default function AuditSection() {
         <Empty>{filtered ? t('audit.none') : t('audit.noneAtAll')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-stone-100 rounded-2xl bg-white shadow ring-1 ring-black/5">
+          <ul className="overflow-hidden rounded-2xl bg-white shadow ring-1 ring-black/5">
             {result.entries.map((e) => {
               const expanded = open === e.id
               const known = (AUDIT_ACTIONS as readonly string[]).includes(e.action)
               return (
-                <li key={e.id} className="flex flex-col gap-3 px-4 py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-brand-primary">
+                <li key={e.id} className="flex flex-col gap-2 px-4 py-1.5 even:bg-stone-100/70">
+                  <div className="flex min-h-7 items-center justify-between gap-3">
+                    {/* One line per entry where there is room, as in a log. */}
+                    <div className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-4">
+                      <h3 className="min-w-0 break-words text-[13px] font-medium text-brand-primary">
                         {known ? t(`audit.actions.${e.action as (typeof AUDIT_ACTIONS)[number]}`) : t('audit.unknownAction')}
                         {e.entityLabel && <span className="font-normal text-stone-600">: {e.entityLabel}</span>}
                       </h3>
-                      <p className="mt-1 text-xs text-stone-500">
+                      <p className="text-xs tabular-nums text-stone-500 @3xl:text-right">
                         {t('audit.by', { who: who(e) })} · <time dateTime={e.createdAt}>{when.format(new Date(e.createdAt))}</time>
                       </p>
                     </div>
                     {(e.before || e.after) && (
-                      <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)} className={`${ghostButton} shrink-0`}>
+                      <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)} className={rowButton}>
                         {expanded ? t('audit.hide') : t('audit.details')}
                       </button>
                     )}
                   </div>
                   {expanded && (
-                    <div className="border-t border-stone-100 pt-3">
+                    <div className="border-t border-stone-200 py-2 text-[13px]">
                       <Changes entry={e} names={names} roleName={nameOfRole} />
                     </div>
                   )}
