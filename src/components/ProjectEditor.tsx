@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useDelayed } from '../hooks/useDelayed'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
-import { useUsers } from '../hooks/useUsers'
+import { useUserDirectory } from '../hooks/useUserDirectory'
 import { can, canEditProject } from '../services/permissions'
 import { updateProjectWithImages } from '../services/projectAdmin'
 import { clearFilterOptionsCache } from '../services/projectService'
@@ -11,14 +11,14 @@ import type { Project } from '../types'
 import { SKELETON_DELAY_MS } from '../pages/projectsConfig'
 import ProjectForm, { type ProjectFormData } from './ProjectForm'
 
-/** The form with the owner field, for admins (the list of users is theirs to read). */
-function AdminProjectForm(props: ComponentProps<typeof ProjectForm>) {
-  const { users, nameOf } = useUsers()
-  // Who can own a project: creators and admins, and whoever owns this one now.
+/** The form with the owner field, for whoever can edit any project. */
+function OwnerProjectForm(props: ComponentProps<typeof ProjectForm>) {
+  const { users, nameOf } = useUserDirectory()
+  // Who can own a project: whoever can create one, and whoever owns this one now.
   const options = useMemo(() => {
     const current = props.project?.created_by
     return users
-      .filter((u) => u.role === 'creator' || u.role === 'admin' || u.id === current)
+      .filter((u) => u.createsProjects || u.id === current)
       .map((u) => ({ id: u.id, name: nameOf(u.id) }))
   }, [users, nameOf, props.project?.created_by])
   // Without the list the field would show an empty owner: keep it out until it is there.
@@ -38,7 +38,7 @@ export default function ProjectEditor({ id, onSaved, onCancel }: Props) {
   const { project, loading, error } = useProject(id)
   const auth = useAuth()
   const allowed = !project || canEditProject(auth, project)
-  const Form = can(auth, 'users.manage') ? AdminProjectForm : ProjectForm
+  const Form = can(auth, 'projects.update_any') ? OwnerProjectForm : ProjectForm
   const showPlaceholder = useDelayed(loading, SKELETON_DELAY_MS)
 
   async function save({ project: patch, images }: ProjectFormData) {

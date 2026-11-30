@@ -6,6 +6,9 @@ export function can(auth: Pick<AuthState, 'permissions'>, permission: string): b
   return auth.permissions.includes('*') || auth.permissions.includes(permission)
 }
 
+/** The admin role itself (not a permission): roles are managed by admins only. */
+export const isAdmin = (auth: Pick<AuthState, 'permissions'>) => auth.permissions.includes('*')
+
 /** Any project for admins; only their own for creators. */
 export function canEditProject(auth: Pick<AuthState, 'permissions' | 'userId'>, project: Pick<Project, 'created_by'>): boolean {
   if (can(auth, 'projects.update_any')) return true

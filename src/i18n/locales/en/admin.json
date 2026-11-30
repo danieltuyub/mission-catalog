@@ -1,10 +1,11 @@
 {
   "title": "Administration",
   "tabs": {
-    "solicitudes": "Pin requests",
+    "solicitudes": "Requests",
     "pines": "Pins",
     "proyectos": "Projects",
     "usuarios": "Users",
+    "roles": "Roles",
     "mensajes": "Messages",
     "contacto": "Contact",
     "auditoria": "Audit"
@@ -19,13 +20,6 @@
   "delete": "Delete",
   "yesDelete": "Yes, delete",
   "error": "Error",
-  "roles": {
-    "subscriber": "Subscriber",
-    "creator": "Creator",
-    "validator": "Validator",
-    "admin": "Administrator",
-    "none": "No role"
-  },
   "users": {
     "search": "Search user",
     "none": "No user matches the search.",
@@ -40,7 +34,7 @@
     "formAria": "Edit {{email}}",
     "firstName": "First name",
     "lastName": "Last name",
-    "role": "Role",
+    "roles": "Roles",
     "ownRole": "You cannot change your own role",
     "access": "Access",
     "ownBlock": "You cannot block your own account",
@@ -62,7 +56,6 @@
     "email": "Email",
     "firstName": "First name",
     "lastName": "Last name",
-    "role": "Role",
     "tempPassword": "Temporary password",
     "regenerate": "Regenerate",
     "note": "The account is confirmed and, on first sign-in, the user will have to choose their own password.",
@@ -107,7 +100,8 @@
     "noneReviewed": "There are no reviewed requests yet.",
     "published": "Pin published on the map",
     "rejectedToast": "Request rejected",
-    "actionFailed": "Could not complete the action"
+    "actionFailed": "Could not complete the action",
+    "needsWrite": "To approve you also need the \"Manage pins\" permission."
   },
   "pins": {
     "label": "Pins",
@@ -295,5 +289,33 @@
       "message": "Message",
       "profile_user_id": "Profile user"
     }
+  },
+  "requestKinds": {
+    "label": "Request type",
+    "pins": "Pins",
+    "roles": "Roles"
+  },
+  "rolesAdmin": {
+    "new": "New role",
+    "nameEs": "Name (Spanish)",
+    "nameEn": "Name (English)",
+    "namesRequired": "Write the name in both languages",
+    "requestable": "Users can ask for it",
+    "permissions": "Permissions",
+    "noPermissions": "No permissions",
+    "system": "System",
+    "requestableChip": "Requestable",
+    "locked": "Holds every permission; it cannot be edited or deleted.",
+    "editAria": "Edit the role {{name}}",
+    "formAria": "Edit the role {{name}}",
+    "saved": "Role saved",
+    "deleted": "Role deleted",
+    "approveNeedsWrite": "\"Approve pin requests\" only allows seeing and rejecting: approving also takes \"Manage pins\"."
+  },
+  "roleRequests": {
+    "label": "Role requests",
+    "asks": "{{name}} asks for the role {{role}}",
+    "approvedToast": "Role assigned",
+    "own": "This is your own request: another admin has to review it."
   }
 }

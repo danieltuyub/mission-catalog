@@ -4,11 +4,15 @@ import Collapsible from '../../components/Collapsible'
 import FormSelect from '../../components/FormSelect'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
+import { useRoles } from '../../hooks/useRoles'
 import { useUsers } from '../../hooks/useUsers'
 import { LANGUAGES, LANGUAGE_NAMES, isLanguage, type Language } from '../../i18n'
-import { INDEFINITE, ROLES, blockState, roleLabel, setUserBan, setUserLanguage, setUserRole, updateUserName, userLabel, type AdminUser, type Role } from '../../services/adminUsers'
+import { INDEFINITE, blockState, setUserBan, setUserLanguage, setUserRoles, updateUserName, userLabel, type AdminUser } from '../../services/adminUsers'
+import { isAdmin } from '../../services/permissions'
+import { ADMIN_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import NewUserForm from './NewUserForm'
+import RoleCheckboxes from './RoleCheckboxes'
 import { Empty, LoadError, Loading, SearchBox } from './ui'
 import { card, dateFormat, ghostButton, inputClass, matches, primaryButton } from './styles'
 
@@ -25,6 +29,8 @@ const ACCESS = [
 ] as const
 type Access = 'keep' | (typeof ACCESS)[number]['id']
 
+const sameRoles = (a: string[], b: string[]) => a.length === b.length && a.every((r) => b.includes(r))
+
 /** "until 5 Dec 2026" / "indefinitely", for a blocked account; null when it is active. */
 function useBlockText(): (u: AdminUser) => string | null {
   const { t } = useTranslation('admin')
@@ -38,7 +44,10 @@ function useBlockText(): (u: AdminUser) => string | null {
 function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: boolean; onSaved: () => void; onCancel: () => void }) {
   const [first, setFirst] = useState(user.firstName)
   const [last, setLast] = useState(user.lastName)
-  const [role, setRole] = useState<Role | ''>(user.role ?? '')
+  const [selected, setSelected] = useState(user.roles)
+  // Only admins hand out roles.
+  const canAssign = isAdmin(useAuth())
+  const { roles } = useRoles()
   const [language, setLanguageValue] = useState<Language | ''>(user.language ?? '')
   const { t } = useTranslation('admin')
   const blockText = useBlockText()
@@ -54,7 +63,7 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
     setError(null)
     try {
       if (first !== user.firstName || last !== user.lastName) await updateUserName(user.id, first, last)
-      if (role && role !== user.role) await setUserRole(user.id, role)
+      if (!sameRoles(selected, user.roles)) await setUserRoles(user.id, selected)
       if (language !== (user.language ?? '')) await setUserLanguage(user.id, language || null)
       if (access !== 'keep' && !(access === 'none' && !blocked)) {
         const choice = ACCESS.find((a) => a.id === access)
@@ -79,23 +88,6 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
         <label className="block text-sm text-stone-600">
           {t('users.lastName')}
           <input value={last} maxLength={80} onChange={(e) => setLast(e.target.value)} className={`${inputClass} mt-1 w-full`} />
-        </label>
-        <label className="block text-sm text-stone-600">
-          {t('users.role')}
-          <FormSelect
-            value={role}
-            disabled={self}
-            title={self ? t('users.ownRole') : undefined}
-            onChange={(e) => setRole(e.target.value as Role)}
-            className={`${inputClass} mt-1 w-full`}
-          >
-            {!user.role && <option value="">{roleLabel(null)}</option>}
-            {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {roleLabel(r.id)}
-              </option>
-            ))}
-          </FormSelect>
         </label>
         <label className="block text-sm text-stone-600">
           {t('users.access')}
@@ -130,6 +122,9 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
           </FormSelect>
         </label>
       </div>
+      {canAssign && (
+        <RoleCheckboxes roles={roles} selected={selected} onChange={setSelected} disabled={self} title={self ? t('users.ownRole') : undefined} />
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -147,12 +142,14 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
   )
 }
 
-/** "Usuarios": create accounts, edit anyone's name or role, block accounts. Disabling accounts comes later. */
+/** "Usuarios": create accounts, edit names, block accounts and, for admins, assign roles. Admin accounts are theirs to edit. */
 export default function UsersSection() {
   const { t } = useTranslation('admin')
   const blockText = useBlockText()
-  const { userId } = useAuth()
+  const auth = useAuth()
+  const { userId } = auth
   const { users, loading, error, reload } = useUsers()
+  const { nameOfRole } = useRoles()
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<string | null>(null)
@@ -200,6 +197,7 @@ export default function UsersSection() {
         <ul className="space-y-3">
           {shown.map((u) => {
             const self = u.id === userId
+            const editable = isAdmin(auth) || !u.roles.includes(ADMIN_ROLE)
             return (
               <li key={u.id} className={`${card} flex flex-col gap-4`}>
                 {/* Phone: Edit stays top right, the badges go under the text. From sm: text, badges and Edit in one row. */}
@@ -219,19 +217,25 @@ export default function UsersSection() {
                     {blockText(u) && (
                       <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">{t('users.blocked', { when: blockText(u) })}</span>
                     )}
-                    <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">{roleLabel(u.role)}</span>
+                    {u.roles.map((id) => (
+                      <span key={id} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
+                        {nameOfRole(id)}
+                      </span>
+                    ))}
                   </div>
-                  <button
-                    type="button"
-                    aria-expanded={editing === u.id}
-                    aria-label={t('users.editAria', { name: userLabel(u) })}
-                    onClick={() => setEditing(editing === u.id ? null : u.id)}
-                    className={`${ghostButton} col-start-2 row-start-1 sm:order-3`}
-                  >
-                    {t('edit')}
-                  </button>
+                  {editable && (
+                    <button
+                      type="button"
+                      aria-expanded={editing === u.id}
+                      aria-label={t('users.editAria', { name: userLabel(u) })}
+                      onClick={() => setEditing(editing === u.id ? null : u.id)}
+                      className={`${ghostButton} col-start-2 row-start-1 sm:order-3`}
+                    >
+                      {t('edit')}
+                    </button>
+                  )}
                 </div>
-                <Collapsible open={editing === u.id}>
+                <Collapsible open={editable && editing === u.id}>
                   <UserEditor
                     user={u}
                     self={self}

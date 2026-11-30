@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { createUser } = vi.hoisted(() => ({ createUser: vi.fn() }))
 vi.mock('../../services/adminUsers', async (importOriginal) => ({
@@ -8,7 +8,14 @@ vi.mock('../../services/adminUsers', async (importOriginal) => ({
   createUser,
 }))
 
+vi.mock('../../services/roles', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/roles')>()),
+  listRoles: vi.fn(async () => (await import('../../test/roles')).ROLES),
+}))
+
+import { getAuthSnapshot } from '../../services/authService'
 import { getToast } from '../../services/toast'
+import { ADMIN, SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
 import NewUserForm from './NewUserForm'
 
 const setup = () => {
@@ -22,6 +29,10 @@ const password = () => screen.getByLabelText('Contraseña temporal') as HTMLInpu
 // Braces: a function returned from `beforeEach` would be run as its teardown.
 beforeEach(() => {
   createUser.mockReset().mockResolvedValue('u9')
+  vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
+})
+afterEach(() => {
+  vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
 })
 
 describe('NewUserForm', () => {
@@ -45,13 +56,25 @@ describe('NewUserForm', () => {
     await userEvent.type(screen.getByLabelText('Correo'), ' ana@b.com ')
     await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
     await userEvent.type(screen.getByLabelText('Apellido'), 'Paz')
-    await userEvent.selectOptions(screen.getByLabelText('Rol'), 'creator')
+    expect(await screen.findByRole('checkbox', { name: 'Suscriptor' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Suscriptor' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Creador' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ayudante' }))
     const generated = password().value
     await userEvent.click(screen.getByRole('button', { name: 'Crear usuario' }))
-    expect(createUser).toHaveBeenCalledWith({ email: 'ana@b.com', firstName: 'Ana', lastName: 'Paz', role: 'creator', password: generated })
+    expect(createUser).toHaveBeenCalledWith({ email: 'ana@b.com', firstName: 'Ana', lastName: 'Paz', roles: ['subscriber', 'creator', 'helper'], password: generated })
     expect(await screen.findByRole('region', { name: 'Usuario creado' })).toHaveTextContent(generated)
     expect(screen.getByText('ana@b.com')).toBeInTheDocument()
     expect(onCreated).toHaveBeenCalled()
+  })
+
+  it('only lets admins choose roles', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    setup()
+    await userEvent.type(screen.getByLabelText('Correo'), 'ana@b.com')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Crear usuario' }))
+    expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ roles: ['subscriber'] }))
   })
 
   it('copies a value', async () => {

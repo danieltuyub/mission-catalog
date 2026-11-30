@@ -1,10 +1,11 @@
 {
   "title": "Administración",
   "tabs": {
-    "solicitudes": "Solicitudes de pines",
+    "solicitudes": "Solicitudes",
     "pines": "Pines",
     "proyectos": "Proyectos",
     "usuarios": "Usuarios",
+    "roles": "Roles",
     "mensajes": "Mensajes",
     "contacto": "Contacto",
     "auditoria": "Auditoría"
@@ -19,13 +20,6 @@
   "delete": "Eliminar",
   "yesDelete": "Sí, eliminar",
   "error": "Error",
-  "roles": {
-    "subscriber": "Suscriptor",
-    "creator": "Creador",
-    "validator": "Validador",
-    "admin": "Administrador",
-    "none": "Sin rol"
-  },
   "users": {
     "search": "Buscar usuario",
     "none": "Ningún usuario coincide con la búsqueda.",
@@ -40,7 +34,7 @@
     "formAria": "Editar a {{email}}",
     "firstName": "Nombre",
     "lastName": "Apellido",
-    "role": "Rol",
+    "roles": "Roles",
     "ownRole": "No puedes cambiar tu propio rol",
     "access": "Acceso",
     "ownBlock": "No puedes bloquear tu propia cuenta",
@@ -62,7 +56,6 @@
     "email": "Correo",
     "firstName": "Nombre",
     "lastName": "Apellido",
-    "role": "Rol",
     "tempPassword": "Contraseña temporal",
     "regenerate": "Regenerar",
     "note": "La cuenta queda confirmada y, al entrar por primera vez, el usuario deberá elegir su propia contraseña.",
@@ -107,7 +100,8 @@
     "noneReviewed": "Aún no hay solicitudes revisadas.",
     "published": "Pin publicado en el mapa",
     "rejectedToast": "Solicitud rechazada",
-    "actionFailed": "No se pudo completar la acción"
+    "actionFailed": "No se pudo completar la acción",
+    "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins»."
   },
   "pins": {
     "label": "Pines",
@@ -295,5 +289,33 @@
       "message": "Mensaje",
       "profile_user_id": "Usuario de la ficha"
     }
+  },
+  "requestKinds": {
+    "label": "Tipo de solicitud",
+    "pins": "Pines",
+    "roles": "Roles"
+  },
+  "rolesAdmin": {
+    "new": "Nuevo rol",
+    "nameEs": "Nombre (español)",
+    "nameEn": "Nombre (inglés)",
+    "namesRequired": "Escribe el nombre en los dos idiomas",
+    "requestable": "Los usuarios pueden solicitarlo",
+    "permissions": "Permisos",
+    "noPermissions": "Sin permisos",
+    "system": "Del sistema",
+    "requestableChip": "Solicitable",
+    "locked": "Tiene todos los permisos; no se edita ni se elimina.",
+    "editAria": "Editar el rol {{name}}",
+    "formAria": "Editar el rol {{name}}",
+    "saved": "Rol guardado",
+    "deleted": "Rol eliminado",
+    "approveNeedsWrite": "«Aprobar solicitudes de pin» solo permite ver y rechazar: para aprobar hace falta también «Gestionar pins»."
+  },
+  "roleRequests": {
+    "label": "Solicitudes de rol",
+    "asks": "{{name}} solicita el rol {{role}}",
+    "approvedToast": "Rol asignado",
+    "own": "Es tu propia solicitud: debe revisarla otro administrador."
   }
 }

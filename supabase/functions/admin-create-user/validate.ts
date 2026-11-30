@@ -1,7 +1,8 @@
 // Pure input checks, kept apart from the Deno handler so they can be unit-tested with vitest.
 
-export const ROLES = ['subscriber', 'creator', 'admin'] as const
-export type Role = (typeof ROLES)[number]
+/** The shape of a role id; whether the role exists is the database's call. */
+const ROLE_ID = /^[a-z][a-z0-9_]{0,49}$/
+export const MAX_ROLES = 50
 
 export const MIN_PASSWORD_LENGTH = 8
 /** bcrypt, which Supabase Auth uses, ignores everything after 72 bytes. */
@@ -15,7 +16,8 @@ export interface NewUserInput {
   password: string
   firstName: string
   lastName: string
-  role: Role
+  /** Always includes `subscriber`, without repeats. */
+  roles: string[]
 }
 
 export type Validation = { ok: true; value: NewUserInput } | { ok: false; error: string }
@@ -39,8 +41,12 @@ export function validateNewUser(body: unknown): Validation {
   const lastName = text(b.lastName)
   if (firstName.length > MAX_NAME_LENGTH || lastName.length > MAX_NAME_LENGTH) return { ok: false, error: 'invalid_name' }
 
-  const role = ROLES.find((r) => r === b.role)
-  if (!role) return { ok: false, error: 'invalid_role' }
+  // `role` (one) is what the previous app sends; it goes once that version is gone.
+  const asked: unknown = b.roles === undefined && b.role !== undefined ? [b.role] : b.roles
+  if (!Array.isArray(asked) || asked.length > MAX_ROLES || !asked.every((r) => typeof r === 'string' && ROLE_ID.test(r))) {
+    return { ok: false, error: 'invalid_role' }
+  }
+  const roles = [...new Set(['subscriber', ...(asked as string[])])]
 
-  return { ok: true, value: { email, password, firstName, lastName, role } }
+  return { ok: true, value: { email, password, firstName, lastName, roles } }
 }

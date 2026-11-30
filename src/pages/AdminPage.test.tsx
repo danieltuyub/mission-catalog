@@ -9,14 +9,25 @@ vi.mock('../services/pinRequests', () => ({
   REVIEW_PAGE_SIZE: 10,
 }))
 
+const countPendingRoleRequests = vi.hoisted(() => vi.fn())
+vi.mock('../services/roleRequests', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/roleRequests')>()),
+  countPendingRoleRequests,
+}))
+// The sections have their own tests: here only the shell.
+vi.mock('./admin/RequestsPanel', () => ({ default: () => <p>sección solicitudes</p> }))
+vi.mock('./admin/UsersSection', () => ({ default: () => <p>sección usuarios</p> }))
+vi.mock('./admin/ModerationSection', () => ({ default: () => <p>sección mensajes</p> }))
+
 import { countUnreadContacts } from '../services/contactMessages'
 import { getAuthSnapshot } from '../services/authService'
-import { ADMIN, SIGNED_OUT } from '../test/auth'
+import { ADMIN, SIGNED_OUT, SUBSCRIBER } from '../test/auth'
 import AdminPage from './AdminPage'
 
 beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   svc.countPendingRequests.mockReset().mockResolvedValue(0)
+  countPendingRoleRequests.mockReset().mockResolvedValue(0)
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -34,11 +45,11 @@ describe('AdminPage', () => {
     expect(window.location.hash).toBe('#/admin/solicitudes')
   })
 
-  it('lists the seven sections and marks the current one', () => {
+  it('lists the eight sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(7)
+    expect(nav.querySelectorAll('a')).toHaveLength(8)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
   })
@@ -50,10 +61,23 @@ describe('AdminPage', () => {
     expect(await screen.findByLabelText('4 mensajes de contacto sin leer')).toBeInTheDocument()
   })
 
-  it('badges the pending requests', async () => {
+  it('badges the pending requests, of pins and of roles', async () => {
     svc.countPendingRequests.mockResolvedValue(3)
+    countPendingRoleRequests.mockResolvedValue(2)
     window.location.hash = '#/admin/solicitudes'
     render(<AdminPage />)
-    expect(await screen.findByLabelText('3 pendientes')).toBeInTheDocument()
+    expect(await screen.findByLabelText('5 pendientes')).toBeInTheDocument()
+  })
+
+  it('shows only the tabs the permissions open, and leaves the others', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['messages.moderate'] })
+    window.location.hash = '#/admin/usuarios'
+    render(<AdminPage />)
+    expect(screen.queryByText('sección usuarios')).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#/admin/mensajes')
+    const nav = await screen.findByRole('navigation', { name: 'Administración' })
+    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/admin/mensajes', '#/admin/contacto'])
+    expect(countPendingRoleRequests).not.toHaveBeenCalled()
+    expect(svc.countPendingRequests).not.toHaveBeenCalled()
   })
 })

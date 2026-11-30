@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const svc = vi.hoisted(() => ({
   listUsers: vi.fn(),
-  setUserRole: vi.fn(),
+  setUserRoles: vi.fn(),
+  listUserDirectory: vi.fn(),
   setUserBan: vi.fn(),
   setUserLanguage: vi.fn(),
   updateUserName: vi.fn(),
@@ -44,11 +45,16 @@ vi.mock('../../services/auditLog', async (importOriginal) => ({
 vi.mock('../../services/adminUsers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/adminUsers')>()),
   listUsers: svc.listUsers,
-  setUserRole: svc.setUserRole,
+  setUserRoles: svc.setUserRoles,
   setUserBan: svc.setUserBan,
   setUserLanguage: svc.setUserLanguage,
   updateUserName: svc.updateUserName,
   createUser: svc.createUser,
+}))
+vi.mock('../../services/userDirectory', () => ({ listUserDirectory: svc.listUserDirectory }))
+vi.mock('../../services/roles', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/roles')>()),
+  listRoles: vi.fn(async () => (await import('../../test/roles')).ROLES),
 }))
 vi.mock('../../services/pinRequests', () => ({
   listRequestsPage: svc.listRequestsPage,
@@ -103,7 +109,7 @@ vi.mock('../../services/messages', () => ({
 import { DEFAULT_ADMIN_SORT, saveAdminPageSize, saveAdminSort } from '../../services/adminProjectsView'
 import { getAuthSnapshot } from '../../services/authService'
 import { getToast } from '../../services/toast'
-import { ADMIN } from '../../test/auth'
+import { ADMIN, SUBSCRIBER } from '../../test/auth'
 import AuditSection from './AuditSection'
 import ContactInboxSection from './ContactInboxSection'
 import ModerationSection from './ModerationSection'
@@ -119,19 +125,22 @@ const user = (over: object) => ({
   email: 'ana@x.com',
   firstName: 'Ana',
   lastName: 'Paz',
-  role: 'subscriber',
+  roles: ['subscriber'],
   createdAt: '2026-01-01T00:00:00Z',
   lastSignInAt: null,
   bannedUntil: null,
   language: null,
   ...over,
 })
-const USERS = [user({}), user({ id: 'u2', email: 'leo@x.com', firstName: 'Leo', lastName: '', role: 'creator' }), user({ id: 'admin-1', email: 'a@b.com', firstName: 'Yo', lastName: '', role: 'admin' })]
+const USERS = [user({}), user({ id: 'u2', email: 'leo@x.com', firstName: 'Leo', lastName: '', roles: ['creator', 'subscriber'] }), user({ id: 'admin-1', email: 'a@b.com', firstName: 'Yo', lastName: '', roles: ['admin', 'subscriber'] })]
+/** The same people, as the directory names them. */
+const DIRECTORY = USERS.map((u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, email: u.email, createsProjects: u.roles.some((r) => r !== 'subscriber') }))
 
 beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   for (const fn of Object.values(svc)) fn.mockReset()
   svc.listUsers.mockResolvedValue(USERS)
+  svc.listUserDirectory.mockResolvedValue(DIRECTORY)
   svc.requestImageUrl.mockResolvedValue('https://signed')
   svc.getPins.mockResolvedValue([])
   svc.listPinContacts.mockResolvedValue(new Map())
@@ -159,26 +168,36 @@ describe('UsersSection new user', () => {
 })
 
 describe('UsersSection', () => {
-  it('shows the role as text and changes it from the edit form', async () => {
-    svc.setUserRole.mockResolvedValue(undefined)
+  it('shows the roles as text and changes them from the edit form', async () => {
+    svc.setUserRoles.mockResolvedValue(undefined)
     render(<UsersSection />)
     await screen.findByText('Ana Paz')
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Editar a Ana Paz' }))
     const form = await screen.findByRole('form', { name: 'Editar a ana@x.com' })
-    await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Rol' }), 'creator')
+    await userEvent.click(await within(form).findByRole('checkbox', { name: 'Creador' }))
+    await userEvent.click(within(form).getByRole('checkbox', { name: 'Validador' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
-    expect(svc.setUserRole).toHaveBeenCalledWith('u1', 'creator')
+    expect(svc.setUserRoles).toHaveBeenCalledWith('u1', ['subscriber', 'creator', 'validator'])
     expect(svc.updateUserName).not.toHaveBeenCalled()
     await waitFor(() => expect(getToast()?.message).toBe('Usuario actualizado'))
     expect(svc.listUsers).toHaveBeenCalledTimes(2)
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Editar a ana@x.com' })).not.toBeInTheDocument())
   })
 
-  it('does not let an admin change their own role', async () => {
+  it('does not let an admin change their own roles', async () => {
     render(<UsersSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Editar a Yo' }))
-    expect(await screen.findByRole('combobox', { name: 'Rol' })).toBeDisabled()
+    expect(await screen.findByRole('checkbox', { name: 'Creador' })).toBeDisabled()
+  })
+
+  it('without the admin role, assigns nothing and leaves admin accounts alone', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    render(<UsersSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar a Ana Paz' }))
+    await screen.findByRole('form', { name: 'Editar a ana@x.com' })
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar a Yo' })).not.toBeInTheDocument()
   })
 
   it('edits a name', async () => {
@@ -191,7 +210,7 @@ describe('UsersSection', () => {
     await userEvent.type(first, 'Anita')
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
     expect(svc.updateUserName).toHaveBeenCalledWith('u1', 'Anita', 'Paz')
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('blocks an account indefinitely, and only calls what changed', async () => {
@@ -202,7 +221,7 @@ describe('UsersSection', () => {
     await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Acceso' }), 'forever')
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(svc.setUserBan).toHaveBeenCalledWith('u1', new Date('2999-01-01T00:00:00Z')))
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('shows blocked accounts and lifts the block', async () => {
@@ -228,7 +247,7 @@ describe('UsersSection', () => {
     await userEvent.selectOptions(language, 'en')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(svc.setUserLanguage).toHaveBeenCalledWith('u1', 'en'))
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('does not let an admin block their own account', async () => {
@@ -347,6 +366,14 @@ describe('PinRequestsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Página siguiente' }))
     expect(await screen.findByText('Revisada 2')).toBeInTheDocument()
     expect(svc.listRequestsPage).toHaveBeenLastCalledWith('reviewed', 2)
+  })
+
+  it('without `pins.write`, rejects but cannot publish', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+    render(<PinRequestsSection />)
+    expect(await screen.findByRole('button', { name: 'Aprobar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeEnabled()
+    expect(screen.getByText(/necesitas el permiso/)).toBeInTheDocument()
   })
 
   it('asks before rejecting', async () => {
@@ -523,6 +550,15 @@ describe('ProjectsAdminSection', () => {
     expect(first).toHaveTextContent('Creador: Sin asignar')
     await vi.waitFor(() => expect(second).toHaveTextContent('Creador: Leo'))
     expect(screen.queryByRole('combobox', { name: /Creador/ })).not.toBeInTheDocument()
+  })
+
+  it('offers only what the permissions allow', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['projects.delete_any'] })
+    render(<ProjectsAdminSection />)
+    await screen.findByText('Casa Azul')
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Nuevo proyecto' })).not.toBeInTheDocument()
   })
 
   it('deletes only after confirming', async () => {
@@ -838,9 +874,7 @@ describe('AuditSection', () => {
   })
 
   beforeEach(() => {
-    svc.listUsers.mockResolvedValue([
-      { id: 'u1', email: 'ana@b.co', firstName: 'Ana', lastName: 'Pérez', role: 'admin', createdAt: '2026-01-01T00:00:00Z', lastSignInAt: null, bannedUntil: null, language: null },
-    ])
+    svc.listUserDirectory.mockResolvedValue([{ id: 'u1', email: 'ana@b.co', firstName: 'Ana', lastName: 'Pérez', createsProjects: true }])
     vi.mocked(listAuditLog).mockReset().mockResolvedValue({
       total: 60,
       entries: [

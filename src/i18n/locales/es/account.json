@@ -71,5 +71,17 @@
     "passwordFailed": "No se pudo cambiar la contraseña",
     "minHint": "Mínimo {{count}} caracteres.",
     "language": "Idioma"
+  },
+  "roleRequest": {
+    "title": "Solicitar un rol",
+    "role": "Rol",
+    "message": "Cuéntanos por qué lo pides",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "messageRequired": "Escribe un mensaje",
+    "failed": "No se pudo enviar la solicitud",
+    "pending": "Tu solicitud del rol {{role}} está pendiente de revisión.",
+    "approved": "Tu solicitud del rol {{role}} fue aprobada.",
+    "rejected": "Tu solicitud del rol {{role}} fue rechazada."
   }
 }

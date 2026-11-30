@@ -52,5 +52,10 @@
   "contactRateLimited": "We already received several messages from you. Wait a while before sending another.",
   "loadContact": "Could not load the contact messages. Try again.",
   "contactUpdateFailed": "Could not update the message. Try again.",
-  "loadAudit": "Could not load the audit log. Try again."
+  "loadAudit": "Could not load the audit log. Try again.",
+  "loadRoles": "The roles could not be loaded. Try again.",
+  "roleInUse": "A role someone holds cannot be deleted.",
+  "loadMyRoleRequests": "Your roles could not be loaded. Try again.",
+  "roleRequestPending": "You already have a role request waiting.",
+  "roleRequestFailed": "The request could not be sent. Try again."
 }

@@ -5,7 +5,7 @@ import AdminPinsMap from '../../components/AdminPinsMap'
 import Combobox from '../../components/Combobox'
 import Pagination from '../../components/Pagination'
 import PinFormModal from '../../components/PinFormModal'
-import { useUsers } from '../../hooks/useUsers'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { languageLabel } from '../../services/languages'
 import { kindLabel } from '../../services/pinKinds'
 import { listPinContacts, setPinContact } from '../../services/pinContacts'
@@ -39,7 +39,7 @@ export default function PinsSection() {
   const [countryText, setCountryText] = useState('')
   const [region, setRegion] = useState(ALL)
   const [editing, setEditing] = useState<Pin | null>(null)
-  const { users, nameOf } = useUsers()
+  const { users, nameOf } = useUserDirectory()
   const [contacts, setContacts] = useState<Map<string, string>>(new Map())
   const [busy, setBusy] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)

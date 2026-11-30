@@ -6,6 +6,7 @@ import { useProfile } from '../../hooks/useProfile'
 import i18n, { LANGUAGES, LANGUAGE_NAMES, currentLanguage, isLanguage, setLanguage, type Language } from '../../i18n'
 import { changePassword, MIN_PASSWORD_LENGTH, setPreferredLanguage, updateProfile, type Profile } from '../../services/accountService'
 import { setProfileNames } from '../../services/authService'
+import RoleRequestSection from './RoleRequestSection'
 
 const control =
   'mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-brand-sage focus:ring-1 focus:ring-brand-sage aria-invalid:border-red-500'
@@ -197,7 +198,7 @@ function PasswordForm() {
   )
 }
 
-/** "Mi cuenta": the personal data and the password, in a single panel with a form each. */
+/** "Mi cuenta": the personal data, the password and asking for a role, in a single panel. */
 export default function ProfileSection() {
   const { userId, email } = useAuth()
   if (!userId) return null
@@ -223,6 +224,7 @@ function Profile({ userId, email }: { userId: string; email: string }) {
       <Section id="account-password-section" title={t('profile.password')} className="border-t border-stone-200 pt-6">
         <PasswordForm />
       </Section>
+      <RoleRequestSection userId={userId} />
     </div>
   )
 }

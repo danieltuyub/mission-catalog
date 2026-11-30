@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import Pagination from '../../components/Pagination'
 import PinAttributeFields from '../../components/PinAttributeFields'
 import PlaceFields from '../../components/PlaceFields'
-import { useUsers } from '../../hooks/useUsers'
+import { useAuth } from '../../hooks/useAuth'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import {
   approveRequest,
   type PinEdits,
@@ -15,6 +16,7 @@ import {
   type ReviewFilter,
 } from '../../services/pinRequests'
 import { isValidCountry } from '../../services/countries'
+import { can } from '../../services/permissions'
 import { isPinKind } from '../../services/pinKinds'
 import { canonicalPlace, placeLabel, type Place } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
@@ -44,6 +46,8 @@ function RequestReview({
   onReject: () => void
 }) {
   const { t } = useTranslation('admin')
+  // Publishing creates the pin, which takes `pins.write` besides reviewing.
+  const canPublish = can(useAuth(), 'pins.write')
   const [place, setPlace] = useState<Place>(request)
   const [attrs, setAttrs] = useState({ kind: request.kind ?? '', languages: request.languages })
   return (
@@ -67,7 +71,7 @@ function RequestReview({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          disabled={busy !== null || !isValidCountry(place.country, request.country) || !isPinKind(attrs.kind)}
+          disabled={!canPublish || busy !== null || !isValidCountry(place.country, request.country) || !isPinKind(attrs.kind)}
           onClick={() => onApprove({ ...canonicalPlace(place, known), kind: attrs.kind as PinKind, languages: attrs.languages })}
           className={primaryButton}
         >
@@ -75,6 +79,7 @@ function RequestReview({
         </button>
         <ConfirmButton label={t('requests.reject')} confirmLabel={t('requests.yesReject')} disabled={busy !== null} onConfirm={onReject} />
       </div>
+      {!canPublish && <p className="text-xs text-stone-500">{t('requests.needsWrite')}</p>}
     </div>
   )
 }
@@ -82,7 +87,7 @@ function RequestReview({
 /** "Solicitudes de pines": what members propose. Approving publishes the pin on the map. */
 export default function PinRequestsSection() {
   const { t } = useTranslation('admin')
-  const { nameOf } = useUsers()
+  const { nameOf } = useUserDirectory()
   const [filter, setFilter] = useState<ReviewFilter>('pending')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ requests: PinRequest[]; total: number; pending: number; reviewed: number } | null>(null)

@@ -58,8 +58,8 @@ grant execute on function public.pending_pin_requests(uuid) to authenticated;
 -- 20261123000000_admin_panel.sql
 revoke update on public.pin_requests from authenticated;
 grant update (status) on public.pin_requests to authenticated;
-revoke all on function public.admin_list_users(), public.admin_set_user_role(uuid, text) from public, anon;
-grant execute on function public.admin_list_users(), public.admin_set_user_role(uuid, text) to authenticated;
+revoke all on function public.admin_list_users() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
 
 -- 20261125000000_pin_attributes.sql
 revoke all on public.pin_contacts from anon;

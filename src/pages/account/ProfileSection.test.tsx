@@ -9,6 +9,8 @@ const svc = vi.hoisted(() => ({
   setPreferredLanguage: vi.fn(),
 }))
 vi.mock('../../services/accountService', () => ({ ...svc, MIN_PASSWORD_LENGTH: 8 }))
+// Tested on its own.
+vi.mock('./RoleRequestSection', () => ({ default: () => null }))
 
 import { getAuthSnapshot, setProfileNames } from '../../services/authService'
 import { SIGNED_OUT, SUBSCRIBER } from '../../test/auth'

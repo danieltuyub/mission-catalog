@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import Pagination from '../../components/Pagination'
 import Select from '../../components/Select'
 import { STATUS_META, useStatusLabel } from '../../components/projectStatus'
+import { useAuth } from '../../hooks/useAuth'
 import { useAdminEditProjectId, useAdminNewProject } from '../../hooks/useRoute'
-import { useUsers } from '../../hooks/useUsers'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { ADMIN_NEW_PROJECT_URL, ADMIN_PROJECTS_URL, adminEditUrl, projectUrl } from '../../services/editOrigin'
 import {
   ADMIN_PAGE_SIZES,
@@ -16,6 +17,7 @@ import {
   type AdminProjectSortKey,
 } from '../../services/adminProjectsView'
 import { deleteProjectWithImages, listAdminProjects, type AdminProject } from '../../services/projectAdmin'
+import { can, canEditProject } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Project } from '../../types'
 import ProjectCreator from '../../components/ProjectCreator'
@@ -80,7 +82,10 @@ export default function ProjectsAdminSection() {
   const { t, i18n } = useTranslation('admin')
   const updatedFormat = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })
   const statusLabel = useStatusLabel()
-  const { nameOf } = useUsers()
+  const { nameOf } = useUserDirectory()
+  const auth = useAuth()
+  const canCreate = can(auth, 'projects.create')
+  const canDelete = can(auth, 'projects.delete_any')
   const [projects, setProjects] = useState<AdminProject[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -151,7 +156,7 @@ export default function ProjectsAdminSection() {
           />
         </ProjectModal>
       ) : (
-        creating && (
+        creating && canCreate && (
           <ProjectModal label={t('new', { ns: 'project' })} onClose={closeModal}>
             <ProjectCreator
               onCancel={closeModal}
@@ -213,9 +218,11 @@ export default function ProjectsAdminSection() {
               setPage(1)
             }}
           />
-          <a href={ADMIN_NEW_PROJECT_URL} className={primaryButton}>
-            {t('projects.new')}
-          </a>
+          {canCreate && (
+            <a href={ADMIN_NEW_PROJECT_URL} className={primaryButton}>
+              {t('projects.new')}
+            </a>
+          )}
         </div>
       </div>
 
@@ -277,10 +284,14 @@ export default function ProjectsAdminSection() {
                     </Cell>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 @3xl:justify-end">
-                    <a href={adminEditUrl(p.id)} className={ghostButton}>
-                      {t('edit')}
-                    </a>
-                    <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(p)} />
+                    {canEditProject(auth, p) && (
+                      <a href={adminEditUrl(p.id)} className={ghostButton}>
+                        {t('edit')}
+                      </a>
+                    )}
+                    {canDelete && (
+                      <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(p)} />
+                    )}
                   </div>
                 </li>
               )

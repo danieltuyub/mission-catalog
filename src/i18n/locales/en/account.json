@@ -71,5 +71,17 @@
     "passwordFailed": "Could not change the password",
     "minHint": "At least {{count}} characters.",
     "language": "Language"
+  },
+  "roleRequest": {
+    "title": "Request a role",
+    "role": "Role",
+    "message": "Tell us why you are asking",
+    "send": "Send request",
+    "sending": "Sending…",
+    "messageRequired": "Write a message",
+    "failed": "The request could not be sent",
+    "pending": "Your request for the role {{role}} is waiting for review.",
+    "approved": "Your request for the role {{role}} was approved.",
+    "rejected": "Your request for the role {{role}} was rejected."
   }
 }

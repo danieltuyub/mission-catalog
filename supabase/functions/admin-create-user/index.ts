@@ -1,4 +1,5 @@
-// Creates a user on behalf of an admin, with a temporary password and the chosen role.
+// Creates a user with a temporary password and the chosen roles. `users.manage` creates plain accounts;
+// giving any other role is for admins only.
 //
 // Why a function: creating accounts needs the service-role key, which must never reach the browser.
 // Supabase injects SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY into the function's
@@ -43,7 +44,17 @@ Deno.serve(async (req) => {
   }
   const input = validateNewUser(body)
   if (!input.ok) return reply(400, { error: input.error })
-  const { email, password, firstName, lastName, role } = input.value
+  const { email, password, firstName, lastName, roles } = input.value
+
+  const extraRoles = roles.filter((r) => r !== 'subscriber')
+  if (extraRoles.length > 0) {
+    const { data: isAdmin, error: adminError } = await asCaller.rpc('is_admin')
+    if (adminError || isAdmin !== true) return reply(403, { error: 'forbidden' })
+    // Checked before creating, so an unknown role leaves no account behind.
+    const { data: known, error: rolesError } = await asCaller.from('roles').select('id').in('id', extraRoles)
+    if (rolesError) return reply(500, { error: 'role_failed' })
+    if (known.length !== extraRoles.length) return reply(400, { error: 'invalid_role' })
+  }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
@@ -61,11 +72,10 @@ Deno.serve(async (req) => {
   }
   const id = created.user.id
 
-  if (role !== 'subscriber') {
-    // A user holds one role: swap the default one.
-    const removed = await admin.from('user_roles').delete().eq('user_id', id)
-    const added = removed.error ? removed : await admin.from('user_roles').insert({ user_id: id, role })
-    if (added.error) {
+  if (extraRoles.length > 0) {
+    // With the admin's own session: the database checks it again and records who did it.
+    const { error: roleError } = await asCaller.rpc('admin_set_user_role', { target: id, new_roles: roles })
+    if (roleError) {
       // Do not leave a half-made account behind.
       await admin.auth.admin.deleteUser(id)
       return reply(500, { error: 'role_failed' })
@@ -73,7 +83,7 @@ Deno.serve(async (req) => {
   }
 
   // The audit trail, with the admin's own session so it records who did it. Never fails the creation.
-  await asCaller.rpc('audit_user_created', { target: id, new_role: role }).then(
+  await asCaller.rpc('audit_user_created', { target: id, new_roles: roles }).then(
     () => {},
     () => {},
   )

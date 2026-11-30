@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import FormSelect from '../../components/FormSelect'
 import Pagination from '../../components/Pagination'
-import { useUsers } from '../../hooks/useUsers'
+import { useRoles } from '../../hooks/useRoles'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { AUDIT_ACTIONS, PAGE_SIZES, listAuditLog, type AuditEntry } from '../../services/auditLog'
-import { roleLabel, userLabel, type Role } from '../../services/adminUsers'
 import { ghostButton, inputClass } from './styles'
 import { Empty, LoadError, Loading } from './ui'
 
@@ -31,11 +31,14 @@ const dateClass = `${inputClass} mt-1 block w-40 py-0 leading-10 [&::-webkit-dat
 
 const NO_FILTERS: Filters = { actorId: '', action: '', from: '', to: '' }
 
-/** A seeded role in the current language; one created by an admin shows its id. */
-const roleName = (id: string) => (SEEDED_ROLES.includes(id) ? roleLabel(id as Role) : id)
-const SEEDED_ROLES = ['subscriber', 'creator', 'validator', 'admin']
+interface ChangesProps {
+  entry: AuditEntry
+  names: (id: string) => string
+  /** A role's name in the current language; its id once deleted. */
+  roleName: (id: string) => string
+}
 
-function Changes({ entry, names }: { entry: AuditEntry; names: (id: string) => string }) {
+function Changes({ entry, names, roleName }: ChangesProps) {
   const { t, i18n } = useTranslation('admin')
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const keys = [...new Set([...Object.keys(entry.before ?? {}), ...Object.keys(entry.after ?? {})])]
@@ -80,7 +83,8 @@ function Changes({ entry, names }: { entry: AuditEntry; names: (id: string) => s
 /** "Auditoría": who did what and when, newest first. The trail is written by the database; this only reads it. */
 export default function AuditSection() {
   const { t, i18n } = useTranslation('admin')
-  const { users } = useUsers()
+  const { users, labelOf } = useUserDirectory()
+  const { nameOfRole } = useRoles()
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0])
@@ -104,9 +108,8 @@ export default function AuditSection() {
     }
   }, [page, pageSize, filters, version, t])
 
-  const labels = useMemo(() => new Map(users.map((u) => [u.id, userLabel(u)])), [users])
-  const names = (id: string) => labels.get(id) ?? t('audit.system')
-  const who = (e: AuditEntry) => (e.actorId ? (labels.get(e.actorId) ?? e.actorEmail ?? t('audit.system')) : t('audit.system'))
+  const names = (id: string) => labelOf(id) ?? t('audit.system')
+  const who = (e: AuditEntry) => (e.actorId ? (labelOf(e.actorId) ?? e.actorEmail ?? t('audit.system')) : t('audit.system'))
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
 
   const change = (patch: Partial<Filters>) => {
@@ -128,7 +131,7 @@ export default function AuditSection() {
             <option value="">{t('audit.anyActor')}</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
-                {userLabel(u)}
+                {labelOf(u.id)}
               </option>
             ))}
           </FormSelect>
@@ -189,7 +192,7 @@ export default function AuditSection() {
                   </div>
                   {expanded && (
                     <div className="border-t border-stone-100 pt-3">
-                      <Changes entry={e} names={names} />
+                      <Changes entry={e} names={names} roleName={nameOfRole} />
                     </div>
                   )}
                 </li>

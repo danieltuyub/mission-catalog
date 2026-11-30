@@ -26,7 +26,7 @@ vi.mock('./supabaseClient', () => ({
   },
 }))
 
-import { INDEFINITE, blockState, createUser, listUsers, setUserBan, setUserRole, updateUserName, userLabel } from './adminUsers'
+import { INDEFINITE, blockState, createUser, listUsers, setUserBan, setUserRoles, updateUserName, userLabel } from './adminUsers'
 
 beforeEach(() => {
   sb.rpc.mockReset()
@@ -35,7 +35,7 @@ beforeEach(() => {
 })
 
 describe('listUsers', () => {
-  it('maps rows and keeps the highest role', async () => {
+  it('maps rows, with every role', async () => {
     sb.rpc.mockResolvedValue({
       data: [
         { user_id: 'u1', email: 'a@b.com', first_name: 'Ana', last_name: 'Paz', roles: ['subscriber', 'creator'], created_at: 'c', last_sign_in_at: null, language: 'en' },
@@ -45,9 +45,9 @@ describe('listUsers', () => {
     })
     const [a, b] = await listUsers()
     expect(sb.rpc).toHaveBeenCalledWith('admin_list_users')
-    expect(a).toMatchObject({ id: 'u1', email: 'a@b.com', role: 'creator', lastSignInAt: null, language: 'en' })
+    expect(a).toMatchObject({ id: 'u1', email: 'a@b.com', roles: ['subscriber', 'creator'], lastSignInAt: null, language: 'en' })
     expect(b.language).toBeNull()
-    expect(b).toMatchObject({ id: 'u2', email: '', role: null, lastSignInAt: 'l' })
+    expect(b).toMatchObject({ id: 'u2', email: '', roles: [], lastSignInAt: 'l' })
   })
 
   it('fails with a message ready to show', async () => {
@@ -79,21 +79,21 @@ describe('blocking', () => {
   })
 })
 
-describe('setUserRole', () => {
+describe('setUserRoles', () => {
   it('calls the database function', async () => {
     sb.rpc.mockResolvedValue({ error: null })
-    await setUserRole('u1', 'creator')
-    expect(sb.rpc).toHaveBeenCalledWith('admin_set_user_role', { target: 'u1', new_role: 'creator' })
+    await setUserRoles('u1', ['subscriber', 'creator'])
+    expect(sb.rpc).toHaveBeenCalledWith('admin_set_user_role', { target: 'u1', new_roles: ['subscriber', 'creator'] })
   })
 
   it('explains that your own role cannot change', async () => {
     sb.rpc.mockResolvedValue({ error: { message: 'own_role' } })
-    await expect(setUserRole('me', 'subscriber')).rejects.toThrow('No puedes cambiar tu propio rol')
+    await expect(setUserRoles('me', ['subscriber'])).rejects.toThrow('No puedes cambiar tu propio rol')
   })
 
   it('hides other errors behind a generic message', async () => {
     sb.rpc.mockResolvedValue({ error: { message: 'boom' } })
-    await expect(setUserRole('u1', 'admin')).rejects.toThrow('No se pudo completar la acción')
+    await expect(setUserRoles('u1', ['admin'])).rejects.toThrow('No se pudo completar la acción')
   })
 })
 
@@ -117,7 +117,7 @@ describe('userLabel', () => {
 })
 
 describe('createUser', () => {
-  const input = { email: 'a@b.com', firstName: 'Ana', lastName: 'Paz', role: 'creator' as const, password: 'Abcdef123456' }
+  const input = { email: 'a@b.com', firstName: 'Ana', lastName: 'Paz', roles: ['creator'], password: 'Abcdef123456' }
 
   it('asks the function and returns the new id', async () => {
     sb.invoke.mockResolvedValue({ data: { id: 'u9' }, error: null })

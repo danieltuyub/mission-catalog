@@ -108,8 +108,8 @@ select pg_temp.root();
 select pg_temp.ok(pg_temp.held(pg_temp.u(5)) = 'qa_accounts,subscriber', 'setting roles keeps subscriber');
 
 select pg_temp.act_as(pg_temp.u(4));
-select public.admin_set_user_role(pg_temp.u(2), 'creator'::text);
-select pg_temp.ok(public.is_creator(pg_temp.u(2)), 'the single-role signature still works');
+select public.admin_set_user_role(pg_temp.u(2), array['creator']);
+select pg_temp.ok(public.is_creator(pg_temp.u(2)), 'an added role gives its permissions');
 select public.admin_set_user_role(pg_temp.u(2), '{}'::text[]);
 select pg_temp.ok(not public.is_creator(pg_temp.u(2)), 'a removed role takes its permissions');
 select pg_temp.fails($q$ select public.admin_set_user_role(pg_temp.u(4), array['creator']) $q$, 'own_role');
@@ -125,9 +125,27 @@ select pg_temp.fails($q$ delete from public.user_roles where user_id = pg_temp.u
 
 select pg_temp.act_as(pg_temp.u(5));
 select pg_temp.fails($q$ select public.admin_set_user_role(pg_temp.u(2), array['creator']) $q$, 'forbidden');
-select pg_temp.fails($q$ select public.admin_set_user_role(pg_temp.u(2), 'creator'::text) $q$, 'forbidden');
 select pg_temp.fails($q$ select public.admin_save_role(null, 'x', 'x', false, '{}') $q$, 'forbidden');
 select pg_temp.ok((select count(*) from public.role_permissions) = 0, 'only admins read role permissions');
+select pg_temp.ok(
+  (select email is not null from public.admin_user_directory() d where d.user_id = pg_temp.u(1)),
+  'users.manage sees emails in the directory'
+);
+select public.audit_user_created(pg_temp.u(2), array['subscriber']);
+
+select pg_temp.act_as(pg_temp.u(7));
+select pg_temp.ok(
+  (select d.first_name = 'Ana' and d.email is null and not d.creates_projects
+   from public.admin_user_directory() d where d.user_id = pg_temp.u(1)),
+  'a panel permission sees names, not emails'
+);
+select pg_temp.fails($q$ select public.audit_user_created(pg_temp.u(2), array['subscriber']) $q$, 'forbidden');
+
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.fails($q$ select * from public.admin_user_directory() $q$, 'forbidden');
+
+select pg_temp.act_as(null);
+select pg_temp.fails($q$ select * from public.admin_user_directory() $q$, 'permission denied');
 
 -- ---------------------------------------------------------------------------
 -- Signed out

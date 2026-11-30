@@ -1,9 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createUser, ROLES, roleLabel, type Role } from '../../services/adminUsers'
+import { useAuth } from '../../hooks/useAuth'
+import { useRoles } from '../../hooks/useRoles'
+import { createUser } from '../../services/adminUsers'
 import { MIN_PASSWORD_LENGTH } from '../../services/accountService'
 import { generatePassword } from '../../services/passwords'
+import { isAdmin } from '../../services/permissions'
+import { BASE_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
+import RoleCheckboxes from './RoleCheckboxes'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 
 interface Props {
@@ -20,7 +25,10 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [role, setRole] = useState<Role>('subscriber')
+  const [selected, setSelected] = useState<string[]>([BASE_ROLE])
+  // Only admins hand out roles: anyone else creates plain accounts.
+  const canAssign = isAdmin(useAuth())
+  const { roles } = useRoles()
   const [password, setPassword] = useState(() => generatePassword())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -34,7 +42,7 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setSaving(true)
     setError(null)
     try {
-      await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), role, password })
+      await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), roles: selected, password })
       setCreated({ email: email.trim(), password })
       onCreated()
     } catch (err) {
@@ -48,7 +56,7 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setEmail('')
     setFirstName('')
     setLastName('')
-    setRole('subscriber')
+    setSelected([BASE_ROLE])
     setPassword(generatePassword())
   }
 
@@ -119,16 +127,6 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           {t('newUser.lastName')}
           <input value={lastName} maxLength={80} onChange={(e) => setLastName(e.target.value)} className={`${inputClass} mt-1 w-full`} />
         </label>
-        <label className="block text-sm text-stone-600">
-          {t('newUser.role')}
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={`${inputClass} mt-1 w-full`}>
-            {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {roleLabel(r.id)}
-              </option>
-            ))}
-          </select>
-        </label>
         <div className="text-sm text-stone-600">
           <label htmlFor="new-user-password">{t('newUser.tempPassword')}</label>
           <div className="mt-1 flex gap-2">
@@ -148,6 +146,7 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           </div>
         </div>
       </div>
+      {canAssign && <RoleCheckboxes roles={roles} selected={selected} onChange={setSelected} />}
       <p className="text-xs text-stone-500">
         {t('newUser.note')}
       </p>

@@ -3,24 +3,28 @@ import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import PanelTabs from '../components/PanelTabs'
+import { useAuth } from '../hooks/useAuth'
 import { useAdminSection, type AdminSection } from '../hooks/useRoute'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
+import { adminTabsFor } from '../services/adminTabs'
+import { can, isAdmin } from '../services/permissions'
 import { countPendingRequests } from '../services/pinRequests'
+import { countPendingRoleRequests } from '../services/roleRequests'
 import AuditSection from './admin/AuditSection'
 import ContactInboxSection from './admin/ContactInboxSection'
 import ModerationSection from './admin/ModerationSection'
-import PinRequestsSection from './admin/PinRequestsSection'
 import PinsSection from './admin/PinsSection'
 import ProjectsAdminSection from './admin/ProjectsAdminSection'
+import RequestsPanel from './admin/RequestsPanel'
+import RolesSection from './admin/RolesSection'
 import UsersSection from './admin/UsersSection'
 
-const ADMIN_TABS: readonly { id: AdminSection }[] = [{ id: 'solicitudes' }, { id: 'pines' }, { id: 'proyectos' }, { id: 'usuarios' }, { id: 'mensajes' }, { id: 'contacto' }, { id: 'auditoria' }]
-
 const CONTENT: Record<AdminSection, ComponentType> = {
-  solicitudes: PinRequestsSection,
+  solicitudes: RequestsPanel,
   pines: PinsSection,
   proyectos: ProjectsAdminSection,
   usuarios: UsersSection,
+  roles: RolesSection,
   mensajes: ModerationSection,
   contacto: ContactInboxSection,
   auditoria: AuditSection,
@@ -35,29 +39,35 @@ function CountBadge({ count, label }: { count: number; label: string }) {
   )
 }
 
-/** The admin panel. Wrapped in `RequireAuth` (users.manage) by the router. */
+/** The admin panel, one tab per permission. Wrapped in `RequireAuth` (any of them) by the router. */
 export default function AdminPage() {
   const { t } = useTranslation('admin')
-  const section = useAdminSection()
+  const auth = useAuth()
+  const requested = useAdminSection()
+  const tabs = adminTabsFor(auth)
+  const section = tabs.some((tab) => tab.id === requested) ? requested : null
+  const first = tabs[0]?.id
+  const reviewsPins = can(auth, 'pins.approve')
+  const reviewsRoles = isAdmin(auth)
   const [pending, setPending] = useState(0)
   const unreadContacts = useUnreadContacts()
 
-  // `#/admin`, or an unknown section: the first one.
+  // `#/admin`, an unknown section or one this account cannot open: go to the first one it can.
   useEffect(() => {
-    if (!section) window.location.replace(`#/admin/${ADMIN_TABS[0].id}`)
-  }, [section])
+    if (!section && first) window.location.replace(`#/admin/${first}`)
+  }, [section, first])
 
   // The badge on "Solicitudes": refreshed whenever the section changes.
   useEffect(() => {
     let cancelled = false
-    countPendingRequests().then(
-      (n) => !cancelled && setPending(n),
+    Promise.all([reviewsPins ? countPendingRequests() : 0, reviewsRoles ? countPendingRoleRequests() : 0]).then(
+      ([pins, roles]) => !cancelled && setPending(pins + roles),
       () => {},
     )
     return () => {
       cancelled = true
     }
-  }, [section])
+  }, [section, reviewsPins, reviewsRoles])
 
   if (!section) return null
   const Content = CONTENT[section]
@@ -71,7 +81,7 @@ export default function AdminPage() {
         label={t('title')}
         base="admin"
         current={section}
-        tabs={ADMIN_TABS.map(({ id }) => ({
+        tabs={tabs.map(({ id }) => ({
           id,
           label: t(`tabs.${id}`),
           badge:

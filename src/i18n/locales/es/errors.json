@@ -52,5 +52,10 @@
   "contactRateLimited": "Ya recibimos varios mensajes tuyos. Espera un rato antes de enviar otro.",
   "loadContact": "No se pudieron cargar los mensajes de contacto. Inténtalo de nuevo.",
   "contactUpdateFailed": "No se pudo actualizar el mensaje. Inténtalo de nuevo.",
-  "loadAudit": "No se pudo cargar el registro de auditoría. Inténtalo de nuevo."
+  "loadAudit": "No se pudo cargar el registro de auditoría. Inténtalo de nuevo.",
+  "loadRoles": "No se pudieron cargar los roles. Inténtalo de nuevo.",
+  "roleInUse": "No se puede eliminar un rol que alguien tiene asignado.",
+  "loadMyRoleRequests": "No se pudieron cargar tus roles. Inténtalo de nuevo.",
+  "roleRequestPending": "Ya tienes una solicitud de rol pendiente.",
+  "roleRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
 }
