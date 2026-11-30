@@ -226,9 +226,17 @@ where d.user_id = pg_temp.u(1);
 
 select pg_temp.act_as(pg_temp.u(1));
 select pg_temp.ok((select count(*) from public.profile_verifications where invalidated_at is null) = 2, 'owner sees both verifications');
+select pg_temp.ok(
+  (select content = to_jsonb('Mi testimonio'::text) from public.profile_verifications where subject = 'testimony' and invalidated_at is null)
+  and (select jsonb_array_length(content) = 2 and content @> '[{"name_en": "Teaching"}, {"name_en": "Preaching"}]'
+       from public.profile_verifications where subject = 'spiritual_skills' and invalidated_at is null),
+  'a verification keeps what was verified'
+);
+select pg_temp.fails($q$ select public.profile_verified_content(pg_temp.u(1), 'testimony') $q$, 'permission denied');
 select pg_temp.fails($q$ update public.profile_verifications set invalidated_at = null $q$, 'permission denied');
 update public.profile_details set testimony = 'Testimonio nuevo' where user_id = pg_temp.u(1);
 select pg_temp.ok((select string_agg(subject, ',') from public.profile_verifications where invalidated_at is null) = 'spiritual_skills', 'editing the testimony invalidates only it');
+select pg_temp.ok((select content = to_jsonb('Mi testimonio'::text) from public.profile_verifications where subject = 'testimony'), 'the copy stays after a change');
 select public.set_user_skills(pg_temp.u(1), 'manual', '{}');
 select pg_temp.ok((select count(*) from public.profile_verifications where invalidated_at is null) = 1, 'manual skills do not invalidate');
 select pg_temp.keep('spiritual_seen', (select spiritual_skills_updated_at::text from public.profile_details where user_id = pg_temp.u(1)));

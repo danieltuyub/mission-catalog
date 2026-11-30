@@ -11,7 +11,6 @@ function query(rows: unknown[]) {
     select: () => q,
     neq: () => q,
     eq: () => q,
-    is: () => q,
     order: () => q,
     range: (a: number, b: number) => Promise.resolve({ data: rows.slice(a, b + 1), error: null }),
   }
@@ -30,12 +29,13 @@ describe('listPendingVerifications', () => {
     // Two skills of one user count once.
     tables.user_skills = [{ user_id: 'a' }, { user_id: 'a' }, { user_id: 'c' }]
     tables.profile_verifications = [
-      { user_id: 'b', subject: 'testimony' },
-      { user_id: 'a', subject: 'spiritual_skills' },
+      { user_id: 'b', subject: 'testimony', invalidated_at: null },
+      { user_id: 'a', subject: 'spiritual_skills', invalidated_at: null },
+      { user_id: 'c', subject: 'spiritual_skills', invalidated_at: '2026-11-01' },
     ]
     expect(await listPendingVerifications('me')).toEqual([
-      { userId: 'a', subjects: ['testimony'] },
-      { userId: 'c', subjects: ['spiritual_skills'] },
+      { userId: 'a', subjects: ['testimony'], again: [] },
+      { userId: 'c', subjects: ['spiritual_skills'], again: ['spiritual_skills'] },
     ])
   })
 

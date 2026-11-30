@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
 import { ghostButton, inputClass, primaryButton } from '../../pages/admin/styles'
 import { ConfirmButton } from '../../pages/admin/ui'
@@ -103,6 +104,7 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
   /** The backer open in the form: an id, or `new`. */
   const [editing, setEditing] = useState<string | null>(null)
   const removal = useCardSave()
+  const own = useAuth().userId === userId
 
   const done = () => {
     setEditing(null)
@@ -118,8 +120,8 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-stone-500">{t('backers.hint', { max: MAX_BACKERS })}</p>
-      {backers.length === 0 && <p className="text-sm text-stone-500">{t('backers.none')}</p>}
+      <p className="text-xs text-stone-500">{own ? t('backers.hint', { max: MAX_BACKERS }) : t('backers.hintOther')}</p>
+      {backers.length === 0 && <p className="text-sm text-stone-500">{own ? t('backers.noneOwn') : t('backers.none')}</p>}
       <ul className="divide-y divide-stone-100">
         {backers.map((b) => (
           <li key={b.id} className="py-3">
@@ -176,7 +178,7 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
   )
 }
 
-/** Up to five people or churches who can speak for the user. Changing them drops no verification. */
+/** References: up to five people or churches who can confirm the profile. Changing them drops no verification. */
 export default function BackersCard(props: CardProps) {
   const { t } = useTranslation('profile')
   const state = useLoad(listBackers, props.userId)

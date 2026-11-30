@@ -83,7 +83,7 @@ export default function SkillsCard(props: Props) {
   const { t } = useTranslation('profile')
   const state = useLoad(getSkillChoices, props.userId)
   return (
-    <Card title={t('skills.title')}>
+    <Card title={t('skills.title')} pending={props.pending}>
       <Loaded state={state}>{(choices) => <SkillsForm {...props} initial={choices} />}</Loaded>
     </Card>
   )

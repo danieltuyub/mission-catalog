@@ -22,6 +22,8 @@ async function readAll<T>(page: (from: number, to: number) => Page): Promise<T[]
 export interface PendingVerification {
   userId: string
   subjects: Subject[]
+  /** Those of `subjects` that were verified before. */
+  again: Subject[]
 }
 
 /**
@@ -29,7 +31,7 @@ export interface PendingVerification {
  * Needs a `profiles.*` permission: without it only the own profile is readable.
  */
 export async function listPendingVerifications(selfId: string): Promise<PendingVerification[]> {
-  const [testimonies, spiritual, current] = await Promise.all([
+  const [testimonies, spiritual, history] = await Promise.all([
     readAll<{ user_id: string }>((from, to) =>
       supabase.from('profile_details').select('user_id').neq('testimony', '').order('user_id').range(from, to),
     ),
@@ -42,20 +44,22 @@ export async function listPendingVerifications(selfId: string): Promise<PendingV
         .order('skill_id')
         .range(from, to),
     ),
-    readAll<{ user_id: string; subject: Subject }>((from, to) =>
-      supabase.from('profile_verifications').select('user_id, subject').is('invalidated_at', null).order('id').range(from, to),
+    readAll<{ user_id: string; subject: Subject; invalidated_at: string | null }>((from, to) =>
+      supabase.from('profile_verifications').select('user_id, subject, invalidated_at').order('id').range(from, to),
     ),
   ])
   const withContent: Record<Subject, Set<string>> = {
     testimony: new Set(testimonies.map((r) => r.user_id)),
     spiritual_skills: new Set(spiritual.map((r) => r.user_id)),
   }
-  const verified = new Set(current.map((r) => `${r.user_id} ${r.subject}`))
+  const key = (userId: string, subject: Subject) => `${userId} ${subject}`
+  const verified = new Set(history.filter((r) => r.invalidated_at === null).map((r) => key(r.user_id, r.subject)))
+  const once = new Set(history.map((r) => key(r.user_id, r.subject)))
   const users = new Set(SUBJECTS.flatMap((subject) => [...withContent[subject]]))
   users.delete(selfId)
   return [...users].flatMap((userId) => {
-    const subjects = SUBJECTS.filter((s) => withContent[s].has(userId) && !verified.has(`${userId} ${s}`))
-    return subjects.length > 0 ? [{ userId, subjects }] : []
+    const subjects = SUBJECTS.filter((s) => withContent[s].has(userId) && !verified.has(key(userId, s)))
+    return subjects.length > 0 ? [{ userId, subjects, again: subjects.filter((s) => once.has(key(userId, s))) }] : []
   })
 }
 

@@ -4,7 +4,9 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
 import { can } from '../../services/permissions'
 import { canEditProfile, getContentDates, type ContentDates, type Subject } from '../../services/profileDetails'
+import { getProfileReview, type ProfileReview } from '../../services/profileReview'
 import BackersCard from './BackersCard'
+import ChangesCard from './ChangesCard'
 import OriginCard from './OriginCard'
 import SkillsCard from './SkillsCard'
 import TestimonyCard from './TestimonyCard'
@@ -14,6 +16,7 @@ import VerificationCard from './VerificationCard'
 
 /** For who does not verify: there is nothing to read. */
 const noDates = async (): Promise<ContentDates | null> => null
+const noReview = async (): Promise<ProfileReview | null> => null
 
 function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
   const { t } = useTranslation('profile')
@@ -27,6 +30,8 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
   const [own, setOwn] = useState<Partial<ContentDates>>({})
   const [version, setVersion] = useState(0)
   const reread = () => setVersion((v) => v + 1)
+  const review = useLoad<ProfileReview | null>(verifies ? getProfileReview : noReview, userId, version)
+  const pending = review.data?.pending
 
   function saved(subject: Subject, contentChanged: boolean) {
     reread()
@@ -47,9 +52,11 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
               return (
                 <>
                   {!canEdit && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
-                  <TestimonyCard {...props} onSaved={(changed) => saved('testimony', changed)} />
+                  {review.error && <Loaded state={review}>{() => null}</Loaded>}
+                  {review.data && <ChangesCard review={review.data} />}
+                  <TestimonyCard {...props} pending={pending?.testimony} onSaved={(changed) => saved('testimony', changed)} />
                   <OriginCard {...props} />
-                  <SkillsCard {...props} onSaved={(changed) => saved('spiritual_skills', changed)} />
+                  <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
                   <TrainingsCard {...props} />
                   <BackersCard {...props} />
                   <VerificationCard

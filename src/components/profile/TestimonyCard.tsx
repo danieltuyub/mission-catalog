@@ -87,7 +87,7 @@ export default function TestimonyCard(props: Props) {
   const { t } = useTranslation('profile')
   const state = useLoad(getProfileDetails, props.userId)
   return (
-    <Card title={t('testimony.title')}>
+    <Card title={t('testimony.title')} pending={props.pending}>
       <Loaded state={state}>{(details) => <TestimonyForm {...props} initial={details} />}</Loaded>
     </Card>
   )

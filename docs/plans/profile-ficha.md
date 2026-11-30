@@ -79,7 +79,7 @@ Permisos asignables: los actuales (`projects.*`, `pins.request`, `pins.write`, `
 | `trainings` | `name`, `active`, `position` | `catalogs.manage` |
 | `user_skills`, `user_trainings` | usuario + id del catálogo | solo RPC |
 | `profile_backers` | `kind` (`ministry`/`church`/`pastor`/`person`/`other`), `name`, `phone`, `email` | dueño, `profiles.edit_any` |
-| `profile_verifications` | `user_id`, `subject` (`testimony`/`spiritual_skills`), `verified_by/at`, `invalidated_at` | solo RPC y triggers |
+| `profile_verifications` | `user_id`, `subject` (`testimony`/`spiritual_skills`), `verified_by/at`, `invalidated_at`, `content` (copia de lo validado) | solo RPC y triggers |
 | `pins`, `pin_requests` (existentes) | nuevo `profile_user_id` (un pin por usuario) | flujo de solicitudes |
 
 Reglas:

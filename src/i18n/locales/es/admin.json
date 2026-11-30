@@ -224,9 +224,9 @@
       "profile.updated": "Modificó una ficha",
       "profile.skills_changed": "Cambió habilidades de una ficha",
       "profile.trainings_changed": "Cambió capacitaciones de una ficha",
-      "profile.backer_added": "Agregó un respaldo",
-      "profile.backer_updated": "Modificó un respaldo",
-      "profile.backer_removed": "Quitó un respaldo",
+      "profile.backer_added": "Agregó una referencia",
+      "profile.backer_updated": "Modificó una referencia",
+      "profile.backer_removed": "Quitó una referencia",
       "profile.verified": "Validó una ficha",
       "profile.verification_removed": "Retiró una validación",
       "profile_pin_request.created": "Solicitó un pin de ficha",
@@ -384,6 +384,8 @@
     "none": "No hay fichas por validar.",
     "review": "Revisar",
     "reviewAria": "Revisar la ficha de {{name}}",
-    "back": "Volver a validaciones"
+    "back": "Volver a validaciones",
+    "first": "Nueva",
+    "again": "Revalidar"
   }
 }

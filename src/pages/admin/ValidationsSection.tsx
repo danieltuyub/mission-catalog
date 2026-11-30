@@ -63,7 +63,7 @@ function PendingList() {
                   <p className="mt-1 flex flex-wrap gap-2">
                     {row.subjects.map((subject) => (
                       <span key={subject} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                        {t(`verification.${subject}`, { ns: 'profile' })}
+                        {t(`verification.${subject}`, { ns: 'profile' })} · {t(row.again.includes(subject) ? 'validations.again' : 'validations.first')}
                       </span>
                     ))}
                   </p>

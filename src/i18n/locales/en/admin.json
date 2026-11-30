@@ -224,9 +224,9 @@
       "profile.updated": "Changed a profile",
       "profile.skills_changed": "Changed a profile's skills",
       "profile.trainings_changed": "Changed a profile's trainings",
-      "profile.backer_added": "Added a backer",
-      "profile.backer_updated": "Changed a backer",
-      "profile.backer_removed": "Removed a backer",
+      "profile.backer_added": "Added a reference",
+      "profile.backer_updated": "Changed a reference",
+      "profile.backer_removed": "Removed a reference",
       "profile.verified": "Verified a profile",
       "profile.verification_removed": "Removed a verification",
       "profile_pin_request.created": "Requested a profile pin",
@@ -384,6 +384,8 @@
     "none": "No profiles are waiting for verification.",
     "review": "Review",
     "reviewAria": "Review the profile of {{name}}",
-    "back": "Back to verifications"
+    "back": "Back to verifications",
+    "first": "New",
+    "again": "Verify again"
   }
 }

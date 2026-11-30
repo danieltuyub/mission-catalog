@@ -45,7 +45,7 @@ describe('profileDetails', () => {
 
   it('explains the backer limit', async () => {
     query({ error: { code: 'P0001', message: 'too_many_backers' } })
-    await expect(addBacker('u1', { kind: 'church', name: 'Casa', phone: '1', email: '' })).rejects.toThrow('máximo de respaldos')
+    await expect(addBacker('u1', { kind: 'church', name: 'Casa', phone: '1', email: '' })).rejects.toThrow('máximo de referencias')
   })
 
   it('saves skills through the function and explains a refusal', async () => {

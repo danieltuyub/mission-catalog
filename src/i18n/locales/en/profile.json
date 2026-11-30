@@ -33,7 +33,7 @@
   },
   "backers": {
     "title": "References",
-    "hint": "Up to {{max}}, each with a phone or an email.",
+    "hint": "People or churches who can confirm what your profile says. Whoever verifies it may contact them. Up to {{max}}, each with a phone or an email.",
     "none": "No references yet.",
     "add": "Add reference",
     "formNew": "New reference",
@@ -53,7 +53,9 @@
       "pastor": "Pastor",
       "person": "Person",
       "other": "Other"
-    }
+    },
+    "hintOther": "Contacts who can confirm what this profile says.",
+    "noneOwn": "No references yet. Add someone who can confirm your testimony and skills."
   },
   "verification": {
     "title": "Verification status",
@@ -74,5 +76,15 @@
     "title": "Profile of {{name}}",
     "noName": "unnamed user",
     "notFound": "This user was not found."
+  },
+  "changes": {
+    "title": "Changes to review",
+    "pending": "To review",
+    "since": "Changed since the verification of {{date}}.",
+    "unchanged": "No changes since the verification of {{date}}.",
+    "noCopy": "It was verified on {{date}}, but that version was not kept to compare.",
+    "view": "What to show",
+    "changes": "Changes",
+    "current": "Current text"
   }
 }

@@ -18,6 +18,8 @@ const svc = vi.hoisted(() => ({
   getContentDates: vi.fn(),
   verifyProfile: vi.fn(),
 }))
+const getProfileReview = vi.hoisted(() => vi.fn())
+vi.mock('../../services/profileReview', () => ({ getProfileReview }))
 vi.mock('../../services/profileDetails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/profileDetails')>()),
   ...svc,
@@ -47,6 +49,7 @@ beforeEach(() => {
   svc.listBackers.mockResolvedValue([])
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
+  getProfileReview.mockReset().mockResolvedValue({ pending: { testimony: false, spiritual_skills: false } })
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -124,8 +127,8 @@ describe('ProfileCards', () => {
 
   it('asks a new reference for a phone or an email', async () => {
     render(<ProfileCards userId="u1" />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Agregar respaldo' }))
-    const form = await card('Nuevo respaldo')
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar referencia' }))
+    const form = await card('Nueva referencia')
     await userEvent.type(form.getByLabelText('Nombre'), 'Casa')
     await save(form)
     expect(form.getByRole('alert')).toHaveTextContent('Escribe un teléfono o un correo')
@@ -139,7 +142,7 @@ describe('ProfileCards', () => {
     svc.listBackers.mockResolvedValue([1, 2, 3, 4, 5].map(backer))
     render(<ProfileCards userId="u1" />)
     await screen.findByText('Iglesia 5')
-    expect(screen.queryByRole('button', { name: 'Agregar respaldo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Agregar referencia' })).not.toBeInTheDocument()
     await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
     expect(svc.deleteBacker).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
@@ -196,5 +199,39 @@ describe('ProfileCards', () => {
     await within(region).findAllByText('Sin validar')
     expect(within(region).queryByRole('button')).not.toBeInTheDocument()
     expect(svc.getContentDates).not.toHaveBeenCalled()
+  })
+
+  it('shows a validator what changed since the last verification', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(VALIDATOR)
+    const teach = { id: 's1', nameEs: 'Enseñar', nameEn: 'Teaching' }
+    const preach = { id: 's2', nameEs: 'Predicar', nameEn: 'Preaching' }
+    getProfileReview.mockResolvedValue({
+      pending: { testimony: true, spiritual_skills: true },
+      testimony: { verifiedAt: '2026-11-12T10:00:00Z', before: 'Creí en 2019', now: 'Creí en 2018' },
+      spiritualSkills: { verifiedAt: '2026-11-12T10:00:00Z', before: [preach], now: [teach] },
+    })
+    render(<ProfileCards userId="u1" />)
+    const changes = within(await screen.findByRole('region', { name: 'Cambios por revisar' }))
+    const testimony = within(changes.getByRole('group', { name: 'Testimonio' }))
+    expect(testimony.getByText(/Cambió desde la validación del 12 de noviembre/)).toBeInTheDocument()
+    expect(testimony.getByText('2019').closest('del')).not.toBeNull()
+    expect(testimony.getByText('2018').closest('ins')).not.toBeNull()
+    expect(changes.getByText('Predicar').closest('del')).not.toBeNull()
+    expect(changes.getByText('Enseñar').closest('ins')).not.toBeNull()
+    expect(screen.getAllByText('Por revisar')).toHaveLength(2)
+
+    await userEvent.click(testimony.getByRole('button', { name: 'Texto actual' }))
+    expect(testimony.getByText('Creí en 2018')).toBeInTheDocument()
+    expect(testimony.queryByText('2019')).not.toBeInTheDocument()
+  })
+
+  it('asks the owner and the validator for references in their own words', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    const { unmount } = render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    expect(await screen.findByText(/confirmar lo que dices en tu ficha/)).toBeInTheDocument()
+    expect(getProfileReview).not.toHaveBeenCalled()
+    unmount()
+    render(<ProfileCards userId="u1" />)
+    expect(await screen.findByText('Contactos que pueden confirmar lo que dice esta ficha.')).toBeInTheDocument()
   })
 })

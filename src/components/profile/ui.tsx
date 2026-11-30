@@ -7,15 +7,21 @@ import type { CardSave } from './useCardSave'
 export interface CardProps {
   userId: string
   readOnly: boolean
+  /** For validators: what the card holds waits for a verification. */
+  pending?: boolean
 }
 
-export function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, pending, children }: { title: string; pending?: boolean; children: ReactNode }) {
+  const { t } = useTranslation('profile')
   const id = useId()
   return (
-    <section aria-labelledby={id} className="rounded-2xl bg-white p-6 shadow ring-1 ring-black/5">
-      <h2 id={id} className="mb-4 text-xs font-semibold uppercase tracking-wide text-stone-500">
-        {title}
-      </h2>
+    <section aria-labelledby={id} className={`rounded-2xl bg-white p-6 shadow ${pending ? 'ring-2 ring-amber-400' : 'ring-1 ring-black/5'}`}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id={id} className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+          {title}
+        </h2>
+        {pending && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">{t('changes.pending')}</span>}
+      </div>
       {children}
     </section>
   )

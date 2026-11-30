@@ -23,13 +23,15 @@ afterEach(() => {
 describe('ValidationsSection', () => {
   it('lists who is waiting, by name, with a link to review', async () => {
     svc.listPendingVerifications.mockResolvedValue([
-      { userId: 'u2', subjects: ['spiritual_skills'] },
-      { userId: 'u1', subjects: ['testimony'] },
+      { userId: 'u2', subjects: ['spiritual_skills'], again: ['spiritual_skills'] },
+      { userId: 'u1', subjects: ['testimony'], again: [] },
     ])
     svc.getProfileNames.mockResolvedValue(new Map([['u1', 'Ana'], ['u2', 'Zoe']]))
     render(<ValidationsSection />)
     expect((await screen.findAllByRole('heading')).map((h) => h.textContent)).toEqual(['Ana', 'Zoe'])
     expect(screen.getByRole('link', { name: 'Revisar la ficha de Ana' })).toHaveAttribute('href', '#/admin/validaciones/u1')
+    expect(screen.getByText('Testimonio · Nueva')).toBeInTheDocument()
+    expect(screen.getByText('Habilidades espirituales · Revalidar')).toBeInTheDocument()
     expect(svc.listPendingVerifications).toHaveBeenCalledWith('admin-1')
   })
 

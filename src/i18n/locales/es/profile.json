@@ -32,11 +32,11 @@
     "title": "Capacitación"
   },
   "backers": {
-    "title": "Respaldos",
-    "hint": "Hasta {{max}}, cada uno con teléfono o correo.",
-    "none": "Aún no hay respaldos.",
-    "add": "Agregar respaldo",
-    "formNew": "Nuevo respaldo",
+    "title": "Referencias",
+    "hint": "Personas o iglesias que puedan confirmar lo que dices en tu ficha. Quien la valide podrá contactarlas. Hasta {{max}}, cada una con teléfono o correo.",
+    "none": "Aún no hay referencias.",
+    "add": "Agregar referencia",
+    "formNew": "Nueva referencia",
     "kind": "Tipo",
     "name": "Nombre",
     "phone": "Teléfono",
@@ -44,7 +44,7 @@
     "nameRequired": "Escribe el nombre",
     "contactRequired": "Escribe un teléfono o un correo",
     "edit": "Editar",
-    "editAria": "Editar el respaldo {{name}}",
+    "editAria": "Editar la referencia {{name}}",
     "remove": "Eliminar",
     "confirmRemove": "Sí, eliminar",
     "kinds": {
@@ -53,7 +53,9 @@
       "pastor": "Pastor",
       "person": "Persona",
       "other": "Otro"
-    }
+    },
+    "hintOther": "Contactos que pueden confirmar lo que dice esta ficha.",
+    "noneOwn": "Aún no hay referencias. Agrega a alguien que pueda confirmar tu testimonio y habilidades."
   },
   "verification": {
     "title": "Estado de validación",
@@ -74,5 +76,15 @@
     "title": "Ficha de {{name}}",
     "noName": "usuario sin nombre",
     "notFound": "No se encontró este usuario."
+  },
+  "changes": {
+    "title": "Cambios por revisar",
+    "pending": "Por revisar",
+    "since": "Cambió desde la validación del {{date}}.",
+    "unchanged": "Sin cambios desde la validación del {{date}}.",
+    "noCopy": "Se validó el {{date}}, pero no se guardó esa versión para compararla.",
+    "view": "Qué mostrar",
+    "changes": "Cambios",
+    "current": "Texto actual"
   }
 }
