@@ -1,11 +1,13 @@
 {
   "title": "Administration",
   "tabs": {
+    "inicio": "Home",
     "solicitudes": "Requests",
     "pines": "Pins",
     "proyectos": "Projects",
     "usuarios": "Users",
     "roles": "Roles",
+    "catalogos": "Catalogs",
     "mensajes": "Messages",
     "contacto": "Contact",
     "auditoria": "Audit"
@@ -320,5 +322,51 @@
     "asks": "{{name}} asks for the role {{role}}",
     "approvedToast": "Role assigned",
     "own": "This is your own request: another admin has to review it."
+  },
+  "catalogs": {
+    "kinds": {
+      "manual": "Manual skills",
+      "spiritual": "Spiritual skills",
+      "training": "Trainings"
+    },
+    "add": "Add",
+    "name": "Name",
+    "nameEs": "Name (Spanish)",
+    "nameEn": "Name (English)",
+    "nameRequired": "Write the name",
+    "namesRequired": "Write the name in both languages",
+    "none": "This catalog is empty.",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activeAria": "Active: {{name}}",
+    "editAria": "Edit {{name}}",
+    "saved": "Catalog saved",
+    "list": "Catalogs",
+    "pick": "Catalog",
+    "groups": {
+      "skills": "Skills",
+      "training": "Training"
+    },
+    "columnEs": "Spanish",
+    "columnEn": "English",
+    "columnActive": "Active",
+    "moveAria": "Move {{name}}: drag it or use the up and down arrows"
+  },
+  "menu": {
+    "groups": {
+      "revision": "Review",
+      "contenido": "Content",
+      "personas": "People",
+      "comunicacion": "Communication",
+      "sistema": "System"
+    }
+  },
+  "home": {
+    "pending": "Pending requests",
+    "contacts": "Unread contact messages",
+    "activity": "Recent activity",
+    "seeAll": "See all",
+    "none": "Pick a section from the menu."
   }
 }

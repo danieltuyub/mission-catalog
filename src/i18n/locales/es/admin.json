@@ -1,11 +1,13 @@
 {
   "title": "Administración",
   "tabs": {
+    "inicio": "Inicio",
     "solicitudes": "Solicitudes",
     "pines": "Pines",
     "proyectos": "Proyectos",
     "usuarios": "Usuarios",
     "roles": "Roles",
+    "catalogos": "Catálogos",
     "mensajes": "Mensajes",
     "contacto": "Contacto",
     "auditoria": "Auditoría"
@@ -320,5 +322,51 @@
     "asks": "{{name}} solicita el rol {{role}}",
     "approvedToast": "Rol asignado",
     "own": "Es tu propia solicitud: debe revisarla otro administrador."
+  },
+  "catalogs": {
+    "kinds": {
+      "manual": "Habilidades manuales",
+      "spiritual": "Habilidades espirituales",
+      "training": "Capacitaciones"
+    },
+    "add": "Agregar",
+    "name": "Nombre",
+    "nameEs": "Nombre (español)",
+    "nameEn": "Nombre (inglés)",
+    "nameRequired": "Escribe el nombre",
+    "namesRequired": "Escribe el nombre en los dos idiomas",
+    "none": "Este catálogo está vacío.",
+    "inactive": "Inactivo",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "activeAria": "Activo: {{name}}",
+    "editAria": "Editar {{name}}",
+    "saved": "Catálogo guardado",
+    "list": "Catálogos",
+    "pick": "Catálogo",
+    "groups": {
+      "skills": "Habilidades",
+      "training": "Formación"
+    },
+    "columnEs": "Español",
+    "columnEn": "Inglés",
+    "columnActive": "Activo",
+    "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo"
+  },
+  "menu": {
+    "groups": {
+      "revision": "Revisión",
+      "contenido": "Contenido",
+      "personas": "Personas",
+      "comunicacion": "Comunicación",
+      "sistema": "Sistema"
+    }
+  },
+  "home": {
+    "pending": "Solicitudes pendientes",
+    "contacts": "Contactos sin leer",
+    "activity": "Actividad reciente",
+    "seeAll": "Ver todo",
+    "none": "Elige una sección en el menú."
   }
 }

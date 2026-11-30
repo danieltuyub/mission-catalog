@@ -2,22 +2,39 @@ import type { AdminSection } from '../hooks/useRoute'
 import type { AuthState } from './authService'
 import { can } from './permissions'
 
+/** The captions of the menu. */
+export type AdminGroup = 'revision' | 'contenido' | 'personas' | 'comunicacion' | 'sistema'
+
+export interface AdminTab {
+  id: AdminSection
+  /** Absent for the home page, which heads the menu. */
+  group?: AdminGroup
+  permissions: readonly string[]
+}
+
 /**
- * The admin panel, in the order of its tabs: any one of the permissions opens a tab. `'*'` is only held
- * by admins (and admins pass every check), so it marks what nobody else may open.
+ * The admin panel, in the order of its menu: any one of the permissions opens a section. `'*'` is only
+ * held by admins (and admins pass every check), so it marks what nobody else may open.
  */
-const TABS: readonly { id: AdminSection; permissions: readonly string[] }[] = [
-  { id: 'solicitudes', permissions: ['pins.approve'] },
-  { id: 'pines', permissions: ['pins.write'] },
-  { id: 'proyectos', permissions: ['projects.update_any', 'projects.delete_any'] },
-  { id: 'usuarios', permissions: ['users.manage'] },
-  { id: 'roles', permissions: ['*'] },
-  { id: 'mensajes', permissions: ['messages.moderate'] },
-  { id: 'contacto', permissions: ['messages.moderate'] },
-  { id: 'auditoria', permissions: ['users.manage', 'profiles.audit_read'] },
+const TABS: readonly AdminTab[] = [
+  { id: 'solicitudes', group: 'revision', permissions: ['pins.approve'] },
+  { id: 'pines', group: 'contenido', permissions: ['pins.write'] },
+  { id: 'proyectos', group: 'contenido', permissions: ['projects.update_any', 'projects.delete_any'] },
+  { id: 'catalogos', group: 'contenido', permissions: ['catalogs.manage'] },
+  { id: 'usuarios', group: 'personas', permissions: ['users.manage'] },
+  { id: 'roles', group: 'personas', permissions: ['*'] },
+  { id: 'mensajes', group: 'comunicacion', permissions: ['messages.moderate'] },
+  { id: 'contacto', group: 'comunicacion', permissions: ['messages.moderate'] },
+  { id: 'auditoria', group: 'sistema', permissions: ['users.manage', 'profiles.audit_read'] },
 ]
 
-export const adminTabsFor = (auth: Pick<AuthState, 'permissions'>) => TABS.filter((tab) => tab.permissions.some((p) => can(auth, p)))
+/** Opens along with any other section; it grants no access by itself. */
+const HOME: AdminTab = { id: 'inicio', permissions: [] }
+
+export function adminTabsFor(auth: Pick<AuthState, 'permissions'>): AdminTab[] {
+  const open = TABS.filter((tab) => tab.permissions.some((p) => can(auth, p)))
+  return open.length > 0 ? [HOME, ...open] : []
+}
 
 /** Someone with at least one tab gets the panel. */
 export const hasAdminAccess = (auth: Pick<AuthState, 'permissions'>) => adminTabsFor(auth).length > 0

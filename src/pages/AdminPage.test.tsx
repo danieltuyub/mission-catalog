@@ -15,6 +15,7 @@ vi.mock('../services/roleRequests', async (importOriginal) => ({
   countPendingRoleRequests,
 }))
 // The sections have their own tests: here only the shell.
+vi.mock('./admin/HomeSection', () => ({ default: () => <p>sección inicio</p> }))
 vi.mock('./admin/RequestsPanel', () => ({ default: () => <p>sección solicitudes</p> }))
 vi.mock('./admin/UsersSection', () => ({ default: () => <p>sección usuarios</p> }))
 vi.mock('./admin/ModerationSection', () => ({ default: () => <p>sección mensajes</p> }))
@@ -35,21 +36,21 @@ afterEach(() => {
 })
 
 describe('AdminPage', () => {
-  it('goes to the first section from #/admin and from an unknown one', () => {
+  it('goes to the home page from #/admin and from an unknown section', () => {
     window.location.hash = '#/admin'
     const { unmount } = render(<AdminPage />)
-    expect(window.location.hash).toBe('#/admin/solicitudes')
+    expect(window.location.hash).toBe('#/admin/inicio')
     unmount()
     window.location.hash = '#/admin/nada'
     render(<AdminPage />)
-    expect(window.location.hash).toBe('#/admin/solicitudes')
+    expect(window.location.hash).toBe('#/admin/inicio')
   })
 
-  it('lists the eight sections and marks the current one', () => {
+  it('lists the ten sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(8)
+    expect(nav.querySelectorAll('a')).toHaveLength(10)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
   })
@@ -74,9 +75,9 @@ describe('AdminPage', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     expect(screen.queryByText('sección usuarios')).not.toBeInTheDocument()
-    expect(window.location.hash).toBe('#/admin/mensajes')
+    expect(window.location.hash).toBe('#/admin/inicio')
     const nav = await screen.findByRole('navigation', { name: 'Administración' })
-    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/admin/mensajes', '#/admin/contacto'])
+    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/admin/inicio', '#/admin/mensajes', '#/admin/contacto'])
     expect(countPendingRoleRequests).not.toHaveBeenCalled()
     expect(svc.countPendingRequests).not.toHaveBeenCalled()
   })

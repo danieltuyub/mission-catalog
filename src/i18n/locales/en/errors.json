@@ -61,5 +61,7 @@
   "loadProfileDetails": "The profile could not be loaded. Try again.",
   "profileDenied": "You are not allowed to edit this profile.",
   "tooManyBackers": "You reached the maximum number of references.",
-  "invalidChoice": "One of the options is no longer available. Reload the page."
+  "invalidChoice": "One of the options is no longer available. Reload the page.",
+  "loadCatalogs": "Catalogs could not be loaded. Try again.",
+  "duplicateName": "There is already an option with that name."
 }
