@@ -42,6 +42,8 @@ export async function sendPinMessage(pinId: string, body: string): Promise<Messa
 
   if (error) {
     if (error.code === NOT_NULL_VIOLATION) throw new Error(NO_PIN_CONTACT())
+    // A profile pin that got hidden meanwhile.
+    if (error.message?.includes('pin_unavailable')) throw new Error(tError('pinUnavailable'))
     throw new Error(error.code === PERMISSION_DENIED ? DENIED() : FAILED())
   }
   return data as Message

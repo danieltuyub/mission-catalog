@@ -20,6 +20,7 @@ import type { Pin } from '../types'
 import { PIN_PRIVACY_RADIUS_M } from '../services/pinPrivacy'
 import { setPinContact } from '../services/pinContacts'
 import { requestPin } from '../services/pinRequests'
+import { listProfilePins } from '../services/profilePins'
 import { readSharedPinId } from '../services/shareProject'
 import { showToast } from '../services/toast'
 import { pinIcon, selectedPinIcon } from './pinIcons'
@@ -127,6 +128,8 @@ export default function MapView() {
   // Admins create pins directly; everyone else with the permission proposes them.
   const canRequestPins = !canWritePins && can(auth, 'pins.request')
   const { pins, error, addPin, editPin } = usePins()
+  /** Pins that follow a profile: nobody edits them here. */
+  const [profilePins, setProfilePins] = useState<ReadonlySet<string>>(new Set())
   const [placing, setPlacing] = useState(false)
   const [draft, setDraft] = useState<{ lat: number; lng: number; request: boolean } | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -144,6 +147,18 @@ export default function MapView() {
   const missingShown = useRef(false)
   const selected = pins.find((p) => p.id === selectedId) ?? null
   const editing = pins.find((p) => p.id === editingId) ?? null
+
+  useEffect(() => {
+    if (!canWritePins) return
+    let cancelled = false
+    listProfilePins().then(
+      (list) => !cancelled && setProfilePins(new Set(list.map((p) => p.pin.id))),
+      () => {}, // the database refuses the edit anyway
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [canWritePins])
 
   useEffect(() => {
     if (!sharedId || sharedPin || pins.length === 0 || missingShown.current) return
@@ -228,7 +243,7 @@ export default function MapView() {
         ))}
       </MapContainer>
 
-      <PinCard pin={selected} onClose={() => setSelectedId(null)} onEdit={canWritePins ? (pin) => setEditingId(pin.id) : undefined} />
+      <PinCard pin={selected} onClose={() => setSelectedId(null)} onEdit={canWritePins && selected && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined} />
 
       {canRequestPins && (
         <RequestPinButton

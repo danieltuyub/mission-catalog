@@ -20,6 +20,17 @@ const svc = vi.hoisted(() => ({
 }))
 const getProfileReview = vi.hoisted(() => vi.fn())
 vi.mock('../../services/profileReview', () => ({ getProfileReview }))
+const pinSvc = vi.hoisted(() => ({ getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
+vi.mock('../../services/profilePins', () => pinSvc)
+vi.mock('../../services/pinService', () => ({ getPins: vi.fn(async () => []) }))
+// Leaflet needs a real browser: a stand-in that picks a fixed point.
+vi.mock('./LocationPicker', () => ({
+  default: ({ position, onPick }: { position: number[] | null; onPick: (p: [number, number]) => void }) => (
+    <button type="button" onClick={() => onPick([19.4, -99.1])}>
+      mapa {position?.join(',')}
+    </button>
+  ),
+}))
 vi.mock('../../services/profileDetails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/profileDetails')>()),
   ...svc,
@@ -38,6 +49,7 @@ const SKILLS = [
   { id: 'm2', category: 'manual', nameEs: 'Herrería', nameEn: 'Smithing', active: false },
   { id: 's1', category: 'spiritual', nameEs: 'Enseñar', nameEn: 'Teaching', active: true },
 ]
+const NO_PIN = { authorized: false, visible: false, showOnMap: false, request: null }
 const backer = (n: number) => ({ id: `b${n}`, kind: 'church', name: `Iglesia ${n}`, phone: '123', email: '' })
 
 beforeEach(() => {
@@ -49,6 +61,8 @@ beforeEach(() => {
   svc.listBackers.mockResolvedValue([])
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
+  Object.values(pinSvc).forEach((f) => f.mockReset().mockResolvedValue(undefined))
+  pinSvc.getProfileLocation.mockResolvedValue(NO_PIN)
   getProfileReview.mockReset().mockResolvedValue({ pending: { testimony: false, spiritual_skills: false } })
 })
 afterEach(() => {
@@ -233,5 +247,46 @@ describe('ProfileCards', () => {
     unmount()
     render(<ProfileCards userId="u1" />)
     expect(await screen.findByText('Contactos que pueden confirmar lo que dice esta ficha.')).toBeInTheDocument()
+  })
+
+  const location = async () => within(await screen.findByRole('region', { name: 'Ubicación actual' }))
+
+  it('asks for the pin with the point, the place and the languages', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    const region = await location()
+    const send = await region.findByRole('button', { name: 'Enviar para autorizar' })
+    expect(region.queryByLabelText('Tipo')).not.toBeInTheDocument()
+    await userEvent.click(send)
+    expect(region.getByRole('alert')).toHaveTextContent('Marca tu ubicación')
+    await userEvent.click(region.getByRole('button', { name: /^mapa/ }))
+    await userEvent.type(region.getByLabelText('País'), 'mexico')
+    await userEvent.tab()
+    await userEvent.click(send)
+    expect(pinSvc.submitProfilePin).toHaveBeenCalledWith('sub-1', { lat: 19.4, lng: -99.1, country: 'México', region: '', city: '', languages: [] })
+    expect(await region.findByRole('status')).toHaveTextContent('Solicitud enviada')
+    await waitFor(() => expect(pinSvc.getProfileLocation).toHaveBeenCalledTimes(2))
+  })
+
+  it('shows where the pin stands, and saves the opt-in at once', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    const request = { id: 'r1', userId: 'sub-1', title: 'Ana', kind: 'person', lat: 1, lng: 2, country: 'México', region: '', city: '', languages: ['es'], status: 'pending', createdAt: 'x' }
+    pinSvc.getProfileLocation.mockResolvedValue({ authorized: true, visible: false, showOnMap: false, request })
+    render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    const region = await location()
+    expect(await region.findByText('Pin autorizado, pero oculto.')).toBeInTheDocument()
+    expect(region.getByText(/Solicitud pendiente/)).toBeInTheDocument()
+    expect(region.getByRole('button', { name: 'mapa 1,2' })).toBeInTheDocument()
+    await userEvent.click(region.getByRole('checkbox', { name: 'Aparecer en el mapa' }))
+    expect(pinSvc.setShowOnMap).toHaveBeenCalledWith('sub-1', true)
+    await waitFor(() => expect(region.getByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeChecked())
+  })
+
+  it('offers no pin request to who may only read', async () => {
+    svc.canEditProfile.mockResolvedValue(false)
+    render(<ProfileCards userId="u1" />)
+    const region = await location()
+    expect(await region.findByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeDisabled()
+    expect(region.queryByRole('button')).not.toBeInTheDocument()
   })
 })

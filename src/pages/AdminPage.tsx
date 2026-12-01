@@ -8,6 +8,7 @@ import { useUnreadContacts } from '../hooks/useUnreadContacts'
 import { adminTabsFor } from '../services/adminTabs'
 import { can, isAdmin } from '../services/permissions'
 import { countPendingRequests } from '../services/pinRequests'
+import { countPendingProfilePins } from '../services/profilePins'
 import { countPendingRoleRequests } from '../services/roleRequests'
 import { listPendingVerifications } from '../services/verifications'
 import AdminNav from './admin/AdminNav'
@@ -45,6 +46,7 @@ export default function AdminPage() {
   const section = tabs.some((tab) => tab.id === requested) ? requested : null
   const first = tabs[0]?.id
   const reviewsPins = can(auth, 'pins.approve')
+  const reviewsProfilePins = can(auth, 'profiles.authorize_pin')
   const reviewsRoles = isAdmin(auth)
   /** Null until counted. */
   const [pending, setPending] = useState<number | null>(null)
@@ -62,14 +64,18 @@ export default function AdminPage() {
   // The count of "Solicitudes": refreshed whenever the section changes.
   useEffect(() => {
     let cancelled = false
-    Promise.all([reviewsPins ? countPendingRequests() : 0, reviewsRoles ? countPendingRoleRequests() : 0]).then(
-      ([pins, roles]) => !cancelled && setPending(pins + roles),
+    Promise.all([
+      reviewsPins ? countPendingRequests() : 0,
+      reviewsProfilePins ? countPendingProfilePins() : 0,
+      reviewsRoles ? countPendingRoleRequests() : 0,
+    ]).then(
+      (counts) => !cancelled && setPending(counts.reduce((sum, n) => sum + n, 0)),
       () => {},
     )
     return () => {
       cancelled = true
     }
-  }, [section, reviewsPins, reviewsRoles])
+  }, [section, reviewsPins, reviewsProfilePins, reviewsRoles])
 
   // The count of "Validaciones": also refreshed on leaving a reviewed profile.
   useEffect(() => {

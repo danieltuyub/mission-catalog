@@ -12,7 +12,7 @@ vi.mock('./supabaseClient', () => ({
       const builder: Record<string, unknown> = {
         then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => Promise.resolve(sb.result).then(resolve, reject),
       }
-      for (const method of ['select', 'eq', 'in', 'order']) {
+      for (const method of ['select', 'eq', 'in', 'is', 'order']) {
         builder[method] = (...args: unknown[]) => {
           sb.calls.push({ method, args })
           return builder
@@ -40,6 +40,8 @@ describe('listMyRequests', () => {
     sb.result = { data: [{ id: 'r1' }], error: null }
     await expect(listMyRequests('u1')).resolves.toEqual([{ id: 'r1' }])
     expect(called('eq')).toEqual([['requested_by', 'u1']])
+    // Profile pin requests show in the profile, not here.
+    expect(called('is')).toEqual([['profile_user_id', null]])
     expect(called('order')).toEqual([['created_at', { ascending: false }]])
   })
 

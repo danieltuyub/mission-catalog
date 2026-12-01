@@ -93,7 +93,7 @@ export default function HomeSection({
 }) {
   const { t } = useTranslation('admin')
   const auth = useAuth()
-  const reviews = can(auth, 'pins.approve') || isAdmin(auth)
+  const reviews = can(auth, 'pins.approve') || can(auth, 'profiles.authorize_pin') || isAdmin(auth)
   const verifies = can(auth, 'profiles.verify')
   const inbox = can(auth, 'messages.moderate')
   const history = can(auth, 'users.manage') || can(auth, 'profiles.audit_read')

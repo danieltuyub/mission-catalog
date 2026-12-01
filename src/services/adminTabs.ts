@@ -17,7 +17,7 @@ export interface AdminTab {
  * held by admins (and admins pass every check), so it marks what nobody else may open.
  */
 const TABS: readonly AdminTab[] = [
-  { id: 'solicitudes', group: 'revision', permissions: ['pins.approve'] },
+  { id: 'solicitudes', group: 'revision', permissions: ['pins.approve', 'profiles.authorize_pin'] },
   { id: 'validaciones', group: 'revision', permissions: ['profiles.verify'] },
   { id: 'pines', group: 'contenido', permissions: ['pins.write'] },
   { id: 'proyectos', group: 'contenido', permissions: ['projects.update_any', 'projects.delete_any'] },

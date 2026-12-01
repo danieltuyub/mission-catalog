@@ -7,6 +7,7 @@ import { canEditProfile, getContentDates, type ContentDates, type Subject } from
 import { getProfileReview, type ProfileReview } from '../../services/profileReview'
 import BackersCard from './BackersCard'
 import ChangesCard from './ChangesCard'
+import LocationCard from './LocationCard'
 import OriginCard from './OriginCard'
 import SkillsCard from './SkillsCard'
 import TestimonyCard from './TestimonyCard'
@@ -59,6 +60,7 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
                   <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
                   <TrainingsCard {...props} />
                   <BackersCard {...props} />
+                  <LocationCard {...props} version={version} />
                   <VerificationCard
                     userId={userId}
                     version={version}

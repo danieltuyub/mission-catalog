@@ -12,6 +12,8 @@ const svc = vi.hoisted(() => ({
   createUser: vi.fn(),
   listRequestsPage: vi.fn(),
   countPendingRequests: vi.fn(),
+  listProfilePins: vi.fn(),
+  deleteProfilePin: vi.fn(),
   countReviewedRequests: vi.fn(),
   approveRequest: vi.fn(),
   rejectRequest: vi.fn(),
@@ -88,6 +90,7 @@ vi.mock('../../services/pinContacts', () => ({
   setPinContact: svc.setPinContact,
 }))
 vi.mock('../../services/pinLocations', () => ({ listPinLocations: svc.listPinLocations }))
+vi.mock('../../services/profilePins', () => ({ listProfilePins: svc.listProfilePins, deleteProfilePin: svc.deleteProfilePin }))
 // Leaflet needs a real browser: a stand-in that lists what the map would draw.
 vi.mock('../../components/AdminPinsMap', () => ({
   default: ({ pins, selectedId, onSelect, visible }: { pins: { id: string; position: number[] }[]; selectedId: string | null; onSelect: (id: string) => void; visible: boolean }) => (
@@ -145,6 +148,7 @@ beforeEach(() => {
   svc.getPins.mockResolvedValue([])
   svc.listPinContacts.mockResolvedValue(new Map())
   svc.listPinLocations.mockResolvedValue(new Map())
+  svc.listProfilePins.mockResolvedValue([])
   saveAdminSort(DEFAULT_ADMIN_SORT)
   saveAdminPageSize(10)
   window.location.hash = '#/admin/proyectos'
@@ -626,6 +630,23 @@ describe('PinsSection', () => {
     expect(within(screen.getByRole('list', { name: 'Idiomas' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(["Español", "K'iche'"])
     await vi.waitFor(() => expect(screen.getByText('Contacto:').parentElement).toHaveTextContent('Contacto: Leo'))
     expect(screen.queryByRole('combobox', { name: /Contacto/ })).not.toBeInTheDocument()
+  })
+
+  it('only lets a profile pin be deleted, hidden ones included', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    svc.listProfilePins.mockResolvedValue([{ visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
+    svc.deleteProfilePin.mockResolvedValue(undefined)
+    render(<PinsSection />)
+    const item = (await screen.findByText('Ana')).closest('li')!
+    expect(within(item).getByText('Pin de ficha')).toBeInTheDocument()
+    expect(within(item).getByText('Oculto')).toBeInTheDocument()
+    expect(within(item).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1)
+    await userEvent.click(within(item).getByRole('button', { name: 'Eliminar' }))
+    await userEvent.click(within(item).getByRole('button', { name: 'Sí, eliminar' }))
+    expect(svc.deleteProfilePin).toHaveBeenCalledWith('k9')
+    expect(svc.deletePin).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(screen.queryByText('Ana')).not.toBeInTheDocument())
   })
 
   it('shows "Sin contacto" when the pin has none', async () => {

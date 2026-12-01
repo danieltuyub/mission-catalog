@@ -150,7 +150,7 @@ export default function PinCard({ pin, onClose, onEdit }: Props) {
             </div>
           )}
 
-          <p className="mt-3 text-sm text-gray-700">{shown.description || t('card.noDescription')}</p>
+          <p className="mt-3 whitespace-pre-line break-words text-sm text-gray-700">{shown.description || t('card.noDescription')}</p>
 
           <PinDetails pin={shown} />
         </div>

@@ -48,6 +48,8 @@ vi.mock('../hooks/useGeolocation', () => ({
 }))
 vi.mock('../hooks/usePins', () => ({ usePins: () => ({ pins: shown.pins, error: null, addPin, editPin }) }))
 vi.mock('../services/pinRequests', () => ({ requestPin: vi.fn() }))
+const listProfilePins = vi.hoisted(() => vi.fn(async () => [] as { pin: { id: string } }[]))
+vi.mock('../services/profilePins', () => ({ listProfilePins }))
 vi.mock('../services/pinContacts', () => ({
   setPinContact: vi.fn().mockResolvedValue(undefined),
   getPinContactState: vi.fn().mockResolvedValue('other'),
@@ -192,6 +194,21 @@ describe('MapView shared link', () => {
     expect(await screen.findByRole('heading', { name: 'Casa de Ana' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Otro' })).not.toBeInTheDocument()
     expect(leaflet.setView).toHaveBeenCalledWith([5, 6], 13)
+  })
+
+  it('lets pin writers edit a pin, except one that follows a profile', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
+    listProfilePins.mockResolvedValue([{ pin: { id: 'k2' } }])
+    shown.pins = [pin, { ...pin, id: 'k2', title: 'Ana' }]
+    window.location.hash = '#/mapa?pin=k2'
+    const { unmount } = render(<MapView />)
+    await screen.findByRole('heading', { name: 'Ana' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument())
+    unmount()
+    window.location.hash = '#/mapa?pin=k1'
+    render(<MapView />)
+    expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument()
+    vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
   })
 
   it('says so when the pin no longer exists', async () => {

@@ -50,6 +50,7 @@ export async function requestPin(userId: string, input: NewPinRequest, image?: F
     .select('id', { count: 'exact', head: true })
     .eq('requested_by', userId)
     .eq('status', 'pending')
+    .is('profile_user_id', null)
   if (countError) throw new Error(FAILED())
   if ((count ?? 0) >= MAX_PENDING_REQUESTS) throw new Error(LIMIT())
 
@@ -80,6 +81,7 @@ export async function listMyRequests(userId: string): Promise<PinRequest[]> {
     .from(TABLE)
     .select('*')
     .eq('requested_by', userId)
+    .is('profile_user_id', null)
     .order('created_at', { ascending: false })
   if (error) throw new Error(tError('loadMyRequests'))
   return data as PinRequest[]
@@ -101,12 +103,12 @@ const ALREADY_REVIEWED = () => tError('alreadyReviewed')
 
 export type ReviewFilter = 'pending' | 'reviewed'
 
-/** One page of everyone's requests, newest first (reviewers only: others only ever see their own). */
+/** Profile pin requests are apart (see `profilePins`). One page of everyone's requests, newest first (reviewers only: others only ever see their own). */
 export async function listRequestsPage(
   filter: ReviewFilter,
   page: number,
 ): Promise<{ requests: PinRequest[]; total: number }> {
-  const base = supabase.from(TABLE).select('*', { count: 'exact' })
+  const base = supabase.from(TABLE).select('*', { count: 'exact' }).is('profile_user_id', null)
   const from = (page - 1) * REVIEW_PAGE_SIZE
   const { data, error, count } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
     .order('created_at', { ascending: false })
@@ -120,6 +122,7 @@ export async function countReviewedRequests(): Promise<number> {
   const { count, error } = await supabase
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
+    .is('profile_user_id', null)
     .neq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -130,6 +133,7 @@ export async function countPendingRequests(): Promise<number> {
   const { count, error } = await supabase
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
+    .is('profile_user_id', null)
     .eq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0

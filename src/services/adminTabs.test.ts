@@ -13,11 +13,12 @@ describe('admin tabs', () => {
   it('keeps members without panel permissions out', () => {
     expect(hasAdminAccess(SUBSCRIBER)).toBe(false)
     expect(hasAdminAccess(CREATOR)).toBe(false)
-    expect(hasAdminAccess({ permissions: ['profiles.read_all', 'profiles.authorize_pin'] })).toBe(false)
+    expect(hasAdminAccess({ permissions: ['profiles.read_all', 'profiles.edit_any'] })).toBe(false)
   })
 
   it.each([
     ['pins.approve', ['solicitudes']],
+    ['profiles.authorize_pin', ['solicitudes']],
     ['profiles.verify', ['validaciones']],
     ['pins.write', ['pines']],
     ['projects.update_any', ['proyectos']],

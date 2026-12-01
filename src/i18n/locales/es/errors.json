@@ -68,5 +68,10 @@
   "verifyOwn": "No puedes validar tu propia ficha.",
   "verifyDenied": "No tienes permiso para validar fichas.",
   "loadCatalogs": "No se pudieron cargar los catálogos. Inténtalo de nuevo.",
-  "duplicateName": "Ya existe una opción con ese nombre."
+  "duplicateName": "Ya existe una opción con ese nombre.",
+  "profilePinName": "Para pedir el pin, la cuenta necesita un nombre.",
+  "profilePinDenied": "Tu cuenta no puede solicitar este pin.",
+  "profilePinChanged": "La solicitud cambió mientras la revisabas. Léela de nuevo.",
+  "profilePinOwn": "No puedes autorizar tu propio pin.",
+  "pinUnavailable": "Este pin ya no está disponible."
 }

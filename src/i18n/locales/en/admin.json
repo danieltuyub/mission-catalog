@@ -137,7 +137,9 @@
     "deleteFailed": "Could not delete the pin",
     "loadFailed": "Could not load the pins. Please try again.",
     "saved": "Pin updated",
-    "savedNoContact": "Pin saved, but the contact could not be changed"
+    "savedNoContact": "Pin saved, but the contact could not be changed",
+    "profile": "Profile pin",
+    "hidden": "Hidden"
   },
   "projects": {
     "label": "Projects",
@@ -301,6 +303,7 @@
   "requestKinds": {
     "label": "Request type",
     "pins": "Pins",
+    "profilePins": "Profile pins",
     "roles": "Roles"
   },
   "rolesAdmin": {
@@ -387,5 +390,12 @@
     "back": "Back to verifications",
     "first": "New",
     "again": "Verify again"
+  },
+  "profilePins": {
+    "label": "Profile pin requests",
+    "unverified": "The testimony is not verified: if you approve, the pin stays hidden until it is.",
+    "seeProfile": "Review the profile",
+    "own": "This is your own request: someone else has to review it.",
+    "approvedToast": "Pin authorized"
   }
 }

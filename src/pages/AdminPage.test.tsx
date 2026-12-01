@@ -15,6 +15,8 @@ vi.mock('../services/roleRequests', async (importOriginal) => ({
   countPendingRoleRequests,
 }))
 const listPendingVerifications = vi.hoisted(() => vi.fn())
+const countPendingProfilePins = vi.hoisted(() => vi.fn())
+vi.mock('../services/profilePins', () => ({ countPendingProfilePins }))
 vi.mock('../services/verifications', () => ({ listPendingVerifications, getProfileNames: vi.fn() }))
 // The sections have their own tests: here only the shell.
 vi.mock('./admin/HomeSection', () => ({ default: () => <p>sección inicio</p> }))
@@ -32,6 +34,7 @@ beforeEach(() => {
   svc.countPendingRequests.mockReset().mockResolvedValue(0)
   countPendingRoleRequests.mockReset().mockResolvedValue(0)
   listPendingVerifications.mockReset().mockResolvedValue([])
+  countPendingProfilePins.mockReset().mockResolvedValue(0)
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -65,12 +68,22 @@ describe('AdminPage', () => {
     expect(await screen.findByLabelText('4 mensajes de contacto sin leer')).toBeInTheDocument()
   })
 
-  it('badges the pending requests, of pins and of roles', async () => {
+  it('counts only the profile pins for who only authorizes them', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['profiles.authorize_pin'] })
+    countPendingProfilePins.mockResolvedValue(2)
+    window.location.hash = '#/admin/solicitudes'
+    render(<AdminPage />)
+    expect(await screen.findByLabelText('2 pendientes')).toBeInTheDocument()
+    expect(svc.countPendingRequests).not.toHaveBeenCalled()
+  })
+
+  it('badges the pending requests, of pins, profile pins and roles', async () => {
     svc.countPendingRequests.mockResolvedValue(3)
+    countPendingProfilePins.mockResolvedValue(1)
     countPendingRoleRequests.mockResolvedValue(2)
     window.location.hash = '#/admin/solicitudes'
     render(<AdminPage />)
-    expect(await screen.findByLabelText('5 pendientes')).toBeInTheDocument()
+    expect(await screen.findByLabelText('6 pendientes')).toBeInTheDocument()
   })
 
   it('badges the profiles waiting for a verification, for validators', async () => {

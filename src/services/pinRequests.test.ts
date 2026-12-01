@@ -13,7 +13,9 @@ vi.mock('./supabaseClient', () => ({
   supabase: {
     from: (table: string) => ({
       select: (cols: string, opts: unknown) => ({
-        eq: (c1: string, v1: string) => ({ eq: (c2: string, v2: string) => sb.count(table, cols, opts, [c1, v1], [c2, v2]) }),
+        eq: (c1: string, v1: string) => ({
+          eq: (c2: string, v2: string) => ({ is: (c3: string, v3: null) => sb.count(table, cols, opts, [c1, v1], [c2, v2], [c3, v3]) }),
+        }),
       }),
       insert: (row: unknown) => ({ select: () => ({ single: () => sb.insert(table, row) }) }),
     }),
@@ -45,7 +47,7 @@ describe('requestPin', () => {
 
   it('only counts the user\'s own pending requests', async () => {
     await requestPin('u1', input)
-    expect(sb.count).toHaveBeenCalledWith('pin_requests', 'id', { count: 'exact', head: true }, ['requested_by', 'u1'], ['status', 'pending'])
+    expect(sb.count).toHaveBeenCalledWith('pin_requests', 'id', { count: 'exact', head: true }, ['requested_by', 'u1'], ['status', 'pending'], ['profile_user_id', null])
   })
 
   it('refuses at the limit, before uploading anything', async () => {

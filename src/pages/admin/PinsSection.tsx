@@ -13,6 +13,7 @@ import { updatePinWithImage } from '../../services/pinEdit'
 import { listPinLocations } from '../../services/pinLocations'
 import { placeLabel, placeSuggestions } from '../../services/pinPlace'
 import { deletePin, getPins, pinImageUrl } from '../../services/pinService'
+import { deleteProfilePin, listProfilePins } from '../../services/profilePins'
 import { showToast } from '../../services/toast'
 import type { Pin } from '../../types'
 import { Chips, ConfirmButton, Empty, LoadError, Loading, SearchBox } from './ui'
@@ -27,10 +28,21 @@ const ALL = ''
 /** From here on the country filter is searchable instead of a plain list. */
 const SEARCHABLE_FROM = 10
 
-/** "Pines": every pin on the map. Edit its text or remove it. */
+/** The map's pins plus the hidden profile ones; `profiles` says which are of a profile, and whether they show. */
+async function loadPins() {
+  const [shown, ofProfiles] = await Promise.all([getPins(), listProfilePins()])
+  const ids = new Set(shown.map((p) => p.id))
+  return {
+    list: [...shown, ...ofProfiles.filter((p) => !ids.has(p.pin.id)).map((p) => p.pin)],
+    profiles: new Map(ofProfiles.map((p) => [p.pin.id, p.visible])),
+  }
+}
+
+/** "Pines": every pin. Edit its text or remove it; a profile's pin follows the profile, so it can only be removed. */
 export default function PinsSection() {
   const { t } = useTranslation('admin')
   const [pins, setPins] = useState<Pin[] | null>(null)
+  const [profiles, setProfiles] = useState<Map<string, boolean>>(new Map())
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
   const [query, setQuery] = useState('')
@@ -51,10 +63,11 @@ export default function PinsSection() {
 
   useEffect(() => {
     let cancelled = false
-    getPins().then(
-      (list) => {
+    loadPins().then(
+      ({ list, profiles }) => {
         if (cancelled) return
         setPins(list)
+        setProfiles(profiles)
         setError(null)
       },
       () => !cancelled && setError(t('pins.loadFailed')),
@@ -123,7 +136,8 @@ export default function PinsSection() {
   async function remove(pin: Pin) {
     setBusy(pin.id)
     try {
-      await deletePin(pin)
+      if (profiles.has(pin.id)) await deleteProfilePin(pin.id)
+      else await deletePin(pin)
       setPins((list) => (list ?? []).filter((p) => p.id !== pin.id))
       setSelectedId((id) => (id === pin.id ? null : id))
       showToast(t('pins.deleted'))
@@ -269,6 +283,12 @@ export default function PinsSection() {
                       {pin.title}
                     </button>
                   </h3>
+                  {profiles.has(pin.id) && (
+                    <p className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium">
+                      <span className="rounded-full bg-brand-blush/60 px-2.5 py-0.5 text-brand-primary">{t('pins.profile')}</span>
+                      {!profiles.get(pin.id) && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">{t('pins.hidden')}</span>}
+                    </p>
+                  )}
                   {pin.description && <p className="mt-1 line-clamp-2 text-sm text-stone-500">{pin.description}</p>}
                   <p className="mt-2 text-xs text-stone-400">
                     {[kindLabel(pin.kind), placeLabel(pin) || t('pins.noCountry')].filter(Boolean).join(' · ')}
@@ -298,9 +318,11 @@ export default function PinsSection() {
                       >
                         {t('pins.seeOnMap')}
                       </button>
-                      <button type="button" onClick={() => setEditing(pin)} className={ghostButton}>
-                        {t('edit')}
-                      </button>
+                      {!profiles.has(pin.id) && (
+                        <button type="button" onClick={() => setEditing(pin)} className={ghostButton}>
+                          {t('edit')}
+                        </button>
+                      )}
                       <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(pin)} />
                     </div>
                   </div>

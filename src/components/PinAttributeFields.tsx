@@ -17,10 +17,12 @@ interface Props {
   inputClassName: string
   className?: string
   labelClassName?: string
+  /** For profile pins: their type comes from the profile. */
+  hideKind?: boolean
 }
 
 /** Type (required) and languages (up to 5, searchable list) of a pin. */
-export default function PinAttributeFields({ value, onChange, inputClassName, className = 'space-y-3', labelClassName = 'block text-sm' }: Props) {
+export default function PinAttributeFields({ value, onChange, inputClassName, className = 'space-y-3', labelClassName = 'block text-sm', hideKind = false }: Props) {
   const { t } = useTranslation('map')
   const id = useId()
   const [text, setText] = useState('')
@@ -35,24 +37,26 @@ export default function PinAttributeFields({ value, onChange, inputClassName, cl
 
   return (
     <div className={className}>
-      <label className={labelClassName}>
-        {t('fields.kind')}
-        <FormSelect
-          required
-          value={value.kind}
-          onChange={(e) => onChange({ ...value, kind: e.target.value })}
-          className={inputClassName}
-        >
-          <option value="" disabled>
-            {t('fields.chooseKind')}
-          </option>
-          {PIN_KINDS.map((k) => (
-            <option key={k.id} value={k.id}>
-              {t(`kind.${k.id}`)}
+      {!hideKind && (
+        <label className={labelClassName}>
+          {t('fields.kind')}
+          <FormSelect
+            required
+            value={value.kind}
+            onChange={(e) => onChange({ ...value, kind: e.target.value })}
+            className={inputClassName}
+          >
+            <option value="" disabled>
+              {t('fields.chooseKind')}
             </option>
-          ))}
-        </FormSelect>
-      </label>
+            {PIN_KINDS.map((k) => (
+              <option key={k.id} value={k.id}>
+                {t(`kind.${k.id}`)}
+              </option>
+            ))}
+          </FormSelect>
+        </label>
+      )}
 
       <div className={labelClassName}>
         <label htmlFor={`${id}-lang`}>{t('fields.languages')}</label>

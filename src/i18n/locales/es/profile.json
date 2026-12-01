@@ -86,5 +86,22 @@
     "view": "Qué mostrar",
     "changes": "Cambios",
     "current": "Texto actual"
+  },
+  "location": {
+    "title": "Ubicación actual",
+    "visible": "Tu pin está visible en el mapa.",
+    "hidden": "Pin autorizado, pero oculto.",
+    "none": "Aún no hay un pin publicado.",
+    "pending": "Solicitud pendiente de autorización. Mientras tanto sigue lo anterior.",
+    "rejected": "La última solicitud fue rechazada.",
+    "show": "Aparecer en el mapa",
+    "showHint": "El pin se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
+    "formLabel": "Solicitar pin",
+    "hint": "Toca el mapa para marcar dónde estás. El mapa público muestra una zona aproximada, no el punto exacto.",
+    "invalidCountry": "Elige un país de la lista",
+    "noPoint": "Marca tu ubicación en el mapa",
+    "send": "Enviar para autorizar",
+    "sending": "Enviando…",
+    "sent": "Solicitud enviada"
   }
 }
