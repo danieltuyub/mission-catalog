@@ -146,6 +146,19 @@ export function useAdminUserId(): string | null {
   })
 }
 
+/** `#/admin/pines/<id>` -> the user whose profile is open over the pins; null otherwise. */
+export function useAdminPinUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'pines' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
 /** `#/admin/validaciones/<id>` -> the user whose profile is being reviewed; null otherwise. */
 export function useAdminValidationId(): string | null {
   return useSyncExternalStore(subscribe, () => {

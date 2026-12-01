@@ -48,7 +48,8 @@ vi.mock('../hooks/useGeolocation', () => ({
 }))
 vi.mock('../hooks/usePins', () => ({ usePins: () => ({ pins: shown.pins, error: null, addPin, editPin }) }))
 vi.mock('../services/pinRequests', () => ({ requestPin: vi.fn() }))
-const listProfilePins = vi.hoisted(() => vi.fn(async () => [] as { pin: { id: string } }[]))
+const listProfilePins = vi.hoisted(() => vi.fn(async () => [] as { userId: string; pin: { id: string } }[]))
+vi.mock('../services/pinSkills', () => ({ getPinSkills: vi.fn(async () => []) }))
 vi.mock('../services/profilePins', () => ({ listProfilePins }))
 vi.mock('../services/pinContacts', () => ({
   setPinContact: vi.fn().mockResolvedValue(undefined),
@@ -198,16 +199,18 @@ describe('MapView shared link', () => {
 
   it('lets pin writers edit a pin, except one that follows a profile', async () => {
     vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
-    listProfilePins.mockResolvedValue([{ pin: { id: 'k2' } }])
+    listProfilePins.mockResolvedValue([{ userId: 'u2', pin: { id: 'k2' } }])
     shown.pins = [pin, { ...pin, id: 'k2', title: 'Ana' }]
     window.location.hash = '#/mapa?pin=k2'
     const { unmount } = render(<MapView />)
     await screen.findByRole('heading', { name: 'Ana' })
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument())
+    expect(await screen.findByRole('link', { name: 'Ver ficha' })).toHaveAttribute('href', '#/admin/usuarios/u2')
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
     unmount()
     window.location.hash = '#/mapa?pin=k1'
     render(<MapView />)
     expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver ficha' })).not.toBeInTheDocument()
     vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
   })
 

@@ -12,7 +12,8 @@
   "card": {
     "label": "Pin details",
     "photo": "Photo",
-    "noDescription": "No description"
+    "noDescription": "No description",
+    "profile": "View profile"
   },
   "details": {
     "signInToMessage": "Sign in to send messages",
@@ -30,7 +31,8 @@
     "place": "Place",
     "since": "On the map since",
     "share": "Share this pin",
-    "copyLink": "Copy link"
+    "copyLink": "Copy link",
+    "skills": "Spiritual skills"
   },
   "locate": {
     "unavailable": "Geolocation not available",

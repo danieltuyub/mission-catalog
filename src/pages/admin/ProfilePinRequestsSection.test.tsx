@@ -24,7 +24,7 @@ import ProfilePinRequestsSection from './ProfilePinRequestsSection'
 
 const request = (over: object = {}) => ({
   id: 'r1', userId: 'u1', title: 'Ana', kind: 'family', lat: 1, lng: 2, country: 'México', region: '', city: 'Mérida',
-  languages: ['es'], status: 'pending', createdAt: '2026-11-20T10:00:00.123456+00:00', ...over,
+  languages: ['es'], imagePath: null, status: 'pending', createdAt: '2026-11-20T10:00:00.123456+00:00', ...over,
 })
 
 beforeEach(() => {

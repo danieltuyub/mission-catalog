@@ -16,7 +16,8 @@ Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar.
 - Testimonio en un solo idioma, como se escriba.
 - Habilidades y capacitaciones salen solo del catálogo; capacitación sin año.
 - Pin del usuario: opt-in; público solo si está validado y autorizado. Es de tipo persona o familia.
-  Muestra nombre de pila y el testimonio como descripción. Sin categorías nuevas.
+  Muestra nombre de pila, el testimonio como descripción, una foto opcional y las habilidades espirituales
+  validadas. Sin categorías nuevas.
 - Admin filtra usuarios por habilidad, capacitación, país y verificación.
 - Multi-rol, sin permisos directos. Permisos efectivos = unión de los roles.
 - Los roles se gestionan desde admin: crear roles y cambiar sus permisos. `validator` podrá recibir más
@@ -100,8 +101,13 @@ Reglas:
 - Pin del usuario: `submit_profile_pin` (una pendiente; un nuevo envío la reemplaza) y `review_profile_pin`.
   Cualquier cambio de punto, idiomas, país, región o ciudad pasa por ahí; mientras tanto sigue lo anterior.
   Aprobar crea o actualiza el mismo pin (conserva conversaciones), con el usuario como contacto. Título = nombre
-  de pila (obligatorio); descripción = testimonio validado; sin foto. Se puede aprobar sin testimonio validado
+  de pila (obligatorio); descripción = testimonio validado. Se puede aprobar sin testimonio validado
   (queda oculto).
+- Foto del pin: opcional, va con la solicitud (bucket privado) y se publica en `pin-images/profile/` al
+  autorizar. Cambiarla o quitarla es una solicitud nueva.
+- Habilidades espirituales en el pin: solo mientras su validación está vigente (`pin_spiritual_skills()`).
+- Desde un pin de ficha (mapa y Pines) se abre la ficha, solo para quien puede leerla y gestiona o autoriza pins.
+- La descripción del origen está oculta en la interfaz (el campo sigue en la base).
 - Nombre, tipo y testimonio revalidado actualizan el pin solos. Quitar el opt-in oculta al instante y volver a
   marcarlo no pide autorizar otra vez.
 - La visibilidad se impone en la política de lectura de `pins`; los ocultos se listan con `admin_profile_pins()`.

@@ -427,6 +427,45 @@ select public.admin_delete_profile_pin(pg_temp.kept('pin')::uuid);
 select pg_temp.ok(not exists (select 1 from public.admin_profile_pins() where user_id = pg_temp.u(1)), 'pins.write deletes a profile pin');
 
 -- ---------------------------------------------------------------------------
+-- Profile pin: photo and spiritual skills
+-- ---------------------------------------------------------------------------
+select pg_temp.act_as(pg_temp.u(1));
+update public.profile_details set show_on_map = true where user_id = pg_temp.u(1);
+select pg_temp.fails($q$ select public.submit_profile_pin(pg_temp.u(1), 1, 1, '', '', '', '{}', pg_temp.u(2)::text || '/a.webp') $q$, 'invalid_photo');
+select pg_temp.keep('request', public.submit_profile_pin(pg_temp.u(1), 19.4, -99.1, 'México', '', '', array['es'], pg_temp.u(1)::text || '/a.webp')::text);
+select pg_temp.act_as(pg_temp.u(7));
+select pg_temp.fails($q$ insert into public.pin_requests (title, lat, lng, image_path) values ('x', 1, 1, pg_temp.u(1)::text || '/a.webp') $q$, 'violates');
+select pg_temp.act_as(pg_temp.u(3));
+select pg_temp.fails($q$ select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('request')::uuid $q$, 'photo_required');
+select pg_temp.fails($q$ select public.review_profile_pin(id, true, created_at, 'other.webp') from public.pin_requests where id = pg_temp.kept('request')::uuid $q$, 'photo_required');
+select pg_temp.ok(public.review_profile_pin(id, true, created_at, 'profile/a.webp') is null, 'a first photo replaces none')
+from public.pin_requests where id = pg_temp.kept('request')::uuid;
+select pg_temp.root();
+select pg_temp.keep('pin', (select id::text from public.pins where profile_user_id = pg_temp.u(1)));
+select pg_temp.ok((select image_path = 'profile/a.webp' from public.pins where id = pg_temp.kept('pin')::uuid), 'the pin gets the published photo');
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.keep('request', public.submit_profile_pin(pg_temp.u(1), 19.4, -99.1, 'México', '', '', array['es'])::text);
+select pg_temp.act_as(pg_temp.u(3));
+select pg_temp.ok(public.review_profile_pin(id, true, created_at) = 'profile/a.webp', 'removing the photo returns the old file')
+from public.pin_requests where id = pg_temp.kept('request')::uuid;
+
+select pg_temp.act_as(pg_temp.u(1));
+select public.set_user_skills(pg_temp.u(1), 'spiritual', '{}');
+select public.set_user_skills(pg_temp.u(1), 'spiritual', array[pg_temp.skill('Teaching')]);
+select pg_temp.act_as(null);
+select pg_temp.ok(not exists (select 1 from public.pin_spiritual_skills(pg_temp.kept('pin')::uuid)), 'unverified skills stay private');
+select pg_temp.act_as(pg_temp.u(3));
+select public.verify_profile(user_id, 'spiritual_skills', true, spiritual_skills_updated_at) from public.profile_details where user_id = pg_temp.u(1);
+select pg_temp.act_as(null);
+select pg_temp.ok((select string_agg(name_en, ',') = 'Teaching' from public.pin_spiritual_skills(pg_temp.kept('pin')::uuid)), 'verified skills show on the pin');
+select pg_temp.act_as(pg_temp.u(1));
+update public.profile_details set show_on_map = false where user_id = pg_temp.u(1);
+select pg_temp.act_as(null);
+select pg_temp.ok(not exists (select 1 from public.pin_spiritual_skills(pg_temp.kept('pin')::uuid)), 'a hidden pin tells no skills');
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_delete_profile_pin(pg_temp.kept('pin')::uuid);
+
+-- ---------------------------------------------------------------------------
 -- Audit
 -- ---------------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.u(5));

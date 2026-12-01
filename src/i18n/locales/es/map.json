@@ -12,7 +12,8 @@
   "card": {
     "label": "Detalle del pin",
     "photo": "Foto",
-    "noDescription": "Sin descripción"
+    "noDescription": "Sin descripción",
+    "profile": "Ver ficha"
   },
   "details": {
     "signInToMessage": "Inicia sesión para enviar mensajes",
@@ -30,7 +31,8 @@
     "place": "Lugar",
     "since": "En el mapa desde",
     "share": "Compartir este pin",
-    "copyLink": "Copiar enlace"
+    "copyLink": "Copiar enlace",
+    "skills": "Habilidades espirituales"
   },
   "locate": {
     "unavailable": "Geolocalización no disponible",

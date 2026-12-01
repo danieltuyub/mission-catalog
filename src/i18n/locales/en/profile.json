@@ -95,13 +95,16 @@
     "pending": "Request waiting for authorization. Until then, the previous one stays.",
     "rejected": "The last request was rejected.",
     "show": "Show on the map",
-    "showHint": "The pin shows only with this box checked, a verified testimony and the authorization.",
+    "showHint": "The pin shows your name, testimony, photo and verified spiritual skills. It is visible only with this box checked, a verified testimony and the authorization.",
     "formLabel": "Request a pin",
     "hint": "Tap the map to mark where you are. The public map shows an approximate area, not the exact point.",
     "invalidCountry": "Choose a country from the list",
     "noPoint": "Mark your location on the map",
     "send": "Send for authorization",
     "sending": "Sending…",
-    "sent": "Request sent"
+    "sent": "Request sent",
+    "photo": "Photo (published once authorized)",
+    "preview": "Photo preview",
+    "removePhoto": "Remove photo"
   }
 }

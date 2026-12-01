@@ -10,6 +10,7 @@ import { languageLabel } from '../services/languages'
 import { kindLabel } from '../services/pinKinds'
 import { placeLabel } from '../services/pinPlace'
 import { sharePin } from '../services/shareProject'
+import { getPinSkills, type PinSkill } from '../services/pinSkills'
 import { showToast } from '../services/toast'
 import type { Pin } from '../types'
 
@@ -26,6 +27,7 @@ const ICONS = {
   tag: 'M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8zM7 7h.01',
   place: 'M12 22s8-6.5 8-12a8 8 0 10-16 0c0 5.5 8 12 8 12zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
   calendar: 'M3 6a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2zM16 2v4M8 2v4M3 10h18',
+  skills: 'M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z',
   share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13',
   mail: 'M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM22 6l-10 7L2 6',
 }
@@ -63,6 +65,20 @@ export default function PinDetails({ pin }: { pin: Pin }) {
       cancelled = true
     }
   }, [pin.id, auth.userId])
+
+  const [skillState, setSkillState] = useState<{ pinId: string; skills: PinSkill[] } | null>(null)
+  const skills = skillState?.pinId === pin.id ? skillState.skills : []
+
+  useEffect(() => {
+    let cancelled = false
+    getPinSkills(pin.id).then(
+      (found) => !cancelled && setSkillState({ pinId: pin.id, skills: found }),
+      () => {}, // the rest of the pin still shows
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [pin.id])
 
   function startMessage() {
     if (auth.loading) return
@@ -119,6 +135,20 @@ export default function PinDetails({ pin }: { pin: Pin }) {
       )}
 
       <dl className="mt-4 space-y-3.5">
+        {skills.length > 0 && (
+          <Row icon="skills" label={t('details.skills')}>
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {skills.map((s) => {
+                const name = i18n.language.startsWith('es') ? s.name_es : s.name_en
+                return (
+                  <li key={name} className="rounded-full bg-brand-blush/50 px-2.5 py-1 text-xs text-brand-primary">
+                    {name}
+                  </li>
+                )
+              })}
+            </ul>
+          </Row>
+        )}
         {pin.languages.length > 0 && (
           <Row icon="globe" label={pin.languages.length > 1 ? t('details.languages') : t('details.language')}>
             <ul className="mt-1 flex flex-wrap gap-1.5">

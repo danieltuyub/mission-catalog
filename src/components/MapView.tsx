@@ -15,7 +15,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useGeolocation, type GeoStatus } from '../hooks/useGeolocation'
 import { usePins } from '../hooks/usePins'
 import { loadMapView, saveMapView } from '../services/mapViewStorage'
-import { can } from '../services/permissions'
+import { can, profileHref } from '../services/permissions'
 import type { Pin } from '../types'
 import { PIN_PRIVACY_RADIUS_M } from '../services/pinPrivacy'
 import { setPinContact } from '../services/pinContacts'
@@ -128,8 +128,10 @@ export default function MapView() {
   // Admins create pins directly; everyone else with the permission proposes them.
   const canRequestPins = !canWritePins && can(auth, 'pins.request')
   const { pins, error, addPin, editPin } = usePins()
-  /** Pins that follow a profile: nobody edits them here. */
-  const [profilePins, setProfilePins] = useState<ReadonlySet<string>>(new Set())
+  /** Pins that follow a profile, with its user: nobody edits them here. */
+  const [profilePins, setProfilePins] = useState<ReadonlyMap<string, string>>(new Map())
+  // Who may ask which pins are of a profile.
+  const knowsProfiles = canWritePins || can(auth, 'profiles.authorize_pin')
   const [placing, setPlacing] = useState(false)
   const [draft, setDraft] = useState<{ lat: number; lng: number; request: boolean } | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -149,16 +151,16 @@ export default function MapView() {
   const editing = pins.find((p) => p.id === editingId) ?? null
 
   useEffect(() => {
-    if (!canWritePins) return
+    if (!knowsProfiles) return
     let cancelled = false
     listProfilePins().then(
-      (list) => !cancelled && setProfilePins(new Set(list.map((p) => p.pin.id))),
+      (list) => !cancelled && setProfilePins(new Map(list.map((p) => [p.pin.id, p.userId]))),
       () => {}, // the database refuses the edit anyway
     )
     return () => {
       cancelled = true
     }
-  }, [canWritePins])
+  }, [knowsProfiles])
 
   useEffect(() => {
     if (!sharedId || sharedPin || pins.length === 0 || missingShown.current) return
@@ -243,7 +245,12 @@ export default function MapView() {
         ))}
       </MapContainer>
 
-      <PinCard pin={selected} onClose={() => setSelectedId(null)} onEdit={canWritePins && selected && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined} />
+      <PinCard
+        pin={selected}
+        onClose={() => setSelectedId(null)}
+        onEdit={canWritePins && selected && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined}
+        profileHref={(knowsProfiles && selected && profilePins.has(selected.id) && profileHref(auth, profilePins.get(selected.id)!)) || undefined}
+      />
 
       {canRequestPins && (
         <RequestPinButton

@@ -15,9 +15,11 @@ interface Props {
   onClose: () => void
   /** Shows an edit button when provided. */
   onEdit?: (pin: Pin) => void
+  /** Link to the profile the pin follows, for who may read it. */
+  profileHref?: string
 }
 
-export default function PinCard({ pin, onClose, onEdit }: Props) {
+export default function PinCard({ pin, onClose, onEdit, profileHref }: Props) {
   const { t } = useTranslation('map')
   const [shown, setShown] = useState<Pin | null>(pin)
   const [entered, setEntered] = useState(false)
@@ -153,6 +155,16 @@ export default function PinCard({ pin, onClose, onEdit }: Props) {
           <p className="mt-3 whitespace-pre-line break-words text-sm text-gray-700">{shown.description || t('card.noDescription')}</p>
 
           <PinDetails pin={shown} />
+
+          {/* The link belongs to the selected pin: not shown while another one fades out. */}
+          {profileHref && !switching && (
+            <a
+              href={profileHref}
+              className="mt-4 inline-block text-sm text-brand-primary underline underline-offset-2 hover:text-brand-sage focus-visible:outline-2 focus-visible:outline-brand-sage"
+            >
+              {t('card.profile')}
+            </a>
+          )}
         </div>
       </div>
     </aside>

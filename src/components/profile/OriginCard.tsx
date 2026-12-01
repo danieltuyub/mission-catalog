@@ -9,6 +9,8 @@ import { Card, Loaded, SaveBar, type CardProps } from './ui'
 import { useCardSave } from './useCardSave'
 
 const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({ value: c, label: c }))
+/** Hidden for now: the text is kept in the database, nobody writes it. */
+const SHOW_DESCRIPTION: boolean = false
 
 function OriginForm({ userId, readOnly, initial }: CardProps & { initial: ProfileDetails }) {
   const { t } = useTranslation('profile')
@@ -55,16 +57,18 @@ function OriginForm({ userId, readOnly, initial }: CardProps & { initial: Profil
             />
           </div>
         </div>
-        <label className="block text-sm text-gray-700">
-          {t('origin.description')}
-          <textarea
-            rows={3}
-            maxLength={MAX_HOME_DESCRIPTION}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={`${inputClass} mt-1 h-auto w-full py-2`}
-          />
-        </label>
+        {SHOW_DESCRIPTION && (
+          <label className="block text-sm text-gray-700">
+            {t('origin.description')}
+            <textarea
+              rows={3}
+              maxLength={MAX_HOME_DESCRIPTION}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={`${inputClass} mt-1 h-auto w-full py-2`}
+            />
+          </label>
+        )}
       </fieldset>
       {!readOnly && <SaveBar status={status} />}
     </form>

@@ -12,6 +12,8 @@ const { getPinContactState, sendPinMessage } = vi.hoisted(() => ({
   sendPinMessage: vi.fn(),
 }))
 vi.mock('../services/pinContacts', () => ({ getPinContactState }))
+const getPinSkills = vi.hoisted(() => vi.fn())
+vi.mock('../services/pinSkills', () => ({ getPinSkills }))
 vi.mock('../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/messages')>()),
   sendPinMessage,
@@ -36,6 +38,7 @@ const button = () => screen.queryByRole('button', { name: /Enviar mensaje/ })
 
 beforeEach(() => {
   getPinContactState.mockReset().mockResolvedValue('other')
+  getPinSkills.mockReset().mockResolvedValue([])
   sendPinMessage.mockReset().mockResolvedValue({})
   vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
   window.location.hash = '#/mapa'
@@ -97,5 +100,18 @@ describe('PinDetails message button', () => {
     await userEvent.click(button()!)
     expect(getToast()?.message).toBe('Tu cuenta no puede enviar mensajes')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('PinDetails spiritual skills', () => {
+  it('lists the ones the pin shows, and no row without them', async () => {
+    const { unmount } = render(<PinDetails pin={pin} />)
+    await waitFor(() => expect(getPinSkills).toHaveBeenCalledWith('pin 1'))
+    expect(screen.queryByText('Habilidades espirituales')).not.toBeInTheDocument()
+    unmount()
+    getPinSkills.mockResolvedValue([{ name_es: 'Enseñar', name_en: 'Teaching' }])
+    render(<PinDetails pin={pin} />)
+    expect(await screen.findByText('Enseñar')).toBeInTheDocument()
+    expect(screen.getByText('Habilidades espirituales')).toBeInTheDocument()
   })
 })

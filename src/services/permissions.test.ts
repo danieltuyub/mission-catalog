@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ADMIN, CREATOR, SIGNED_OUT, SUBSCRIBER } from '../test/auth'
-import { can, canEditProject } from './permissions'
+import { can, canEditProject, profileHref } from './permissions'
 
 describe('can', () => {
   it('guests can do nothing', () => {
@@ -37,3 +37,22 @@ describe('canEditProject', () => {
     expect(canEditProject(SIGNED_OUT, { created_by: null })).toBe(false)
   })
 })
+
+describe('profileHref', () => {
+  const viewer = (...permissions: string[]) => ({ userId: 'me', permissions })
+
+  it('opens the own sheet', () => {
+    expect(profileHref(viewer(), 'me')).toBe('#/cuenta/ficha')
+  })
+
+  it('goes to the admin section the viewer can reach', () => {
+    expect(profileHref(ADMIN, 'u1')).toBe('#/admin/usuarios/u1')
+    expect(profileHref(viewer('profiles.verify'), 'u1')).toBe('#/admin/validaciones/u1')
+  })
+
+  it('gives nothing to who may not read it, or has no way there', () => {
+    expect(profileHref(viewer('users.manage', 'pins.write'), 'u1')).toBeNull()
+    expect(profileHref(viewer('profiles.authorize_pin'), 'u1')).toBeNull()
+  })
+})
+

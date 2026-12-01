@@ -95,13 +95,16 @@
     "pending": "Solicitud pendiente de autorización. Mientras tanto sigue lo anterior.",
     "rejected": "La última solicitud fue rechazada.",
     "show": "Aparecer en el mapa",
-    "showHint": "El pin se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
+    "showHint": "El pin muestra tu nombre, el testimonio, la foto y las habilidades espirituales validadas. Se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
     "formLabel": "Solicitar pin",
     "hint": "Toca el mapa para marcar dónde estás. El mapa público muestra una zona aproximada, no el punto exacto.",
     "invalidCountry": "Elige un país de la lista",
     "noPoint": "Marca tu ubicación en el mapa",
     "send": "Enviar para autorizar",
     "sending": "Enviando…",
-    "sent": "Solicitud enviada"
+    "sent": "Solicitud enviada",
+    "photo": "Foto (se publica al autorizar)",
+    "preview": "Vista previa de la foto",
+    "removePhoto": "Quitar foto"
   }
 }

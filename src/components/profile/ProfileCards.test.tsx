@@ -23,6 +23,7 @@ vi.mock('../../services/profileReview', () => ({ getProfileReview }))
 const pinSvc = vi.hoisted(() => ({ getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
 vi.mock('../../services/profilePins', () => pinSvc)
 vi.mock('../../services/pinService', () => ({ getPins: vi.fn(async () => []) }))
+vi.mock('../../pages/account/RequestsSection', () => ({ RequestImage: ({ path }: { path: string }) => <p>foto {path}</p> }))
 // Leaflet needs a real browser: a stand-in that picks a fixed point.
 vi.mock('./LocationPicker', () => ({
   default: ({ position, onPick }: { position: number[] | null; onPick: (p: [number, number]) => void }) => (
@@ -128,6 +129,7 @@ describe('ProfileCards', () => {
     render(<ProfileCards userId="u1" />)
     const form = await card('Origen')
     const country = form.getByRole('combobox', { name: 'País de origen' })
+    expect(form.queryByLabelText('Descripción del origen')).not.toBeInTheDocument()
     await userEvent.type(country, 'Narnia')
     await save(form)
     expect(form.getByRole('alert')).toHaveTextContent('Elige un país de la lista')
@@ -263,7 +265,11 @@ describe('ProfileCards', () => {
     await userEvent.type(region.getByLabelText('País'), 'mexico')
     await userEvent.tab()
     await userEvent.click(send)
-    expect(pinSvc.submitProfilePin).toHaveBeenCalledWith('sub-1', { lat: 19.4, lng: -99.1, country: 'México', region: '', city: '', languages: [] })
+    expect(pinSvc.submitProfilePin).toHaveBeenCalledWith(
+      'sub-1',
+      { lat: 19.4, lng: -99.1, country: 'México', region: '', city: '', languages: [] },
+      { upload: undefined, keep: null },
+    )
     expect(await region.findByRole('status')).toHaveTextContent('Solicitud enviada')
     await waitFor(() => expect(pinSvc.getProfileLocation).toHaveBeenCalledTimes(2))
   })
@@ -288,5 +294,28 @@ describe('ProfileCards', () => {
     const region = await location()
     expect(await region.findByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeDisabled()
     expect(region.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('sends a new photo, keeps the one already sent, or removes it', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    const request = { id: 'r1', userId: 'sub-1', title: 'Ana', kind: 'person', lat: 1, lng: 2, country: 'México', region: '', city: '', languages: [], imagePath: 'sub-1/a.webp', status: 'approved', createdAt: 'x' }
+    pinSvc.getProfileLocation.mockResolvedValue({ authorized: true, visible: true, showOnMap: true, request })
+    render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    const region = await location()
+    const send = await region.findByRole('button', { name: 'Enviar para autorizar' })
+    expect(region.getByText('foto sub-1/a.webp')).toBeInTheDocument()
+    await userEvent.click(send)
+    expect(pinSvc.submitProfilePin).toHaveBeenLastCalledWith('sub-1', expect.anything(), { upload: undefined, keep: 'sub-1/a.webp' })
+
+    const file = new File(['x'], 'b.png', { type: 'image/png' })
+    await userEvent.upload(region.getByLabelText(/^Foto/), file)
+    await userEvent.click(send)
+    expect(pinSvc.submitProfilePin).toHaveBeenLastCalledWith('sub-1', expect.anything(), { upload: { uploaderId: 'sub-1', file }, keep: 'sub-1/a.webp' })
+
+    await userEvent.click(await region.findByRole('button', { name: 'Quitar foto' }))
+    await userEvent.click(send)
+    expect(pinSvc.submitProfilePin).toHaveBeenLastCalledWith('sub-1', expect.anything(), { upload: undefined, keep: null })
   })
 })

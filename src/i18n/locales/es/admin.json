@@ -139,7 +139,10 @@
     "saved": "Pin actualizado",
     "savedNoContact": "Pin guardado, pero no se pudo cambiar el contacto",
     "profile": "Pin de ficha",
-    "hidden": "Oculto"
+    "hidden": "Oculto",
+    "seeProfile": "Ver ficha",
+    "seeProfileAria": "Ver la ficha de {{title}}",
+    "back": "Volver a pines"
   },
   "projects": {
     "label": "Proyectos",

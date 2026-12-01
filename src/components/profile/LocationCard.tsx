@@ -1,10 +1,12 @@
 import type { LatLngTuple } from 'leaflet'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
-import { inputClass, primaryButton } from '../../pages/admin/styles'
+import { RequestImage } from '../../pages/account/RequestsSection'
+import { ghostButton, inputClass, primaryButton } from '../../pages/admin/styles'
 import { isValidCountry } from '../../services/countries'
+import { validateImage } from '../../services/imageUtils'
 import { can } from '../../services/permissions'
 import { canonicalPlace, EMPTY_PLACE } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
@@ -52,14 +54,75 @@ function OptIn({ userId, readOnly, location, onChanged }: Props) {
   )
 }
 
+/** The pin's photo: the one already sent, a new file, or none. */
+function PhotoField({
+  sent,
+  file,
+  onFile,
+  onRemove,
+}: {
+  sent: string | null
+  file: File | null
+  onFile: (file: File | null) => void
+  onRemove: () => void
+}) {
+  const { t } = useTranslation('profile')
+  const [preview, setPreview] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
+
+  function choose(e: ChangeEvent<HTMLInputElement>) {
+    const next = e.target.files?.[0] ?? null
+    const invalid = next ? validateImage(next) : null
+    if (invalid) e.target.value = ''
+    setProblem(invalid)
+    setPreview(next && !invalid ? URL.createObjectURL(next) : null)
+    onFile(invalid ? null : next)
+  }
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm text-gray-700">
+        {t('location.photo')}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={choose}
+          className="mt-1 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-blush file:px-3 file:py-2 file:text-sm file:text-brand-primary hover:file:bg-brand-blush/70"
+        />
+      </label>
+      {problem && <ErrorText>{problem}</ErrorText>}
+      {file && preview ? (
+        <img src={preview} alt={t('location.preview')} className="h-32 rounded-lg object-cover" />
+      ) : (
+        sent && (
+          <div className="flex items-center gap-3">
+            <RequestImage path={sent} />
+            <button type="button" onClick={onRemove} className={ghostButton}>
+              {t('location.removePhoto')}
+            </button>
+          </div>
+        )
+      )}
+    </div>
+  )
+}
+
 /** The place the pin is asked for: it starts at the last one sent. */
 function PlaceForm({ userId, location, onChanged }: Props) {
   const { t } = useTranslation('profile')
+  const uploaderId = useAuth().userId
   const last = location.request
   const [position, setPosition] = useState<LatLngTuple | null>(last ? [last.lat, last.lng] : null)
   const [place, setPlace] = useState(last ? { country: last.country, region: last.region, city: last.city } : EMPTY_PLACE)
   const [attrs, setAttrs] = useState({ kind: '', languages: last?.languages ?? [] })
   const [known, setKnown] = useState<Pin[]>([])
+  const [file, setFile] = useState<File | null>(null)
+  const [removed, setRemoved] = useState(false)
+  /** Remounts the file field once its file was sent. */
+  const [sends, setSends] = useState(0)
+  const sent = removed ? null : (last?.imagePath ?? null)
   const status = useCardSave()
 
   // The places already in use are suggested (and their spelling kept).
@@ -82,8 +145,15 @@ function PlaceForm({ userId, location, onChanged }: Props) {
     const next = canonicalPlace(place, known)
     void status.save({
       write: async () => {
-        await submitProfilePin(userId, { lat: position[0], lng: position[1], ...next, languages: attrs.languages })
+        await submitProfilePin(
+          userId,
+          { lat: position[0], lng: position[1], ...next, languages: attrs.languages },
+          { upload: file && uploaderId ? { uploaderId, file } : undefined, keep: sent },
+        )
         setPlace(next)
+        setFile(null)
+        setRemoved(false)
+        setSends((n) => n + 1)
         onChanged()
       },
     })
@@ -115,6 +185,7 @@ function PlaceForm({ userId, location, onChanged }: Props) {
           labelClassName="block text-sm text-gray-700"
           inputClassName={`${inputClass} mt-1 w-full bg-white`}
         />
+        <PhotoField key={sends} sent={sent} file={file} onFile={setFile} onRemove={() => setRemoved(true)} />
       </fieldset>
       {status.error && <ErrorText>{status.error}</ErrorText>}
       {status.done && (

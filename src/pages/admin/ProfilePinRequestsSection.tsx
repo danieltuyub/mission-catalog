@@ -20,6 +20,7 @@ import {
   type ProfilePinRequest,
 } from '../../services/profilePins'
 import { showToast } from '../../services/toast'
+import { RequestImage } from '../account/RequestsSection'
 import { Chips, ConfirmButton, Empty, LoadError, Loading } from './ui'
 import { card, dateFormat, primaryButton } from './styles'
 
@@ -44,6 +45,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
   return (
     <div className="mt-3 space-y-3">
       <AdminPinsMap pins={pins} selectedId={request.id} onSelect={() => {}} visible className="isolate h-48" />
+      {request.imagePath && <RequestImage path={request.imagePath} />}
       <Loaded state={testimony}>
         {({ text, verified }) => (
           <div className="space-y-2 text-sm">

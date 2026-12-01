@@ -139,7 +139,10 @@
     "saved": "Pin updated",
     "savedNoContact": "Pin saved, but the contact could not be changed",
     "profile": "Profile pin",
-    "hidden": "Hidden"
+    "hidden": "Hidden",
+    "seeProfile": "View profile",
+    "seeProfileAria": "View the profile of {{title}}",
+    "back": "Back to pins"
   },
   "projects": {
     "label": "Projects",

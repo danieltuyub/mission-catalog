@@ -103,6 +103,14 @@ vi.mock('../../components/AdminPinsMap', () => ({
     </div>
   ),
 }))
+vi.mock('./UserProfileView', () => ({
+  default: ({ userId, back }: { userId: string; back?: { href: string; label: string } }) => (
+    <div>
+      ficha {userId}
+      <a href={back?.href}>{back?.label}</a>
+    </div>
+  ),
+}))
 vi.mock('../../services/pinEdit', () => ({ updatePinWithImage: svc.updatePinWithImage }))
 vi.mock('../../services/messages', () => ({
   listAllConversations: svc.listAllConversations,
@@ -634,19 +642,37 @@ describe('PinsSection', () => {
 
   it('only lets a profile pin be deleted, hidden ones included', async () => {
     svc.getPins.mockResolvedValue([pin])
-    svc.listProfilePins.mockResolvedValue([{ visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
+    svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
     svc.deleteProfilePin.mockResolvedValue(undefined)
     render(<PinsSection />)
     const item = (await screen.findByText('Ana')).closest('li')!
     expect(within(item).getByText('Pin de ficha')).toBeInTheDocument()
     expect(within(item).getByText('Oculto')).toBeInTheDocument()
+    expect(within(item).getByRole('link', { name: 'Ver la ficha de Ana' })).toHaveAttribute('href', '#/admin/pines/u1')
+    expect(screen.getAllByRole('link', { name: /Ver la ficha/ })).toHaveLength(1)
     expect(within(item).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1)
     await userEvent.click(within(item).getByRole('button', { name: 'Eliminar' }))
     await userEvent.click(within(item).getByRole('button', { name: 'Sí, eliminar' }))
-    expect(svc.deleteProfilePin).toHaveBeenCalledWith('k9')
+    expect(svc.deleteProfilePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'k9' }))
     expect(svc.deletePin).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(screen.queryByText('Ana')).not.toBeInTheDocument())
+  })
+
+  it('opens a profile over the list, and comes back to it with that pin selected', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: true, pin }])
+    window.location.hash = '#/admin/pines'
+    render(<PinsSection />)
+    await userEvent.click(await screen.findByRole('link', { name: 'Ver la ficha de Pozo' }))
+    expect(await screen.findByText('ficha u1')).toBeInTheDocument()
+    const back = screen.getByRole('link', { name: 'Volver a pines' })
+    expect(back).toHaveAttribute('href', '#/admin/pines')
+    await userEvent.click(back)
+    await vi.waitFor(() => expect(screen.queryByText('ficha u1')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Pozo: ver en el mapa' })).toHaveAttribute('aria-pressed', 'true')
+    // Read again: the profile may have changed what the pin shows.
+    expect(svc.getPins).toHaveBeenCalledTimes(2)
   })
 
   it('shows "Sin contacto" when the pin has none', async () => {

@@ -1,10 +1,14 @@
 import { tError } from '../i18n'
 import type { Pin, PinKind, PinRequestStatus } from '../types'
+import { publishRequestImage, removeRequestImage, uploadRequestImage } from './pinRequests'
+import { removePinImage } from './pinService'
 import { supabase } from './supabaseClient'
 
 /** Profile pin requests share the table with the map's ones: `profile_user_id` tells them apart. */
 const TABLE = 'pin_requests'
-const COLUMNS = 'id, profile_user_id, title, kind, lat, lng, country, region, city, languages, status, created_at'
+const COLUMNS = 'id, profile_user_id, title, kind, lat, lng, country, region, city, languages, image_path, status, created_at'
+/** Where published profile photos live in the public bucket (the database requires it). */
+const PUBLIC_FOLDER = 'profile/'
 /** Requests per page in the review list. */
 export const PROFILE_PIN_PAGE_SIZE = 10
 
@@ -23,16 +27,23 @@ export interface ProfilePinRequest extends PinPoint {
   title: string
   kind: PinKind | null
   status: PinRequestStatus
+  /** Path in the private `pin-request-images` bucket. */
+  imagePath: string | null
   /** Exactly as the database wrote it: a new submission moves it, and reviewing checks it. */
   createdAt: string
 }
 
-type Row = Omit<ProfilePinRequest, 'userId' | 'createdAt'> & { profile_user_id: string; created_at: string }
+type Row = Omit<ProfilePinRequest, 'userId' | 'createdAt' | 'imagePath'> & {
+  profile_user_id: string
+  created_at: string
+  image_path: string | null
+}
 
-const toRequest = ({ profile_user_id, created_at, ...rest }: Row): ProfilePinRequest => ({
+const toRequest = ({ profile_user_id, created_at, image_path, ...rest }: Row): ProfilePinRequest => ({
   ...rest,
   userId: profile_user_id,
   createdAt: created_at,
+  imagePath: image_path,
 })
 
 // --- The profile's own ------------------------------------------------------------------------
@@ -71,10 +82,26 @@ export async function setShowOnMap(userId: string, show: boolean): Promise<void>
   if (error || !data || data.length === 0) throw new Error(tError('profileDenied'))
 }
 
+export interface PinPhoto {
+  /** A new file, uploaded under the signed-in user's folder. */
+  upload?: { uploaderId: string; file: File }
+  /** The one already sent, when there is no new file; null for none. */
+  keep: string | null
+}
+
 /** Files the profile pin request, or replaces the one still waiting. */
-export async function submitProfilePin(userId: string, point: PinPoint): Promise<void> {
-  const { error } = await supabase.rpc('submit_profile_pin', { target: userId, ...point })
+export async function submitProfilePin(userId: string, point: PinPoint, photo: PinPhoto = { keep: null }): Promise<void> {
+  let uploaded: string | undefined
+  if (photo.upload) {
+    try {
+      uploaded = await uploadRequestImage(photo.upload.uploaderId, photo.upload.file)
+    } catch {
+      throw new Error(tError('uploadFailed'))
+    }
+  }
+  const { error } = await supabase.rpc('submit_profile_pin', { target: userId, ...point, photo: uploaded ?? photo.keep })
   if (!error) return
+  if (uploaded) removeRequestImage(uploaded)
   if (error.message.includes('first_name_required')) throw new Error(tError('profilePinName'))
   throw new Error(tError(error.code === '42501' ? 'profilePinDenied' : 'sendRequestFailed'))
 }
@@ -104,9 +131,30 @@ async function count(pending: boolean): Promise<number> {
 export const countPendingProfilePins = () => count(true)
 export const countReviewedProfilePins = () => count(false)
 
-export async function reviewProfilePin(request: Pick<ProfilePinRequest, 'id' | 'createdAt'>, approve: boolean): Promise<void> {
-  const { error } = await supabase.rpc('review_profile_pin', { request_id: request.id, approve, seen_at: request.createdAt })
-  if (!error) return
+/** Approving copies the photo to the public bucket first, and removes the one it replaces. */
+export async function reviewProfilePin(
+  request: Pick<ProfilePinRequest, 'id' | 'createdAt' | 'imagePath'>,
+  approve: boolean,
+): Promise<void> {
+  let photo: string | undefined
+  if (approve && request.imagePath) {
+    try {
+      photo = await publishRequestImage(request.imagePath, PUBLIC_FOLDER)
+    } catch {
+      throw new Error(tError('publishFailed'))
+    }
+  }
+  const { data, error } = await supabase.rpc('review_profile_pin', {
+    request_id: request.id,
+    approve,
+    seen_at: request.createdAt,
+    photo: photo ?? null,
+  })
+  if (!error) {
+    if (typeof data === 'string') void removePinImage(data).catch(() => {})
+    return
+  }
+  if (photo) void removePinImage(photo).catch(() => {})
   if (error.message.includes('already_reviewed')) throw new Error(tError('alreadyReviewed'))
   if (error.message.includes('content_changed')) throw new Error(tError('profilePinChanged'))
   if (error.message.includes('own_pin')) throw new Error(tError('profilePinOwn'))
@@ -116,17 +164,19 @@ export async function reviewProfilePin(request: Pick<ProfilePinRequest, 'id' | '
 // --- Published (`pins.write`) -----------------------------------------------------------------
 
 export interface ProfilePin {
+  userId: string
   pin: Pin
   visible: boolean
 }
 
-type PinRow = Omit<Pin, 'id' | 'created_at' | 'image_path'> & { pin_id: string; visible: boolean }
+type PinRow = Omit<Pin, 'id' | 'created_at'> & { pin_id: string; user_id: string; visible: boolean }
 
-/** Every profile pin, hidden ones included. */
+/** Every profile pin, hidden ones included (`pins.write` or `profiles.authorize_pin`). */
 export async function listProfilePins(): Promise<ProfilePin[]> {
   const { data, error } = await supabase.rpc('admin_profile_pins')
   if (error) throw new Error(tError('loadPins'))
   return (data as PinRow[]).map((r) => ({
+    userId: r.user_id,
     visible: r.visible,
     pin: {
       id: r.pin_id,
@@ -139,14 +189,15 @@ export async function listProfilePins(): Promise<ProfilePin[]> {
       city: r.city,
       languages: r.languages,
       kind: r.kind,
-      image_path: null,
+      image_path: r.image_path,
       created_at: '',
     },
   }))
 }
 
-/** The only way to delete one: a plain delete does not reach a hidden pin. */
-export async function deleteProfilePin(pinId: string): Promise<void> {
-  const { error } = await supabase.rpc('admin_delete_profile_pin', { p_pin: pinId })
+/** The only way to delete one: a plain delete does not reach a hidden pin. Its photo goes too. */
+export async function deleteProfilePin(pin: Pick<Pin, 'id' | 'image_path'>): Promise<void> {
+  const { error } = await supabase.rpc('admin_delete_profile_pin', { p_pin: pin.id })
   if (error) throw new Error(tError('actionFailed'))
+  if (pin.image_path) void removePinImage(pin.image_path).catch(() => {})
 }

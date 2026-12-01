@@ -29,7 +29,7 @@ export interface NewPinRequest {
 }
 
 /** Uploads under the user's own folder, as the bucket policy requires. */
-async function uploadRequestImage(userId: string, file: File): Promise<string> {
+export async function uploadRequestImage(userId: string, file: File): Promise<string> {
   const blob = await compressImage(file)
   const path = `${userId}/${crypto.randomUUID()}.webp`
   const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
@@ -38,6 +38,11 @@ async function uploadRequestImage(userId: string, file: File): Promise<string> {
   })
   if (error) throw error
   return path
+}
+
+/** Best effort: for a file whose request was not saved. */
+export function removeRequestImage(path: string): void {
+  void supabase.storage.from(BUCKET).remove([path]).catch(() => {})
 }
 
 /**
@@ -69,7 +74,7 @@ export async function requestPin(userId: string, input: NewPinRequest, image?: F
 
   if (error) {
     // Don't leave an orphan file behind.
-    if (image_path) void supabase.storage.from(BUCKET).remove([image_path]).catch(() => {})
+    if (image_path) removeRequestImage(image_path)
     throw new Error(error.code === PERMISSION_DENIED ? DENIED() : FAILED())
   }
   return data as PinRequest
@@ -150,11 +155,11 @@ export async function rejectRequest(id: string): Promise<void> {
   if (!(await setStatus(id, 'pending', 'rejected'))) throw new Error(ALREADY_REVIEWED())
 }
 
-/** The request's photo, copied from the private bucket to the public one. */
-async function publishRequestImage(path: string): Promise<string> {
+/** The request's photo, copied from the private bucket to the public one (under `folder`, when given). */
+export async function publishRequestImage(path: string, folder = ''): Promise<string> {
   const { data, error } = await supabase.storage.from(BUCKET).download(path)
   if (error || !data) throw error ?? new Error('download')
-  const copy = `${crypto.randomUUID()}.webp`
+  const copy = `${folder}${crypto.randomUUID()}.webp`
   const { error: uploadError } = await supabase.storage
     .from('pin-images')
     .upload(copy, data, { contentType: data.type || 'image/webp', cacheControl: '31536000' })
