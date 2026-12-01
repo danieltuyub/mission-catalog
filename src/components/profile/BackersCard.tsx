@@ -99,15 +99,17 @@ function BackerForm({
   )
 }
 
-function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers: Backer[]; reload: () => void }) {
+type ListProps = CardProps & { backers: Backer[]; reload: () => void; editing: boolean; onClose: () => void }
+
+function BackerList({ userId, backers, reload, editing, onClose }: ListProps) {
   const { t } = useTranslation('profile')
   /** The backer open in the form: an id, or `new`. */
-  const [editing, setEditing] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
   const removal = useCardSave()
   const own = useAuth().userId === userId
 
   const done = () => {
-    setEditing(null)
+    setOpen(null)
     reload()
   }
   const remove = (id: string) =>
@@ -125,23 +127,23 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
       <ul className="divide-y divide-stone-100">
         {backers.map((b) => (
           <li key={b.id} className="py-3">
-            {editing === b.id ? (
+            {editing && open === b.id ? (
               <BackerForm
                 label={t('backers.editAria', { name: b.name })}
                 initial={b}
                 write={(next) => updateBacker(b.id, next)}
                 onDone={done}
-                onCancel={() => setEditing(null)}
+                onCancel={() => setOpen(null)}
               />
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-brand-primary">{b.name}</p>
-                  <p className="text-sm text-stone-500">{[t(`backers.kinds.${b.kind}`), b.phone, b.email].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm font-semibold text-brand-primary">{b.name}</p>
+                  <p className="text-[13px] text-stone-500">{[t(`backers.kinds.${b.kind}`), b.phone, b.email].filter(Boolean).join(' · ')}</p>
                 </div>
-                {!readOnly && (
+                {editing && (
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setEditing(b.id)} aria-label={t('backers.editAria', { name: b.name })} className={ghostButton}>
+                    <button type="button" onClick={() => setOpen(b.id)} aria-label={t('backers.editAria', { name: b.name })} className={ghostButton}>
                       {t('backers.edit')}
                     </button>
                     <ConfirmButton
@@ -158,22 +160,36 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
         ))}
       </ul>
       {removal.error && <ErrorText>{removal.error}</ErrorText>}
-      {!readOnly &&
-        (editing === 'new' ? (
+      {editing &&
+        (open === 'new' ? (
           <BackerForm
             label={t('backers.formNew')}
             initial={EMPTY}
             write={(next) => addBacker(userId, next)}
             onDone={done}
-            onCancel={() => setEditing(null)}
+            onCancel={() => setOpen(null)}
           />
         ) : (
           backers.length < MAX_BACKERS && (
-            <button type="button" onClick={() => setEditing('new')} className={ghostButton}>
+            <button type="button" onClick={() => setOpen('new')} className={ghostButton}>
               {t('backers.add')}
             </button>
           )
         ))}
+      {editing && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(null)
+              onClose()
+            }}
+            className={primaryButton}
+          >
+            {t('done')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -182,9 +198,12 @@ function BackerList({ userId, readOnly, backers, reload }: CardProps & { backers
 export default function BackersCard(props: CardProps) {
   const { t } = useTranslation('profile')
   const state = useLoad(listBackers, props.userId)
+  const [editing, setEditing] = useState(false)
   return (
-    <Card title={t('backers.title')}>
-      <Loaded state={state}>{(backers) => <BackerList {...props} backers={backers} reload={state.reload} />}</Loaded>
+    <Card title={t('backers.title')} editing={editing} onEdit={props.readOnly ? undefined : () => setEditing(true)}>
+      <Loaded state={state}>
+        {(backers) => <BackerList {...props} backers={backers} reload={state.reload} editing={editing} onClose={() => setEditing(false)} />}
+      </Loaded>
     </Card>
   )
 }

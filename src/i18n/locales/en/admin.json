@@ -327,15 +327,19 @@
     "deleted": "Role deleted",
     "approveNeedsWrite": "\"Approve pin requests\" only allows seeing and rejecting: approving also takes \"Manage pins\"."
   },
+  "chat": {
+    "open": "Messages",
+    "label": "Messages with {{name}}",
+    "about": "Asks for the role {{role}}",
+    "close": "Close messages",
+    "unread": "{{count}} unread"
+  },
   "roleRequests": {
     "label": "Role requests",
     "asks": "{{name}} asks for the role {{role}}",
     "approvedToast": "Role assigned",
     "own": "This is your own request: another admin has to review it.",
-    "seeProfile": "View profile",
-    "messageAbout": "{{name}}'s request for the role {{role}}",
-    "messageSent": "Message sent",
-    "viewMessages": "View messages"
+    "seeProfile": "View profile"
   },
   "catalogs": {
     "kinds": {

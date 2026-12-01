@@ -180,7 +180,7 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
               {r.image_path && <RequestImage path={r.image_path} />}
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 title={r.title} className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+                  <h3 title={r.title} className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
                     {r.title}
                   </h3>
                   {r.status !== 'pending' && (
@@ -189,7 +189,7 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
                     </span>
                   )}
                 </div>
-                {r.description && <p className="mt-1 line-clamp-3 text-sm text-stone-500">{r.description}</p>}
+                {r.description && <p className="mt-1 line-clamp-3 text-[13px] text-stone-500">{r.description}</p>}
                 <p className="mt-2 text-xs text-stone-400">
                   {nameOf(r.requested_by)} · {dateFormat.format(new Date(r.created_at))} · {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
                   {r.status !== 'pending' && placeLabel(r) && ` · ${placeLabel(r)}`}

@@ -6,10 +6,11 @@ import { listUserDirectory, type DirectoryUser } from '../services/userDirectory
 const NOBODY: DirectoryUser[] = []
 
 /** The names to show next to ids in the admin panel. Empty while loading, or when it cannot be read. */
-export function useUserDirectory() {
+export function useUserDirectory(enabled = true) {
   const [result, setResult] = useState<DirectoryUser[] | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     listUserDirectory().then(
       (users) => !cancelled && setResult(users),
@@ -18,7 +19,7 @@ export function useUserDirectory() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [enabled])
 
   const users = result ?? NOBODY
   const { labelOf, nameOf } = useMemo(() => {

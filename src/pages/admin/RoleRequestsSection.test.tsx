@@ -17,11 +17,12 @@ vi.mock('../../services/userDirectory', () => ({
   listUserDirectory: vi.fn(async () => [{ id: 'u1', firstName: 'Ana', lastName: 'Paz', email: '', createsProjects: false }]),
 }))
 
-const sendReply = vi.hoisted(() => vi.fn(async () => undefined))
+const chat = vi.hoisted(() => ({ listDirectThreads: vi.fn(), listThread: vi.fn(), sendReply: vi.fn(), markConversationRead: vi.fn() }))
 vi.mock('../../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/messages')>()),
-  sendReply,
+  ...chat,
 }))
+vi.mock('../../services/unreadMessages', () => ({ subscribeToMessages: () => () => {} }))
 
 import { getAuthSnapshot } from '../../services/authService'
 import { ADMIN, SIGNED_OUT } from '../../test/auth'
@@ -33,6 +34,14 @@ beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   svc.listRoleRequestsPage.mockReset().mockResolvedValue({ requests: [request('u1')], total: 1 })
   svc.reviewRoleRequest.mockReset().mockResolvedValue(undefined)
+  chat.listDirectThreads.mockReset().mockResolvedValue(new Map())
+  chat.listThread.mockReset().mockResolvedValue([])
+  chat.markConversationRead.mockReset().mockResolvedValue(undefined)
+  chat.sendReply.mockReset().mockImplementation(async (_to: unknown, body: string) => {
+    const sent = { id: 'm1', conversation_id: 'c1', sender_id: 'admin-1', body, created_at: '2026-11-20T10:00:00Z' }
+    chat.listThread.mockResolvedValue([sent])
+    return sent
+  })
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -56,14 +65,34 @@ describe('RoleRequestsSection', () => {
     expect(onOpenProfile).toHaveBeenCalledOnce()
   })
 
-  it('writes to the requester in a direct conversation', async () => {
+  it('writes to the requester from a panel that stays open, and keeps the draft', async () => {
     render(<RoleRequestsSection />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Enviar mensaje' }))
-    const dialog = within(screen.getByRole('dialog'))
-    await userEvent.type(dialog.getByLabelText('Mensaje'), ' ¿Qué publicarás? ')
-    await userEvent.click(dialog.getByRole('button', { name: 'Enviar' }))
-    expect(sendReply).toHaveBeenCalledWith({ otherId: 'u1', projectId: null, pinId: null }, '¿Qué publicarás?')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Mensajes' }))
+    const panel = () => within(screen.getByRole('complementary', { name: 'Mensajes con Ana Paz' }))
+    expect(panel().getByText('Aún no hay mensajes.')).toBeInTheDocument()
+    await userEvent.type(panel().getByLabelText('Mensaje'), ' ¿Qué publicarás? ')
+    await userEvent.click(panel().getByRole('button', { name: 'Enviar' }))
+    expect(chat.sendReply).toHaveBeenCalledWith({ otherId: 'u1', projectId: null, pinId: null }, '¿Qué publicarás?')
+    expect(await panel().findByText('¿Qué publicarás?')).toBeInTheDocument()
+
+    await userEvent.type(panel().getByLabelText('Mensaje'), 'borrador')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mensajes' }))
+    expect(panel().getByLabelText('Mensaje')).toHaveValue('borrador')
+    await userEvent.click(panel().getByRole('button', { name: 'Cerrar mensajes' }))
+    expect(screen.getByRole('button', { name: 'Mensajes' })).toHaveFocus()
+  })
+
+  it('shows the history and what is unread', async () => {
+    chat.listDirectThreads.mockResolvedValue(new Map([['u1', { id: 'c1', unread: 2 }]]))
+    chat.listThread.mockResolvedValue([{ id: 'm0', conversation_id: 'c1', sender_id: 'u1', recipient_id: 'admin-1', read_at: null, body: 'Hola', created_at: '2026-11-20T10:00:00Z' }])
+    render(<RoleRequestsSection />)
+    expect(await screen.findByLabelText('2 sin leer')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^Mensajes/ }))
+    expect(await screen.findByText('Hola')).toBeInTheDocument()
+    expect(chat.listThread).toHaveBeenCalledWith('c1')
+    expect(chat.markConversationRead).toHaveBeenCalledWith('c1', 'admin-1')
   })
 
   it('asks before rejecting', async () => {
@@ -79,6 +108,6 @@ describe('RoleRequestsSection', () => {
     render(<RoleRequestsSection />)
     expect(await screen.findByText(/otro administrador/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Enviar mensaje' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mensajes' })).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Loadable } from '../../hooks/useLoad'
 import Icon, { type IconName } from '../../pages/admin/Icon'
@@ -12,16 +12,56 @@ export interface CardProps {
   pending?: boolean
 }
 
-export function Card({ title, pending, children }: { title: string; pending?: boolean; children: ReactNode }) {
+/** One block of the sheet. It reads as text until its pencil (`onEdit`) opens it. */
+export function Card({
+  title,
+  pending,
+  editing = false,
+  onEdit,
+  children,
+}: {
+  title: string
+  pending?: boolean
+  editing?: boolean
+  /** Absent for who may not edit. */
+  onEdit?: () => void
+  children: ReactNode
+}) {
   const { t } = useTranslation('profile')
   const id = useId()
+  const section = useRef<HTMLElement>(null)
+  const pencil = useRef<HTMLButtonElement>(null)
+  const was = useRef(editing)
+
+  // Focus follows: into the first field on opening, back to the pencil on closing.
+  useEffect(() => {
+    if (was.current === editing) return
+    was.current = editing
+    if (editing) section.current?.querySelector<HTMLElement>('input:not([type="file"]), textarea')?.focus()
+    else pencil.current?.focus()
+  }, [editing])
+
   return (
-    <section aria-labelledby={id} className={`rounded-2xl bg-white p-6 shadow ${pending ? 'ring-2 ring-amber-400' : 'ring-1 ring-black/5'}`}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <section ref={section} aria-labelledby={id} className={`rounded-2xl bg-white p-6 shadow ${pending ? 'ring-2 ring-amber-400' : 'ring-1 ring-black/5'}`}>
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-2">
         <h2 id={id} className="text-xs font-semibold uppercase tracking-wide text-stone-500">
           {title}
         </h2>
-        {pending && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">{t('changes.pending')}</span>}
+        <div className="flex items-center gap-2">
+          {pending && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">{t('changes.pending')}</span>}
+          {onEdit && !editing && (
+            <button
+              ref={pencil}
+              type="button"
+              onClick={onEdit}
+              aria-label={t('editCard', { title })}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] text-brand-primary ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage"
+            >
+              <Icon name="edit" className="size-3.5" />
+              {t('edit')}
+            </button>
+          )}
+        </div>
       </div>
       {children}
     </section>
@@ -53,21 +93,32 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 /**
- * The foot of a card's form: the result, the warning before dropping a verification, and the button.
- * `dirty`: there is something to save. With nothing to say either, it takes no room.
+ * The foot of a card's form. Open: the error, the warning before dropping a verification, or the
+ * buttons (`dirty`: there is something to save). Closed: only that the changes were saved.
  */
-export function SaveBar({ status, dirty, onConfirm }: { status: CardSave; dirty: boolean; onConfirm?: () => void }) {
+export function SaveBar({
+  status,
+  editing,
+  dirty,
+  onCancel,
+  onConfirm,
+}: {
+  status: CardSave
+  editing: boolean
+  dirty: boolean
+  onCancel: () => void
+  onConfirm?: () => void
+}) {
   const { t } = useTranslation('profile')
-  const done = status.done && !dirty
-  if (!dirty && !done && !status.asking && !status.error) return null
+  if (!editing)
+    return status.done ? (
+      <p role="status" className="text-sm text-green-700">
+        {t('saved')}
+      </p>
+    ) : null
   return (
     <>
       {status.error && <ErrorText>{status.error}</ErrorText>}
-      {done && (
-        <p role="status" className="text-sm text-green-700">
-          {t('saved')}
-        </p>
-      )}
       {status.asking ? (
         <div className="space-y-3 rounded-md bg-amber-50 p-3">
           <p role="alert" className="text-sm text-amber-900">
@@ -83,13 +134,14 @@ export function SaveBar({ status, dirty, onConfirm }: { status: CardSave; dirty:
           </div>
         </div>
       ) : (
-        (dirty || status.saving) && (
-          <div className="flex justify-end">
-          <button type="submit" disabled={status.saving} className={primaryButton}>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onCancel} disabled={status.saving} className={ghostButton}>
+            {t('cancel')}
+          </button>
+          <button type="submit" disabled={status.saving || !dirty} className={primaryButton}>
             {status.saving ? t('saving') : t('save')}
           </button>
-          </div>
-        )
+        </div>
       )}
     </>
   )

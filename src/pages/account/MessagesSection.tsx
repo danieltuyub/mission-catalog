@@ -1,31 +1,21 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import MessageThread from '../../components/MessageThread'
 import { useAuth } from '../../hooks/useAuth'
 import { useConversations } from '../../hooks/useConversations'
 import { useConversationId } from '../../hooks/useRoute'
-import {
-  listThread,
-  markConversationRead,
-  MAX_MESSAGE_LENGTH,
-  sendReply,
-  type ConversationSummary,
-} from '../../services/messages'
-import { subscribeToMessages } from '../../services/unreadMessages'
-import type { Message } from '../../types'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
+import { hasAdminAccess } from '../../services/adminTabs'
+import type { ConversationSummary } from '../../services/messages'
 
 const isToday = (date: Date) => date.toDateString() === new Date().toDateString()
 
-/** Date formatters for the current language: the time today, the day (or day and time) otherwise. */
+/** Short dates in the current language: the time today, the day otherwise. */
 function useWhen() {
   const { i18n } = useTranslation()
   const lng = i18n.language
   const time = new Intl.DateTimeFormat(lng, { hour: '2-digit', minute: '2-digit' })
   const day = new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short' })
-  const full = new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-  return {
-    short: (iso: string) => (isToday(new Date(iso)) ? time : day).format(new Date(iso)),
-    long: (iso: string) => (isToday(new Date(iso)) ? time : full).format(new Date(iso)),
-  }
+  return (iso: string) => (isToday(new Date(iso)) ? time : day).format(new Date(iso))
 }
 
 function useTitle() {
@@ -52,7 +42,7 @@ function ConversationList({ conversations, activeId }: { conversations: Conversa
               <span title={title(c)} className={`truncate text-sm text-brand-primary ${c.unread > 0 ? 'font-semibold' : 'font-medium'}`}>
                 {title(c)}
               </span>
-              <span className="shrink-0 text-xs text-stone-400">{when.short(c.lastMessageAt)}</span>
+              <span className="shrink-0 text-xs text-stone-400">{when(c.lastMessageAt)}</span>
             </div>
             {c.otherName && <p className="truncate text-xs text-stone-500">{c.otherName}</p>}
             <div className="mt-0.5 flex items-center justify-between gap-2">
@@ -84,156 +74,59 @@ interface ThreadProps {
 
 function Thread({ conversation, userId, onChanged }: ThreadProps) {
   const { t } = useTranslation('account')
-  const when = useWhen()
   const title = useTitle()
-  const [messages, setMessages] = useState<Message[] | null>(null)
-  const [version, setVersion] = useState(0)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [body, setBody] = useState('')
-  const [sending, setSending] = useState(false)
-  const [sendError, setSendError] = useState<string | null>(null)
-  const scroller = useRef<HTMLDivElement>(null)
-  const id = conversation.id
-  const text = body.trim()
-
-  useEffect(() => {
-    let cancelled = false
-    listThread(id).then(
-      (loaded) => {
-        if (cancelled) return
-        setMessages(loaded)
-        setLoadError(null)
-        // Opening the conversation is reading it.
-        if (loaded.some((m) => m.recipient_id === userId && !m.read_at)) {
-          markConversationRead(id, userId).then(onChanged, () => {})
-        }
-      },
-      (e: unknown) => !cancelled && setLoadError(e instanceof Error ? e.message : t('messages.error')),
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [id, userId, version, onChanged, t])
-
-  // Messages that arrive while it is open.
-  useEffect(() => subscribeToMessages(userId, () => setVersion((v) => v + 1)), [userId])
-
-  useEffect(() => {
-    const el = scroller.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [messages])
-
-  const theirName = messages?.find((m) => m.sender_id !== userId)?.sender_name || conversation.otherName
-
-  async function submit(e?: FormEvent) {
-    e?.preventDefault()
-    if (!text || sending) return
-    setSending(true)
-    setSendError(null)
-    try {
-      const sent = await sendReply(conversation, text)
-      setMessages((current) => [...(current ?? []), sent])
-      setBody('')
-      onChanged()
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : t('messages.sendFailed'))
-    }
-    setSending(false)
-  }
-
-  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit()
-  }
 
   return (
-    <>
-      <header className="flex items-center gap-3 border-b border-stone-100 px-4 py-3">
-        <a
-          href="#/cuenta/mensajes"
-          aria-label={t('messages.back')}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary ring-1 ring-black/5 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage md:hidden"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </a>
-        <div className="min-w-0">
-          <h2 title={title(conversation)} className="truncate font-semibold text-brand-primary">
-            {conversation.projectId || conversation.pinId ? (
-              <a
-                href={conversation.projectId ? `#/proyectos/${conversation.projectId}` : `#/mapa?pin=${conversation.pinId}`}
-                className="hover:underline focus-visible:outline-2 focus-visible:outline-brand-sage"
-              >
-                {title(conversation)}
-              </a>
-            ) : (
-              title(conversation)
-            )}
-          </h2>
-          {theirName && <p className="truncate text-xs text-stone-500">{theirName}</p>}
-        </div>
-      </header>
-
-      <div ref={scroller} className="flex-1 space-y-2 overflow-y-auto bg-stone-50 px-4 py-4">
-        {loadError && (
-          <p role="alert" className="text-sm text-red-700">
-            {loadError}
-          </p>
-        )}
-        {!messages && !loadError && <p className="py-6 text-center text-stone-500">{t('loading')}</p>}
-        {messages?.map((m) => {
-          const mine = m.sender_id === userId
-          return (
-            <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${
-                  mine ? 'bg-brand-primary text-brand-blush' : 'bg-white text-stone-800 ring-1 ring-black/5'
-                }`}
-              >
-                <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                <p className={`mt-1 text-right text-[11px] ${mine ? 'text-brand-blush/60' : 'text-stone-400'}`}>{when.long(m.created_at)}</p>
-              </div>
+    <MessageThread
+      conversationId={conversation.id}
+      to={conversation}
+      userId={userId}
+      onChanged={onChanged}
+      header={(messages) => {
+        const theirName = messages?.find((m) => m.sender_id !== userId)?.sender_name || conversation.otherName
+        return (
+          <header className="flex items-center gap-3 border-b border-stone-100 px-4 py-3">
+            <a
+              href="#/cuenta/mensajes"
+              aria-label={t('messages.back')}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary ring-1 ring-black/5 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage md:hidden"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </a>
+            <div className="min-w-0">
+              <h2 title={title(conversation)} className="truncate font-semibold text-brand-primary">
+                {conversation.projectId || conversation.pinId ? (
+                  <a
+                    href={conversation.projectId ? `#/proyectos/${conversation.projectId}` : `#/mapa?pin=${conversation.pinId}`}
+                    className="hover:underline focus-visible:outline-2 focus-visible:outline-brand-sage"
+                  >
+                    {title(conversation)}
+                  </a>
+                ) : (
+                  title(conversation)
+                )}
+              </h2>
+              {theirName && <p className="truncate text-xs text-stone-500">{theirName}</p>}
             </div>
-          )
-        })}
-      </div>
-
-      <form onSubmit={submit} aria-label={t('messages.reply')} className="border-t border-stone-100 p-3">
-        {sendError && (
-          <p role="alert" className="mb-2 text-sm text-red-700">
-            {sendError}
-          </p>
-        )}
-        <div className="flex items-end gap-2">
-          <textarea
-            aria-label={t('messages.message')}
-            rows={2}
-            maxLength={MAX_MESSAGE_LENGTH}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={t('messages.placeholder')}
-            className="min-w-0 flex-1 resize-none rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-sage focus:ring-1 focus:ring-brand-sage"
-          />
-          <button
-            type="submit"
-            disabled={sending || !text}
-            className="h-10 shrink-0 rounded-full bg-brand-primary px-5 text-sm font-medium text-brand-blush hover:bg-brand-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage disabled:opacity-50"
-          >
-            {sending ? t('actions.sending', { ns: 'common' }) : t('actions.send', { ns: 'common' })}
-          </button>
-        </div>
-      </form>
-    </>
+          </header>
+        )
+      }}
+    />
   )
 }
 
 /** "Mensajes": the inbox. The list and the open conversation side by side from md; one at a time below. */
 export default function MessagesSection() {
   const { t } = useTranslation('account')
-  const { userId } = useAuth()
+  const auth = useAuth()
+  const { userId } = auth
   const activeId = useConversationId()
-  const { conversations, loading, error, reload } = useConversations(userId)
+  const { conversations: listed, loading, error, reload } = useConversations(userId)
+  // Someone written to who has not answered has no name here yet: the admin directory knows it.
+  const { labelOf } = useUserDirectory(hasAdminAccess(auth))
+  const conversations = listed.map((c) => (c.otherName ? c : { ...c, otherName: labelOf(c.otherId) ?? '' }))
   const active = conversations.find((c) => c.id === activeId)
 
   if (loading) return <p className="py-10 text-center text-stone-500">{t('loading')}</p>

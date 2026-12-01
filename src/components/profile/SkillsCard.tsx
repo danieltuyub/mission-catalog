@@ -17,7 +17,9 @@ import { useCardSave } from './useCardSave'
 /** Called once per saved category; `spiritualChanged`: it was the verifiable one. */
 type Props = CardProps & { onSaved: (spiritualChanged: boolean) => void }
 
-function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: Choices<Skill> }) {
+type FormProps = Props & { initial: Choices<Skill>; editing: boolean; onClose: () => void }
+
+function SkillsForm({ userId, onSaved, initial, editing, onClose }: FormProps) {
   const { t } = useTranslation('profile')
   const [saved, setSaved] = useState(initial.selected)
   const [selected, setSelected] = useState(initial.selected)
@@ -45,8 +47,15 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
           setSaved((now) => [...now.filter((id) => !ofCategory(now, category).includes(id)), ...ids])
           onSaved(category === 'spiritual')
         }
+        onClose()
       },
     })
+  }
+
+  function cancel() {
+    setSelected(saved)
+    status.cancel()
+    onClose()
   }
 
   return (
@@ -59,14 +68,14 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
         submit(false)
       }}
     >
-      <fieldset disabled={readOnly || status.saving}>
+      <fieldset disabled={status.saving}>
         <div className="grid items-start gap-4 @md:grid-cols-2">
           {SKILL_CATEGORIES.map((category) => (
             <CheckList
               key={category}
               legend={t(`skills.${category}`)}
               icon={category === 'manual' ? 'skills' : 'spiritual'}
-              readOnly={readOnly}
+              readOnly={!editing}
               // An inactive skill can be kept, never added.
               options={initial.catalog
                 .filter((s) => s.category === category && (s.active || saved.includes(s.id)))
@@ -77,7 +86,7 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
           ))}
         </div>
       </fieldset>
-      {!readOnly && <SaveBar status={status} dirty={SKILL_CATEGORIES.some(changed)} onConfirm={() => submit(true)} />}
+      <SaveBar status={status} editing={editing} dirty={SKILL_CATEGORIES.some(changed)} onCancel={cancel} onConfirm={() => submit(true)} />
     </form>
   )
 }
@@ -86,9 +95,12 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
 export default function SkillsCard(props: Props) {
   const { t } = useTranslation('profile')
   const state = useLoad(getSkillChoices, props.userId)
+  const [editing, setEditing] = useState(false)
   return (
-    <Card title={t('skills.title')} pending={props.pending}>
-      <Loaded state={state}>{(choices) => <SkillsForm {...props} initial={choices} />}</Loaded>
+    <Card title={t('skills.title')} pending={props.pending} editing={editing} onEdit={props.readOnly ? undefined : () => setEditing(true)}>
+      <Loaded state={state}>
+        {(choices) => <SkillsForm {...props} initial={choices} editing={editing} onClose={() => setEditing(false)} />}
+      </Loaded>
     </Card>
   )
 }

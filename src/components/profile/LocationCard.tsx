@@ -6,9 +6,10 @@ import { useLoad } from '../../hooks/useLoad'
 import { RequestImage } from '../../pages/account/RequestsSection'
 import { ghostButton, inputClass, primaryButton } from '../../pages/admin/styles'
 import { isValidCountry } from '../../services/countries'
+import { languageLabel } from '../../services/languages'
 import { validateImage } from '../../services/imageUtils'
 import { can } from '../../services/permissions'
-import { canonicalPlace, EMPTY_PLACE } from '../../services/pinPlace'
+import { canonicalPlace, EMPTY_PLACE, placeLabel } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
 import { getProfileLocation, setShowOnMap, submitProfilePin, type ProfileLocation } from '../../services/profilePins'
 import type { Pin } from '../../types'
@@ -207,14 +208,17 @@ export default function LocationCard({ userId, readOnly, version }: CardProps & 
   const { t } = useTranslation('profile')
   const auth = useAuth()
   const state = useLoad(getProfileLocation, userId, version)
+  const [editing, setEditing] = useState(false)
   // Asking also takes `pins.request`.
-  const asks = !readOnly && can(auth, 'pins.request')
+  const asks = editing && can(auth, 'pins.request')
 
   return (
-    <Card title={t('location.title')}>
+    <Card title={t('location.title')} editing={editing} onEdit={readOnly ? undefined : () => setEditing(true)}>
       <Loaded state={state}>
         {(location) => {
-          const props = { userId, readOnly, location, onChanged: state.reload }
+          const props = { userId, readOnly: !editing, location, onChanged: state.reload }
+          const sent = location.request
+          const summary = sent && [placeLabel(sent), sent.languages.map(languageLabel).join(', ')].filter(Boolean).join(' · ')
           const pin = location.visible ? 'visible' : location.authorized ? 'hidden' : 'none'
           return (
             <div className="space-y-4">
@@ -223,8 +227,16 @@ export default function LocationCard({ userId, readOnly, version }: CardProps & 
                 {location.request?.status === 'pending' && <p className="text-amber-800">{t('location.pending')}</p>}
                 {location.request?.status === 'rejected' && <p className="text-red-700">{t('location.rejected')}</p>}
               </div>
+              {!editing && summary && <p className="text-[13px] text-stone-500">{summary}</p>}
               <OptIn {...props} />
               {asks && <PlaceForm {...props} />}
+              {editing && (
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => setEditing(false)} className={ghostButton}>
+                    {t('done')}
+                  </button>
+                </div>
+              )}
             </div>
           )
         }}

@@ -152,7 +152,7 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
             // A replaced request is read again from scratch.
             <li key={`${r.id} ${r.createdAt}`} className={card}>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
                   {r.title} · {nameOf(r.userId)}
                 </h3>
                 {r.status !== 'pending' && (
@@ -161,7 +161,7 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-stone-500">
+              <p className="mt-1 text-[13px] text-stone-500">
                 {[kindLabel(r.kind), placeLabel(r), r.languages.map(languageLabel).join(', ')].filter(Boolean).join(' · ')}
               </p>
               <p className="mt-2 text-xs text-stone-400">

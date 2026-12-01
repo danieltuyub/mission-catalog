@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import MessageComposer from '../../components/MessageComposer'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
 import { useRoles } from '../../hooks/useRoles'
@@ -13,9 +12,11 @@ import {
   reviewRoleRequest,
   type RoleRequest,
 } from '../../services/roleRequests'
-import { sendReply } from '../../services/messages'
+import { listDirectThreads } from '../../services/messages'
 import { can, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
+import { subscribeToMessages } from '../../services/unreadMessages'
+import MessagePanel from './MessagePanel'
 import { Chips, ConfirmButton, Empty, LoadError, Loading } from './ui'
 import { card, dateFormat, ghostButton, primaryButton } from './styles'
 
@@ -39,8 +40,36 @@ export default function RoleRequestsSection({
   const [data, setData] = useState<{ requests: RoleRequest[]; total: number; pending: number; reviewed: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  /** The request whose requester is being written to. */
+  /** The request whose requester's conversation is open. */
   const [writing, setWriting] = useState<RoleRequest | null>(null)
+  const [threads, setThreads] = useState<Awaited<ReturnType<typeof listDirectThreads>>>(new Map())
+  const [heard, setHeard] = useState(0)
+  /** What was being written to each person: read when a panel opens, so changing it renders nothing. */
+  const [drafts] = useState(() => new Map<string, string>())
+  const writes = can(auth, 'messages.send')
+  const hear = useCallback(() => setHeard((v) => v + 1), [])
+
+  // Which requesters already have a conversation, and what they sent that is unread.
+  useEffect(() => {
+    if (!writes || !userId) return
+    let cancelled = false
+    listDirectThreads(userId).then(
+      (found) => !cancelled && setThreads(found),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [writes, userId, heard])
+
+  useEffect(() => (writes && userId ? subscribeToMessages(userId, hear) : undefined), [writes, userId, hear])
+
+  const close = useCallback(() => {
+    setWriting((open) => {
+      if (open) document.getElementById(`messages-${open.id}`)?.focus()
+      return null
+    })
+  }, [])
   const [version, setVersion] = useState(0)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -87,7 +116,8 @@ export default function RoleRequestsSection({
   const totalPages = Math.max(Math.ceil(total / ROLE_PAGE_SIZE), 1)
 
   return (
-    <section aria-label={t('roleRequests.label')} className="space-y-4">
+    <section aria-label={t('roleRequests.label')} className="flex items-start gap-4">
+      <div className="min-w-0 flex-1 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Chips
           label={t('requests.state')}
@@ -95,6 +125,7 @@ export default function RoleRequestsSection({
           onChange={(next) => {
             setFilter(next)
             setPage(1)
+            setWriting(null)
           }}
           options={[
             { id: 'pending', label: t('requests.pending'), count: pending },
@@ -108,9 +139,9 @@ export default function RoleRequestsSection({
       ) : (
         <ul className="space-y-3">
           {requests.map((r) => (
-            <li key={r.id} className={card}>
+            <li key={r.id} className={`${card} ${writing?.id === r.id ? 'outline-2 outline-brand-sage' : ''}`}>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
                   {t('roleRequests.asks', { name: nameOf(r.userId), role: nameOfRole(r.role) })}
                 </h3>
                 {r.status !== 'pending' && (
@@ -119,7 +150,7 @@ export default function RoleRequestsSection({
                   </span>
                 )}
               </div>
-              <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-500">{r.message}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-[13px] text-stone-500">{r.message}</p>
               <p className="mt-2 text-xs text-stone-400">{dateFormat.format(new Date(r.createdAt))}</p>
               {r.status === 'pending' && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -139,9 +170,23 @@ export default function RoleRequestsSection({
                     </>
                   )}
                   <div className="ml-auto flex flex-wrap gap-2">
-                    {r.userId !== userId && can(auth, 'messages.send') && (
-                      <button type="button" onClick={() => setWriting(r)} className={ghostButton}>
-                        {t('message.send', { ns: 'common' })}
+                    {r.userId !== userId && writes && (
+                      <button
+                        type="button"
+                        id={`messages-${r.id}`}
+                        aria-expanded={writing?.id === r.id}
+                        onClick={() => setWriting(r)}
+                        className={`${ghostButton} gap-2`}
+                      >
+                        {t('chat.open')}
+                        {!!threads.get(r.userId)?.unread && (
+                          <span
+                            aria-label={t('chat.unread', { count: threads.get(r.userId)!.unread })}
+                            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-semibold leading-none text-white"
+                          >
+                            {threads.get(r.userId)!.unread}
+                          </span>
+                        )}
                       </button>
                     )}
                     {hasProfileAccess(auth) && (
@@ -156,21 +201,20 @@ export default function RoleRequestsSection({
           ))}
         </ul>
       )}
-      {writing && (
-        <MessageComposer
-          projectName={t('roleRequests.messageAbout', { name: nameOf(writing.userId), role: nameOfRole(writing.role) })}
-          onCancel={() => setWriting(null)}
-          onSend={async (body) => {
-            // A direct conversation: the requester reads and answers it in their messages.
-            await sendReply({ otherId: writing.userId, projectId: null, pinId: null }, body)
-            setWriting(null)
-            showToast(t('roleRequests.messageSent'), {
-              label: t('roleRequests.viewMessages'),
-              onClick: () => {
-                window.location.hash = '#/cuenta/mensajes'
-              },
-            })
-          }}
+      </div>
+      {writing && userId && (
+        <MessagePanel
+          key={writing.userId}
+          otherId={writing.userId}
+          name={nameOf(writing.userId)}
+          about={t('chat.about', { role: nameOfRole(writing.role) })}
+          conversationId={threads.get(writing.userId)?.id ?? null}
+          userId={userId}
+          initialDraft={drafts.get(writing.userId) ?? ''}
+          onDraft={(draft) => drafts.set(writing.userId, draft)}
+          onChanged={hear}
+          onSent={(id) => setThreads((now) => new Map(now).set(writing.userId, { id, unread: 0 }))}
+          onClose={close}
         />
       )}
     </section>

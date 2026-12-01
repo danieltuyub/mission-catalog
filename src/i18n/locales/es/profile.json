@@ -6,6 +6,9 @@
   "saving": "Guardando…",
   "saved": "Cambios guardados",
   "cancel": "Cancelar",
+  "edit": "Editar",
+  "editCard": "Editar {{title}}",
+  "done": "Listo",
   "revalidate": "Esto ya está validado. Si guardas, quedará pendiente de nueva validación.",
   "saveAnyway": "Guardar de todos modos",
   "testimony": {

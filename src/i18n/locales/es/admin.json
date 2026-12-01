@@ -327,15 +327,19 @@
     "deleted": "Rol eliminado",
     "approveNeedsWrite": "«Aprobar solicitudes de pin» solo permite ver y rechazar: para aprobar hace falta también «Gestionar pins»."
   },
+  "chat": {
+    "open": "Mensajes",
+    "label": "Mensajes con {{name}}",
+    "about": "Solicita el rol {{role}}",
+    "close": "Cerrar mensajes",
+    "unread": "{{count}} sin leer"
+  },
   "roleRequests": {
     "label": "Solicitudes de rol",
     "asks": "{{name}} solicita el rol {{role}}",
     "approvedToast": "Rol asignado",
     "own": "Es tu propia solicitud: debe revisarla otro administrador.",
-    "seeProfile": "Ver ficha",
-    "messageAbout": "la solicitud del rol {{role}} de {{name}}",
-    "messageSent": "Mensaje enviado",
-    "viewMessages": "Ver mensajes"
+    "seeProfile": "Ver ficha"
   },
   "catalogs": {
     "kinds": {

@@ -13,6 +13,7 @@
   "unreadBadge": "{{count}} sin leer",
   "messages": {
     "direct": "Conversación directa",
+    "none": "Aún no hay mensajes.",
     "you": "Tú: ",
     "back": "Volver a las conversaciones",
     "reply": "Responder",

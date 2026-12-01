@@ -6,6 +6,9 @@
   "saving": "Saving…",
   "saved": "Changes saved",
   "cancel": "Cancel",
+  "edit": "Edit",
+  "editCard": "Edit {{title}}",
+  "done": "Done",
   "revalidate": "This is already verified. If you save, it will be waiting for a new verification.",
   "saveAnyway": "Save anyway",
   "testimony": {

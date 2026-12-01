@@ -74,12 +74,18 @@ const card = async (name: string) => {
   const form = await screen.findByRole('form', { name })
   return within(form)
 }
+/** Opens a card with its pencil. */
+const open = async (name: string) => userEvent.click(await screen.findByRole('button', { name: `Editar ${name}` }))
+const edit = async (name: string) => {
+  await open(name)
+  return card(name)
+}
 const save = (form: ReturnType<typeof within>) => userEvent.click(form.getByRole('button', { name: 'Guardar' }))
 
 describe('ProfileCards', () => {
   it('saves only what changed in the testimony card', async () => {
     render(<ProfileCards userId="u1" />)
-    const form = await card('Tipo y testimonio')
+    const form = await edit('Tipo y testimonio')
     await userEvent.click(form.getByRole('radio', { name: 'Familia' }))
     await save(form)
     expect(svc.updateProfileDetails).toHaveBeenCalledWith('u1', { household: 'family' })
@@ -88,14 +94,19 @@ describe('ProfileCards', () => {
     await waitFor(() => expect(svc.getVerificationStates).toHaveBeenCalledTimes(2))
   })
 
-  it('offers to save only once something changed', async () => {
+  it('reads as text until the pencil, and cancelling drops the changes', async () => {
     render(<ProfileCards userId="u1" />)
     const form = await card('Habilidades')
-    expect(form.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
+    expect(form.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(form.queryByRole('button')).not.toBeInTheDocument()
+    await open('Habilidades')
+    expect(form.getByRole('button', { name: 'Guardar' })).toBeDisabled()
     await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
-    expect(form.getByRole('button', { name: 'Guardar' })).toBeInTheDocument()
-    await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
-    expect(form.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
+    expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    await userEvent.click(form.getByRole('button', { name: 'Cancelar' }))
+    expect(form.queryByText('Plomería')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar Habilidades' })).toHaveFocus()
+    expect(svc.setUserSkills).not.toHaveBeenCalled()
   })
 
   it('shows only the held skills to who may not edit', async () => {
@@ -112,7 +123,7 @@ describe('ProfileCards', () => {
   it('warns before saving over a verified testimony', async () => {
     svc.getVerificationStates.mockResolvedValue({ testimony: 'verified', spiritual_skills: 'none' })
     render(<ProfileCards userId="u1" />)
-    const form = await card('Tipo y testimonio')
+    const form = await edit('Tipo y testimonio')
     await userEvent.type(form.getByLabelText('Testimonio'), ' y después ')
     await save(form)
     expect(await form.findByRole('alert')).toHaveTextContent('pendiente de nueva validación')
@@ -128,7 +139,7 @@ describe('ProfileCards', () => {
 
   it('saves the changed skill category and never offers an inactive skill', async () => {
     render(<ProfileCards userId="u1" />)
-    const form = await card('Habilidades')
+    const form = await edit('Habilidades')
     expect(form.queryByRole('checkbox', { name: 'Herrería' })).not.toBeInTheDocument()
     await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
     await save(form)
@@ -139,7 +150,7 @@ describe('ProfileCards', () => {
   it('warns before changing verified spiritual skills', async () => {
     svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'verified' })
     render(<ProfileCards userId="u1" />)
-    const form = await card('Habilidades')
+    const form = await edit('Habilidades')
     await userEvent.click(form.getByRole('checkbox', { name: 'Enseñar' }))
     await save(form)
     expect(await form.findByRole('button', { name: 'Guardar de todos modos' })).toBeInTheDocument()
@@ -148,7 +159,7 @@ describe('ProfileCards', () => {
 
   it('refuses a country that is not on the list, and saves the list spelling', async () => {
     render(<ProfileCards userId="u1" />)
-    const form = await card('Tipo y testimonio')
+    const form = await edit('Tipo y testimonio')
     const country = form.getByRole('combobox', { name: 'País de origen' })
     expect(form.queryByLabelText('Descripción del origen')).not.toBeInTheDocument()
     await userEvent.type(country, 'Narnia')
@@ -164,6 +175,7 @@ describe('ProfileCards', () => {
 
   it('asks a new reference for a phone or an email', async () => {
     render(<ProfileCards userId="u1" />)
+    await open('Referencias')
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar referencia' }))
     const form = await card('Nueva referencia')
     await userEvent.type(form.getByLabelText('Nombre'), 'Casa')
@@ -179,6 +191,8 @@ describe('ProfileCards', () => {
     svc.listBackers.mockResolvedValue([1, 2, 3, 4, 5].map(backer))
     render(<ProfileCards userId="u1" />)
     await screen.findByText('Iglesia 5')
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument()
+    await open('Referencias')
     expect(screen.queryByRole('button', { name: 'Agregar referencia' })).not.toBeInTheDocument()
     await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
     expect(svc.deleteBacker).not.toHaveBeenCalled()
@@ -201,7 +215,8 @@ describe('ProfileCards', () => {
     render(<ProfileCards userId="u1" />)
     await screen.findByText('Iglesia 1')
     expect(screen.getByText(/Solo lectura/)).toBeInTheDocument()
-    expect(await screen.findByLabelText('Testimonio')).toBeDisabled()
+    expect(await screen.findByText('Antes')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
@@ -277,6 +292,7 @@ describe('ProfileCards', () => {
   it('asks for the pin with the point, the place and the languages', async () => {
     vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
     render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    await open('Ubicación actual')
     const region = await location()
     const send = await region.findByRole('button', { name: 'Enviar para autorizar' })
     expect(region.queryByLabelText('Tipo')).not.toBeInTheDocument()
@@ -303,6 +319,8 @@ describe('ProfileCards', () => {
     const region = await location()
     expect(await region.findByText('Pin autorizado, pero oculto.')).toBeInTheDocument()
     expect(region.getByText(/Solicitud pendiente/)).toBeInTheDocument()
+    expect(region.getByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeDisabled()
+    await open('Ubicación actual')
     expect(region.getByRole('button', { name: 'mapa 1,2' })).toBeInTheDocument()
     await userEvent.click(region.getByRole('checkbox', { name: 'Aparecer en el mapa' }))
     expect(pinSvc.setShowOnMap).toHaveBeenCalledWith('sub-1', true)
@@ -324,6 +342,7 @@ describe('ProfileCards', () => {
     const request = { id: 'r1', userId: 'sub-1', title: 'Ana', kind: 'person', lat: 1, lng: 2, country: 'México', region: '', city: '', languages: [], imagePath: 'sub-1/a.webp', status: 'approved', createdAt: 'x' }
     pinSvc.getProfileLocation.mockResolvedValue({ authorized: true, visible: true, showOnMap: true, request })
     render(<ProfileCards userId={SUBSCRIBER.userId!} />)
+    await open('Ubicación actual')
     const region = await location()
     const send = await region.findByRole('button', { name: 'Enviar para autorizar' })
     expect(region.getByText('foto sub-1/a.webp')).toBeInTheDocument()

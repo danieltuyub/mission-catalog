@@ -124,6 +124,30 @@ export async function listConversations(userId: string): Promise<ConversationSum
   })
 }
 
+/** The user's direct conversation (no project, no pin) with each person: its id and what is unread. */
+export async function listDirectThreads(userId: string): Promise<Map<string, { id: string; unread: number }>> {
+  const [conversations, unread] = await Promise.all([
+    supabase
+      .from('conversations')
+      .select('id, user_a, user_b')
+      .is('project_id', null)
+      .is('pin_id', null)
+      .or(`user_a.eq.${userId},user_b.eq.${userId}`)
+      // The database writes into the oldest one of a pair.
+      .order('created_at', { ascending: true }),
+    supabase.from(TABLE).select('conversation_id').eq('recipient_id', userId).is('read_at', null),
+  ])
+  if (conversations.error || unread.error) throw new Error(LOAD_FAILED())
+
+  const threads = new Map<string, { id: string; unread: number }>()
+  for (const row of conversations.data as { id: string; user_a: string; user_b: string }[]) {
+    const other = row.user_a === userId ? row.user_b : row.user_a
+    if (threads.has(other)) continue
+    threads.set(other, { id: row.id, unread: (unread.data ?? []).filter((m) => m.conversation_id === row.id).length })
+  }
+  return threads
+}
+
 /** A conversation's messages, oldest first (the latest ones when it is long). */
 export async function listThread(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase
