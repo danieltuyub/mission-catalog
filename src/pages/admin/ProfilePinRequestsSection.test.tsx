@@ -19,7 +19,7 @@ vi.mock('../../components/AdminPinsMap', () => ({ default: () => null }))
 
 import { getAuthSnapshot } from '../../services/authService'
 import { getToast } from '../../services/toast'
-import { ADMIN, SIGNED_OUT } from '../../test/auth'
+import { ADMIN, SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
 import ProfilePinRequestsSection from './ProfilePinRequestsSection'
 
 const request = (over: object = {}) => ({
@@ -59,10 +59,20 @@ describe('ProfilePinRequestsSection', () => {
     expect(svc.reviewProfilePin).toHaveBeenCalledWith(request(), false)
   })
 
-  it('offers nothing on the own request', async () => {
-    svc.listProfilePinRequestsPage.mockResolvedValue({ requests: [request({ userId: ADMIN.userId })], total: 1 })
+  it('offers nothing on the own request to a reviewer who is not an admin', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    svc.listProfilePinRequestsPage.mockResolvedValue({ requests: [request({ userId: SUBSCRIBER.userId })], total: 1 })
     render(<ProfilePinRequestsSection />)
     expect(await screen.findByText(/Es tu propia solicitud/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+  })
+
+  it('lets an admin approve their own request', async () => {
+    const own = request({ userId: ADMIN.userId })
+    svc.listProfilePinRequestsPage.mockResolvedValue({ requests: [own], total: 1 })
+    render(<ProfilePinRequestsSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Aprobar' }))
+    expect(svc.reviewProfilePin).toHaveBeenCalledWith(own, true)
+    expect(screen.queryByText(/Es tu propia solicitud/)).not.toBeInTheDocument()
   })
 })

@@ -16,7 +16,6 @@
     "label": "Testimonio"
   },
   "origin": {
-    "title": "Origen",
     "country": "País de origen",
     "countries": "Países",
     "description": "Descripción del origen",
@@ -26,7 +25,8 @@
     "title": "Habilidades",
     "manual": "Manuales",
     "spiritual": "Espirituales",
-    "none": "No hay opciones en el catálogo."
+    "none": "No hay opciones en el catálogo.",
+    "noneHeld": "Ninguna"
   },
   "trainings": {
     "title": "Capacitación"

@@ -65,7 +65,7 @@ export function ConfirmButton({
   )
 }
 
-/** Pill row used for the choices inside a section. */
+/** A segmented control: the choices inside a section. */
 export function Chips<T extends string>({
   label,
   value,
@@ -78,23 +78,19 @@ export function Chips<T extends string>({
   options: readonly { id: T; label: string; count?: number }[]
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="inline-flex w-fit flex-wrap gap-1 rounded-full bg-stone-200/70 p-1">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={o.id === value}
           onClick={() => onChange(o.id)}
-          className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage ${
-            o.id === value ? 'bg-brand-primary font-medium text-brand-blush' : 'bg-white text-brand-primary hover:bg-brand-blush'
+          className={`inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-sage ${
+            o.id === value ? 'bg-white font-medium text-brand-primary shadow-sm' : 'text-stone-600 hover:text-brand-primary'
           }`}
         >
           {o.label}
-          {o.count !== undefined && (
-            <span className={`rounded-full px-2 py-0.5 text-[11px] ${o.id === value ? 'bg-white/15' : 'bg-stone-200 text-stone-600'}`}>
-              {o.count}
-            </span>
-          )}
+          {o.count !== undefined && <span className="text-xs tabular-nums text-stone-500">{o.count}</span>}
         </button>
       ))}
     </div>

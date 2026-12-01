@@ -88,6 +88,27 @@ describe('ProfileCards', () => {
     await waitFor(() => expect(svc.getVerificationStates).toHaveBeenCalledTimes(2))
   })
 
+  it('offers to save only once something changed', async () => {
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Habilidades')
+    expect(form.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
+    await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
+    expect(form.getByRole('button', { name: 'Guardar' })).toBeInTheDocument()
+    await userEvent.click(form.getByRole('checkbox', { name: 'Plomería' }))
+    expect(form.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
+  })
+
+  it('shows only the held skills to who may not edit', async () => {
+    svc.canEditProfile.mockResolvedValue(false)
+    svc.getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: ['s1'] })
+    render(<ProfileCards userId="u1" />)
+    const form = await card('Habilidades')
+    expect(form.getByText('Enseñar')).toBeInTheDocument()
+    expect(form.queryByText('Plomería')).not.toBeInTheDocument()
+    expect(form.getByText('Ninguna')).toBeInTheDocument()
+    expect(form.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
   it('warns before saving over a verified testimony', async () => {
     svc.getVerificationStates.mockResolvedValue({ testimony: 'verified', spiritual_skills: 'none' })
     render(<ProfileCards userId="u1" />)
@@ -127,7 +148,7 @@ describe('ProfileCards', () => {
 
   it('refuses a country that is not on the list, and saves the list spelling', async () => {
     render(<ProfileCards userId="u1" />)
-    const form = await card('Origen')
+    const form = await card('Tipo y testimonio')
     const country = form.getByRole('combobox', { name: 'País de origen' })
     expect(form.queryByLabelText('Descripción del origen')).not.toBeInTheDocument()
     await userEvent.type(country, 'Narnia')
@@ -204,7 +225,7 @@ describe('ProfileCards', () => {
     svc.verifyProfile.mockRejectedValue(new ContentChangedError('cambió'))
     render(<ProfileCards userId="u1" />)
     await userEvent.click(await screen.findByRole('button', { name: 'Validar: Testimonio' }))
-    await waitFor(() => expect(svc.getProfileDetails.mock.calls.length).toBeGreaterThan(2))
+    await waitFor(() => expect(svc.getProfileDetails.mock.calls.length).toBeGreaterThan(1))
     expect(svc.getContentDates).toHaveBeenCalledTimes(2)
   })
 

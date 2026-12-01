@@ -8,7 +8,6 @@ import { getProfileReview, type ProfileReview } from '../../services/profileRevi
 import BackersCard from './BackersCard'
 import ChangesCard from './ChangesCard'
 import LocationCard from './LocationCard'
-import OriginCard from './OriginCard'
 import SkillsCard from './SkillsCard'
 import TestimonyCard from './TestimonyCard'
 import TrainingsCard from './TrainingsCard'
@@ -44,7 +43,7 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="@container max-w-6xl space-y-4">
       <Loaded state={access}>
         {(canEdit) => (
           <Loaded state={dates}>
@@ -55,17 +54,28 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
                   {!canEdit && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
                   {review.error && <Loaded state={review}>{() => null}</Loaded>}
                   {review.data && <ChangesCard review={review.data} />}
-                  <TestimonyCard {...props} pending={pending?.testimony} onSaved={(changed) => saved('testimony', changed)} />
-                  <OriginCard {...props} />
-                  <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
-                  <TrainingsCard {...props} />
-                  <BackersCard {...props} />
-                  <LocationCard {...props} version={version} />
-                  <VerificationCard
-                    userId={userId}
-                    version={version}
-                    review={read ? { seen: { ...read, ...own }, onDone: reread, onStale } : undefined}
-                  />
+                  {/* Columns follow the room there is: the sheet also sits beside the admin menu. */}
+                  <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                    <div className="min-w-0 space-y-4">
+                      <TestimonyCard {...props} pending={pending?.testimony} onSaved={(changed) => saved('testimony', changed)} />
+                      <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
+                      <TrainingsCard {...props} />
+                      <BackersCard {...props} />
+                    </div>
+                    {/* On one column the status closes the sheet, as the place to verify from. */}
+                    <div className="flex min-w-0 flex-col gap-4">
+                      <div className="@4xl:order-2">
+                        <LocationCard {...props} version={version} />
+                      </div>
+                      <div className="@4xl:order-1">
+                        <VerificationCard
+                          userId={userId}
+                          version={version}
+                          review={read ? { seen: { ...read, ...own }, onDone: reread, onStale } : undefined}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </>
               )
             }}

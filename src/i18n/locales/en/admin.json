@@ -307,7 +307,8 @@
     "label": "Request type",
     "pins": "Pins",
     "profilePins": "Profile pins",
-    "roles": "Roles"
+    "roles": "Roles",
+    "back": "Back to requests"
   },
   "rolesAdmin": {
     "new": "New role",
@@ -330,7 +331,11 @@
     "label": "Role requests",
     "asks": "{{name}} asks for the role {{role}}",
     "approvedToast": "Role assigned",
-    "own": "This is your own request: another admin has to review it."
+    "own": "This is your own request: another admin has to review it.",
+    "seeProfile": "View profile",
+    "messageAbout": "{{name}}'s request for the role {{role}}",
+    "messageSent": "Message sent",
+    "viewMessages": "View messages"
   },
   "catalogs": {
     "kinds": {
@@ -384,7 +389,16 @@
     "contacts": "Unread contact messages",
     "activity": "Recent activity",
     "seeAll": "See all",
-    "none": "Pick a section from the menu."
+    "none": "Pick a section from the menu.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "actions": "Shortcuts",
+    "newPin": "New pin on the map",
+    "attention": "Needs attention",
+    "attentionNone": "Nothing needs attention.",
+    "oldest": "Oldest requests",
+    "hidden": "Hidden profile pins",
+    "more": "and {{count}} more"
   },
   "validations": {
     "none": "No profiles are waiting for verification.",

@@ -10,6 +10,7 @@ function TrainingsForm({ userId, readOnly, initial }: CardProps & { initial: Cho
   const [saved, setSaved] = useState(initial.selected)
   const [selected, setSelected] = useState(initial.selected)
   const status = useCardSave()
+  const dirty = selected.length !== saved.length || selected.some((id) => !saved.includes(id))
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -25,13 +26,15 @@ function TrainingsForm({ userId, readOnly, initial }: CardProps & { initial: Cho
     <form noValidate aria-label={t('trainings.title')} onSubmit={submit} className="space-y-4">
       <fieldset disabled={readOnly || status.saving}>
         <CheckList
+          chipIcon="training"
+          readOnly={readOnly}
           // An inactive training can be kept, never added.
           options={initial.catalog.filter((c) => c.active || saved.includes(c.id)).map((c) => ({ id: c.id, label: c.name }))}
           selected={selected}
           onChange={setSelected}
         />
       </fieldset>
-      {!readOnly && <SaveBar status={status} />}
+      {!readOnly && <SaveBar status={status} dirty={dirty} />}
     </form>
   )
 }

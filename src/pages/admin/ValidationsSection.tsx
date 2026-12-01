@@ -59,7 +59,7 @@ function PendingList() {
             return (
               <li key={row.userId} className={`${card} flex flex-wrap items-center gap-3`}>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold text-brand-primary">{name}</h3>
+                  <h3 className="truncate text-sm font-semibold text-brand-primary">{name}</h3>
                   <p className="mt-1 flex flex-wrap gap-2">
                     {row.subjects.map((subject) => (
                       <span key={subject} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">

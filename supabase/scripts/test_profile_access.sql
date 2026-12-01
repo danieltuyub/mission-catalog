@@ -309,6 +309,13 @@ select pg_temp.fails($q$ select public.review_profile_pin(pg_temp.kept('request'
 select pg_temp.act_as(pg_temp.u(3));
 select pg_temp.keep('own_request', public.submit_profile_pin(pg_temp.u(3), 1, 1, '', '', '', '{}')::text);
 select pg_temp.fails($q$ select public.review_profile_pin(pg_temp.kept('own_request')::uuid, true, (select created_at from public.pin_requests where id = pg_temp.kept('own_request')::uuid)) $q$, 'own_pin');
+savepoint admin_own;
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.keep('admin_request', public.submit_profile_pin(pg_temp.u(4), 1, 1, '', '', '', '{}')::text);
+select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('admin_request')::uuid;
+select pg_temp.ok((select status = 'approved' from public.pin_requests where id = pg_temp.kept('admin_request')::uuid), 'an admin approves their own pin');
+rollback to savepoint admin_own;
+select pg_temp.act_as(pg_temp.u(3));
 select pg_temp.fails($q$ select public.review_profile_pin(pg_temp.kept('request')::uuid, true, null) $q$, 'content_changed');
 select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('request')::uuid;
 

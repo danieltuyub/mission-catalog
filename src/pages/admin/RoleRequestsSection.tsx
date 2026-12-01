@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import MessageComposer from '../../components/MessageComposer'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
 import { useRoles } from '../../hooks/useRoles'
@@ -12,16 +13,25 @@ import {
   reviewRoleRequest,
   type RoleRequest,
 } from '../../services/roleRequests'
+import { sendReply } from '../../services/messages'
+import { can, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import { Chips, ConfirmButton, Empty, LoadError, Loading } from './ui'
-import { card, dateFormat, primaryButton } from './styles'
+import { card, dateFormat, ghostButton, primaryButton } from './styles'
 
 const STATUS_CHIP = { approved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-800' } as const
 
 /** Who asks for which role. Approving gives it to them (admins only, never their own). */
-export default function RoleRequestsSection() {
+export default function RoleRequestsSection({
+  onPending,
+  onOpenProfile,
+}: {
+  onPending?: (pending: number) => void
+  onOpenProfile?: () => void
+}) {
   const { t } = useTranslation('admin')
-  const { userId } = useAuth()
+  const auth = useAuth()
+  const { userId } = auth
   const { nameOf } = useUserDirectory()
   const { nameOfRole } = useRoles()
   const [filter, setFilter] = useState<'pending' | 'reviewed'>('pending')
@@ -29,6 +39,8 @@ export default function RoleRequestsSection() {
   const [data, setData] = useState<{ requests: RoleRequest[]; total: number; pending: number; reviewed: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  /** The request whose requester is being written to. */
+  const [writing, setWriting] = useState<RoleRequest | null>(null)
   const [version, setVersion] = useState(0)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -50,6 +62,11 @@ export default function RoleRequestsSection() {
       cancelled = true
     }
   }, [filter, page, version, t])
+
+  const waiting = data?.pending
+  useEffect(() => {
+    if (waiting !== undefined) onPending?.(waiting)
+  }, [waiting, onPending])
 
   async function review(request: RoleRequest, approve: boolean) {
     setBusy(request.id)
@@ -104,25 +121,57 @@ export default function RoleRequestsSection() {
               </div>
               <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-500">{r.message}</p>
               <p className="mt-2 text-xs text-stone-400">{dateFormat.format(new Date(r.createdAt))}</p>
-              {r.status === 'pending' &&
-                (r.userId === userId ? (
-                  <p className="mt-3 text-xs text-stone-500">{t('roleRequests.own')}</p>
-                ) : (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button type="button" disabled={busy !== null} onClick={() => review(r, true)} className={primaryButton}>
-                      {t('requests.approve')}
-                    </button>
-                    <ConfirmButton
-                      label={t('requests.reject')}
-                      confirmLabel={t('requests.yesReject')}
-                      disabled={busy !== null}
-                      onConfirm={() => review(r, false)}
-                    />
+              {r.status === 'pending' && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {r.userId === userId ? (
+                    <p className="text-xs text-stone-500">{t('roleRequests.own')}</p>
+                  ) : (
+                    <>
+                      <button type="button" disabled={busy !== null} onClick={() => review(r, true)} className={primaryButton}>
+                        {t('requests.approve')}
+                      </button>
+                      <ConfirmButton
+                        label={t('requests.reject')}
+                        confirmLabel={t('requests.yesReject')}
+                        disabled={busy !== null}
+                        onConfirm={() => review(r, false)}
+                      />
+                    </>
+                  )}
+                  <div className="ml-auto flex flex-wrap gap-2">
+                    {r.userId !== userId && can(auth, 'messages.send') && (
+                      <button type="button" onClick={() => setWriting(r)} className={ghostButton}>
+                        {t('message.send', { ns: 'common' })}
+                      </button>
+                    )}
+                    {hasProfileAccess(auth) && (
+                      <a href={`#/admin/solicitudes/${r.userId}`} onClick={onOpenProfile} className={ghostButton}>
+                        {t('roleRequests.seeProfile')}
+                      </a>
+                    )}
                   </div>
-                ))}
+                </div>
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {writing && (
+        <MessageComposer
+          projectName={t('roleRequests.messageAbout', { name: nameOf(writing.userId), role: nameOfRole(writing.role) })}
+          onCancel={() => setWriting(null)}
+          onSend={async (body) => {
+            // A direct conversation: the requester reads and answers it in their messages.
+            await sendReply({ otherId: writing.userId, projectId: null, pinId: null }, body)
+            setWriting(null)
+            showToast(t('roleRequests.messageSent'), {
+              label: t('roleRequests.viewMessages'),
+              onClick: () => {
+                window.location.hash = '#/cuenta/mensajes'
+              },
+            })
+          }}
+        />
       )}
     </section>
   )

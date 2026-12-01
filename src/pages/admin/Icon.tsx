@@ -14,7 +14,9 @@ const PATHS = {
   // Catalog groups.
   skills: 'M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7V21h3.3l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-2.4z',
   training: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',
+  spiritual: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',
   // Actions.
+  check: 'M5 12l5 5L20 7',
   collapse: 'M11 7l-5 5 5 5M18 7l-5 5 5 5',
   down: 'M6 9l6 6 6-6',
   edit: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4',

@@ -85,7 +85,7 @@ function RequestReview({
 }
 
 /** "Solicitudes de pines": what members propose. Approving publishes the pin on the map. */
-export default function PinRequestsSection() {
+export default function PinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
   const { nameOf } = useUserDirectory()
   const [filter, setFilter] = useState<ReviewFilter>('pending')
@@ -128,6 +128,11 @@ export default function PinRequestsSection() {
       cancelled = true
     }
   }, [filter, page, version, t])
+
+  const waiting = data?.pending
+  useEffect(() => {
+    if (waiting !== undefined) onPending?.(waiting)
+  }, [waiting, onPending])
 
   async function review(request: PinRequest, action: 'approve' | 'reject', edits?: PinEdits) {
     setBusy(request.id)

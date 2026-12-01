@@ -174,7 +174,7 @@ function PlaceForm({ userId, location, onChanged }: Props) {
           onChange={setPlace}
           known={known}
           currentCountry={last?.country}
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-3 sm:grid-cols-2"
           labelClassName="block text-sm text-gray-700"
           inputClassName={`${inputClass} mt-1 w-full`}
         />

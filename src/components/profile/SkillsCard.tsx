@@ -53,27 +53,31 @@ function SkillsForm({ userId, readOnly, onSaved, initial }: Props & { initial: C
     <form
       noValidate
       aria-label={t('skills.title')}
-      className="space-y-4"
+      className="@container space-y-4"
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         submit(false)
       }}
     >
-      <fieldset disabled={readOnly || status.saving} className="space-y-4">
-        {SKILL_CATEGORIES.map((category) => (
-          <CheckList
-            key={category}
-            legend={t(`skills.${category}`)}
-            // An inactive skill can be kept, never added.
-            options={initial.catalog
-              .filter((s) => s.category === category && (s.active || saved.includes(s.id)))
-              .map((s) => ({ id: s.id, label: currentLanguage() === 'en' ? s.nameEn : s.nameEs }))}
-            selected={selected}
-            onChange={setSelected}
-          />
-        ))}
+      <fieldset disabled={readOnly || status.saving}>
+        <div className="grid items-start gap-4 @md:grid-cols-2">
+          {SKILL_CATEGORIES.map((category) => (
+            <CheckList
+              key={category}
+              legend={t(`skills.${category}`)}
+              icon={category === 'manual' ? 'skills' : 'spiritual'}
+              readOnly={readOnly}
+              // An inactive skill can be kept, never added.
+              options={initial.catalog
+                .filter((s) => s.category === category && (s.active || saved.includes(s.id)))
+                .map((s) => ({ id: s.id, label: currentLanguage() === 'en' ? s.nameEn : s.nameEs }))}
+              selected={selected}
+              onChange={setSelected}
+            />
+          ))}
+        </div>
       </fieldset>
-      {!readOnly && <SaveBar status={status} onConfirm={() => submit(true)} />}
+      {!readOnly && <SaveBar status={status} dirty={SKILL_CATEGORIES.some(changed)} onConfirm={() => submit(true)} />}
     </form>
   )
 }

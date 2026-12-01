@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Collapsible from '../../components/Collapsible'
 import FormSelect from '../../components/FormSelect'
@@ -169,7 +169,12 @@ function UserList() {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
+  // `#/admin/usuarios?nuevo` (a shortcut of the home page) opens the form.
+  const [creating, setCreating] = useState(() => window.location.hash.endsWith('?nuevo'))
+  useEffect(() => {
+    // Spent: reloading or coming back does not open it again.
+    if (window.location.hash.endsWith('?nuevo')) window.history.replaceState(null, '', '#/admin/usuarios')
+  }, [])
   const newUserButton = useRef<HTMLButtonElement>(null)
 
   /** Closing hands focus back to the button that opened the form. */
@@ -219,11 +224,11 @@ function UserList() {
                 {/* Phone: Edit stays top right, the badges go under the text. From sm: text, badges and Edit in one row. */}
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 sm:flex">
                   <div className="min-w-0 sm:flex-1">
-                    <h3 className="truncate font-semibold text-brand-primary">
+                    <h3 className="truncate text-sm font-semibold text-brand-primary">
                       {userLabel(u)}
                       {self && <span className="ml-2 text-xs font-normal text-stone-400">{t('users.you')}</span>}
                     </h3>
-                    {(u.firstName || u.lastName) && <p className="truncate text-sm text-stone-500">{u.email}</p>}
+                    {(u.firstName || u.lastName) && <p className="truncate text-[13px] text-stone-500">{u.email}</p>}
                     <p className="mt-1 text-xs text-stone-400">
                       {t('users.registered', { date: dateFormat.format(new Date(u.createdAt)) })}
                       {u.lastSignInAt && ` · ${t('users.lastAccess', { date: dateFormat.format(new Date(u.lastSignInAt)) })}`}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,6 +15,12 @@ vi.mock('../../services/roles', async (importOriginal) => ({
 }))
 vi.mock('../../services/userDirectory', () => ({
   listUserDirectory: vi.fn(async () => [{ id: 'u1', firstName: 'Ana', lastName: 'Paz', email: '', createsProjects: false }]),
+}))
+
+const sendReply = vi.hoisted(() => vi.fn(async () => undefined))
+vi.mock('../../services/messages', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/messages')>()),
+  sendReply,
 }))
 
 import { getAuthSnapshot } from '../../services/authService'
@@ -41,6 +47,25 @@ describe('RoleRequestsSection', () => {
     expect(svc.reviewRoleRequest).toHaveBeenCalledWith('r1', true)
   })
 
+  it('opens the requester profile, remembering where the list was', async () => {
+    const onOpenProfile = vi.fn()
+    render(<RoleRequestsSection onOpenProfile={onOpenProfile} />)
+    const link = await screen.findByRole('link', { name: 'Ver ficha' })
+    expect(link).toHaveAttribute('href', '#/admin/solicitudes/u1')
+    await userEvent.click(link)
+    expect(onOpenProfile).toHaveBeenCalledOnce()
+  })
+
+  it('writes to the requester in a direct conversation', async () => {
+    render(<RoleRequestsSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Enviar mensaje' }))
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.type(dialog.getByLabelText('Mensaje'), ' ¿Qué publicarás? ')
+    await userEvent.click(dialog.getByRole('button', { name: 'Enviar' }))
+    expect(sendReply).toHaveBeenCalledWith({ otherId: 'u1', projectId: null, pinId: null }, '¿Qué publicarás?')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('asks before rejecting', async () => {
     render(<RoleRequestsSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Rechazar' }))
@@ -54,5 +79,6 @@ describe('RoleRequestsSection', () => {
     render(<RoleRequestsSection />)
     expect(await screen.findByText(/otro administrador/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enviar mensaje' })).not.toBeInTheDocument()
   })
 })

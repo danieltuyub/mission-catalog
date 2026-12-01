@@ -191,11 +191,11 @@ export default function RolesSection() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-brand-primary">{roleName(role)}</h3>
+                    <h3 className="text-sm font-semibold text-brand-primary">{roleName(role)}</h3>
                     {role.system && <span className={chip}>{t('rolesAdmin.system')}</span>}
                     {role.requestable && <span className={chip}>{t('rolesAdmin.requestableChip')}</span>}
                   </div>
-                  <p className="mt-1 text-sm text-stone-500">
+                  <p className="mt-1 text-[13px] text-stone-500">
                     {locked
                       ? t('rolesAdmin.locked')
                       : catalog.permissions

@@ -159,6 +159,19 @@ export function useAdminPinUserId(): string | null {
   })
 }
 
+/** `#/admin/solicitudes/<id>` -> the requester whose profile is open over the requests; null otherwise. */
+export function useAdminRequestUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'solicitudes' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
 /** `#/admin/validaciones/<id>` -> the user whose profile is being reviewed; null otherwise. */
 export function useAdminValidationId(): string | null {
   return useSyncExternalStore(subscribe, () => {

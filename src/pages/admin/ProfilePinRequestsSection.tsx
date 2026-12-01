@@ -7,7 +7,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
 import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { languageLabel } from '../../services/languages'
-import { can } from '../../services/permissions'
+import { can, isAdmin } from '../../services/permissions'
 import { kindLabel } from '../../services/pinKinds'
 import { placeLabel } from '../../services/pinPlace'
 import { getProfileDetails, getVerificationStates } from '../../services/profileDetails'
@@ -59,7 +59,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
           {t('profilePins.seeProfile')}
         </a>
       )}
-      {own ? (
+      {own && !isAdmin(auth) ? (
         <p className="text-xs text-stone-500">{t('profilePins.own')}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
 }
 
 /** Who asks to show on the map. Approving publishes (or moves) their pin. */
-export default function ProfilePinRequestsSection() {
+export default function ProfilePinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
   const { nameOf } = useUserDirectory()
   const [filter, setFilter] = useState<'pending' | 'reviewed'>('pending')
@@ -103,6 +103,11 @@ export default function ProfilePinRequestsSection() {
       cancelled = true
     }
   }, [filter, page, version, t])
+
+  const waiting = data?.pending
+  useEffect(() => {
+    if (waiting !== undefined) onPending?.(waiting)
+  }, [waiting, onPending])
 
   async function review(request: ProfilePinRequest, approve: boolean) {
     setBusy(true)
