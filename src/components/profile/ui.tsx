@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Loadable } from '../../hooks/useLoad'
 import Icon, { type IconName } from '../../pages/admin/Icon'
@@ -151,6 +151,50 @@ const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 te
 const chipOn = 'bg-brand-blush font-medium text-brand-primary ring-brand-sage'
 const chipOff = 'bg-white text-stone-700 ring-black/10'
 
+const TIP_WIDTH = 256
+
+/** The place behind a pin: shown on hover or focus, and kept open by a tap or click. */
+function PlaceTip({ name, place }: { name: string; place: string }) {
+  const { t } = useTranslation('profile')
+  const [hovered, setHovered] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  /** Opens leftwards where it would leave the screen. */
+  const [leftwards, setLeftwards] = useState(false)
+  const open = hovered || pinned
+  const close = () => {
+    setHovered(false)
+    setPinned(false)
+  }
+  const show = (button: HTMLElement) => {
+    setLeftwards(button.getBoundingClientRect().left + TIP_WIDTH > window.innerWidth)
+    setHovered(true)
+  }
+  return (
+    <span className="relative inline-flex" onMouseEnter={(e) => show(e.currentTarget)} onMouseLeave={() => setHovered(false)}>
+      <button
+        type="button"
+        aria-label={t('trainings.placeShown', { name, place })}
+        aria-expanded={open}
+        onClick={() => setPinned((p) => !p)}
+        onFocus={(e) => show(e.currentTarget)}
+        onBlur={close}
+        onKeyDown={(e) => e.key === 'Escape' && close()}
+        className="-mr-1.5 inline-flex size-6 items-center justify-center rounded-full text-brand-primary hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-brand-sage"
+      >
+        <Icon name="pines" className="size-3.5" />
+      </button>
+      {open && (
+        <span
+          aria-hidden="true"
+          className={`absolute top-full z-10 mt-2 w-max max-w-64 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-normal break-words text-brand-blush shadow-lg ${leftwards ? 'right-0' : 'left-0'}`}
+        >
+          {place}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /** Checkboxes shown as chips. Read only, just the chosen ones. */
 export function CheckList({
   legend,
@@ -163,6 +207,7 @@ export function CheckList({
   subheading,
   hideEmpty,
   notes,
+  places,
 }: {
   legend?: ReactNode
   /** A smaller legend, for a group inside another. */
@@ -179,6 +224,8 @@ export function CheckList({
   readOnly?: boolean
   /** Read only: a detail after the label of a chip, by option id. */
   notes?: Readonly<Record<string, string | number>>
+  /** Read only: where it happened, behind a pin in the chip, by option id. */
+  places?: Readonly<Record<string, string>>
 }) {
   const { t } = useTranslation('profile')
   const shown = readOnly ? options.filter((o) => selected.includes(o.id)) : options
@@ -203,6 +250,7 @@ export function CheckList({
               {mark(true)}
               {o.label}
               {notes?.[o.id] !== undefined && <span className="font-normal tabular-nums text-stone-600">· {notes[o.id]}</span>}
+              {places?.[o.id] && <PlaceTip name={o.label} place={places[o.id]} />}
             </li>
           ))}
         </ul>

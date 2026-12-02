@@ -315,6 +315,7 @@
       "contact": "Contacto",
       "requested_by": "Solicitado por",
       "year": "Año",
+      "place": "Lugar",
       "added": "Añadida",
       "removed": "Quitada",
       "email": "Correo",
@@ -377,7 +378,11 @@
       "oceania": "Oceanía",
       "south_america": "Sudamérica",
       "antarctica": "Antártida"
-    }
+    },
+    "yours": "Tu zona: {{zones}}",
+    "noAdmins": "Sin administradores",
+    "adminCount_one": "{{count}} administrador",
+    "adminCount_other": "{{count}} administradores"
   },
   "rolesAdmin": {
     "requiresZone": "Requiere zona (sin zonas no concede nada)",

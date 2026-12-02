@@ -11,7 +11,7 @@ import { Empty, LoadError, Loading } from './ui'
 const FIELDS = [
   'name', 'responsible', 'description', 'details', 'started_at', 'country', 'region', 'city', 'phone', 'mail', 'status', 'title', 'kind',
   'languages', 'image_path', 'exact_lat', 'exact_lng', 'first_name', 'last_name', 'language', 'role', 'banned_until', 'contact',
-  'requested_by', 'added', 'removed', 'year', 'email', 'roles', 'household', 'testimony', 'home_country', 'home_description',
+  'requested_by', 'added', 'removed', 'year', 'place', 'email', 'roles', 'household', 'testimony', 'home_country', 'home_description',
   'show_on_map', 'subject', 'permission', 'name_es', 'name_en', 'system', 'requestable', 'position', 'active', 'category',
   'message', 'profile_user_id', 'requires_zone', 'countries', 'zones',
 ] as const

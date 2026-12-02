@@ -24,6 +24,7 @@ import ZonesSection from './admin/ZonesSection'
 import RolesSection from './admin/RolesSection'
 import UsersSection from './admin/UsersSection'
 import ValidationsSection from './admin/ValidationsSection'
+import ZoneLegend from './admin/ZoneLegend'
 
 const CONTENT: Record<Exclude<AdminSection, 'inicio'>, ComponentType> = {
   solicitudes: RequestsPanel,
@@ -56,6 +57,7 @@ export default function AdminPage() {
   const verifierId = canAnywhere(auth, 'profiles.verify') ? auth.userId : null
   const verifiesInZones = !can(auth, 'profiles.verify')
   const reviewing = useAdminValidationId()
+  const zoned = !isAdmin(auth) && Object.keys(auth.zones ?? {}).length > 0
   /** Profiles waiting for a verification; null until counted. */
   const [unverified, setUnverified] = useState<number | null>(null)
 
@@ -98,7 +100,7 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto w-[94%] pb-10 md:w-4/5">
-      <PageHeader title={t('title')}>
+      <PageHeader title={t('title')} badge={zoned && auth.userId && <ZoneLegend userId={auth.userId} />}>
         <BackLink href="#/cuenta">{t('title', { ns: 'account' })}</BackLink>
       </PageHeader>
       <div className="lg:flex lg:gap-6">
