@@ -162,6 +162,7 @@ export function CheckList({
   readOnly,
   subheading,
   hideEmpty,
+  notes,
 }: {
   legend?: ReactNode
   /** A smaller legend, for a group inside another. */
@@ -176,6 +177,8 @@ export function CheckList({
   selected: readonly string[]
   onChange: (selected: string[]) => void
   readOnly?: boolean
+  /** Read only: a detail after the label of a chip, by option id. */
+  notes?: Readonly<Record<string, string | number>>
 }) {
   const { t } = useTranslation('profile')
   const shown = readOnly ? options.filter((o) => selected.includes(o.id)) : options
@@ -199,6 +202,7 @@ export function CheckList({
             <li key={o.id} className={`${chip} ${chipOn}`}>
               {mark(true)}
               {o.label}
+              {notes?.[o.id] !== undefined && <span className="font-normal tabular-nums text-stone-600">· {notes[o.id]}</span>}
             </li>
           ))}
         </ul>

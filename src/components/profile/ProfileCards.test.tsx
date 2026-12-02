@@ -60,7 +60,7 @@ beforeEach(() => {
   svc.canEditProfile.mockResolvedValue(true)
   svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: '', homeDescription: '' })
   svc.getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: [] })
-  svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [] })
+  svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [], years: {} })
   svc.listBackers.mockResolvedValue([])
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
@@ -171,6 +171,18 @@ describe('ProfileCards', () => {
     await userEvent.type(form.getByRole('searchbox'), 'odontologia{Enter}')
     expect(form.getAllByRole('checkbox')).toHaveLength(2)
     expect(svc.setUserSkills).not.toHaveBeenCalled()
+  })
+
+  it('shows the year of a training, and saves a changed one', async () => {
+    svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: ['t1'], years: { t1: 2021 } })
+    const user = userEvent.setup()
+    render(<ProfileCards userId="u1" />)
+    const card = within(await screen.findByRole('form', { name: 'Capacitación' }))
+    expect(card.getByRole('listitem')).toHaveTextContent('CFTN· 2021')
+    await user.click(screen.getByRole('button', { name: 'Editar Capacitación' }))
+    await user.selectOptions(card.getByRole('combobox', { name: 'Año de CFTN' }), '2023')
+    await user.click(card.getByRole('button', { name: 'Guardar' }))
+    expect(svc.setUserTrainings).toHaveBeenCalledWith('u1', ['t1'], { t1: 2023 })
   })
 
   it('warns before changing verified spiritual skills', async () => {

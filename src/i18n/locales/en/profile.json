@@ -34,7 +34,9 @@
     "noneHeld": "None"
   },
   "trainings": {
-    "title": "Training"
+    "title": "Training",
+    "noYear": "No year",
+    "yearOf": "Year of {{name}}"
   },
   "backers": {
     "title": "References",

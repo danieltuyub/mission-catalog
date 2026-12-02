@@ -34,7 +34,9 @@
     "noneHeld": "Ninguna"
   },
   "trainings": {
-    "title": "Capacitación"
+    "title": "Capacitación",
+    "noYear": "Sin año",
+    "yearOf": "Año de {{name}}"
   },
   "backers": {
     "title": "Referencias",

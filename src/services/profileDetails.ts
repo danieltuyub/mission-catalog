@@ -42,6 +42,13 @@ export interface Training {
   active: boolean
 }
 
+/** Year each training was taken, by training id. One without a year is absent. */
+export type TrainingYears = Record<string, number>
+
+export interface TrainingChoices extends Choices<Training> {
+  years: TrainingYears
+}
+
 /** A catalog and what the user holds of it. */
 export interface Choices<T> {
   catalog: T[]
@@ -162,20 +169,22 @@ export async function setUserSkills(userId: string, category: SkillCategory, ids
   if (error) throw writeError(error)
 }
 
-export async function getTrainingChoices(userId: string): Promise<Choices<Training>> {
+export async function getTrainingChoices(userId: string): Promise<TrainingChoices> {
   const [catalog, held] = await Promise.all([
     supabase.from('trainings').select('id, name, active').order('position').order('name'),
-    supabase.from('user_trainings').select('training_id').eq('user_id', userId),
+    supabase.from('user_trainings').select('training_id, year').eq('user_id', userId),
   ])
   if (catalog.error || held.error) throw loadError()
+  const rows = held.data as { training_id: string; year: number | null }[]
   return {
     catalog: catalog.data as Training[],
-    selected: (held.data as { training_id: string }[]).map((r) => r.training_id),
+    selected: rows.map((r) => r.training_id),
+    years: Object.fromEntries(rows.flatMap((r) => (r.year === null ? [] : [[r.training_id, r.year]]))),
   }
 }
 
-export async function setUserTrainings(userId: string, ids: string[]): Promise<void> {
-  const { error } = await supabase.rpc('set_user_trainings', { target: userId, ids })
+export async function setUserTrainings(userId: string, ids: string[], years: TrainingYears): Promise<void> {
+  const { error } = await supabase.rpc('set_user_trainings', { target: userId, ids, years })
   if (error) throw writeError(error)
 }
 

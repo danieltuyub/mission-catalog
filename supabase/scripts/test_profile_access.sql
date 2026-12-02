@@ -176,6 +176,11 @@ select public.set_user_skills(pg_temp.u(1), 'spiritual', array[pg_temp.skill('Te
 select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Electrical work')]);
 select public.set_user_trainings(pg_temp.u(1), array(select id from public.trainings where name = 'CFTN'));
 select pg_temp.ok((select count(*) from public.user_skills where user_id = pg_temp.u(1)) = 3 and (select count(*) from public.user_trainings) = 1, 'owner saves skills and trainings');
+select public.set_user_trainings(pg_temp.u(1), ids, jsonb_build_object(ids[1], 2020))
+from (select array(select id from public.trainings where name = 'CFTN') as ids) as s;
+select public.set_user_trainings(pg_temp.u(1), array(select id from public.trainings where name = 'CFTN'));
+select pg_temp.ok((select year from public.user_trainings where user_id = pg_temp.u(1)) = 2020, 'the year is saved, and kept by a save without years');
+select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), ids, jsonb_build_object(ids[1], 2100)) from (select array(select id from public.trainings where name = 'CFTN') as ids) as s $q$, 'invalid_training_year');
 select pg_temp.fails($q$ select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Teaching')]) $q$, 'invalid_skill');
 select pg_temp.fails($q$ insert into public.user_skills values (pg_temp.u(1), pg_temp.skill('Plumbing')) $q$, 'permission denied');
 select pg_temp.fails($q$ select public.set_user_skills(pg_temp.u(2), 'manual', '{}') $q$, 'forbidden');
@@ -196,6 +201,7 @@ select pg_temp.ok(
 select pg_temp.ok(pg_temp.touched($q$ update public.profile_details set testimony = 'x' where user_id = pg_temp.u(1) $q$) = 0, 'others edit nothing');
 select pg_temp.fails($q$ insert into public.profile_backers (user_id, kind, name, phone) values (pg_temp.u(5), 'person', 'x', '1') $q$, 'row-level security');
 select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), '{}') $q$, 'forbidden');
+select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), '{}', '{}') $q$, 'forbidden');
 select pg_temp.fails($q$ select public.profile_pin_state(pg_temp.u(1)) $q$, 'forbidden');
 
 -- ---------------------------------------------------------------------------
