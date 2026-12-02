@@ -11,6 +11,7 @@ import {
   type Skill,
   type SkillCategory,
 } from '../../services/profileDetails'
+import AreaSkills from './AreaSkills'
 import { Card, CheckList, Loaded, SaveBar, type CardProps } from './ui'
 import { useCardSave } from './useCardSave'
 
@@ -32,6 +33,10 @@ function SkillsForm({ userId, onSaved, initial, editing, onClose }: FormProps) {
     const after = ofCategory(selected, category)
     return before.length !== after.length || after.some((id) => !before.includes(id))
   }
+
+  // An inactive skill, or one of an inactive area, can be kept, never added.
+  const offered = (category: SkillCategory) =>
+    initial.catalog.filter((s) => s.category === category && ((s.active && s.area?.active !== false) || saved.includes(s.id)))
 
   function submit(confirmed: boolean) {
     void status.save({
@@ -70,20 +75,22 @@ function SkillsForm({ userId, onSaved, initial, editing, onClose }: FormProps) {
     >
       <fieldset disabled={status.saving}>
         <div className="grid items-start gap-4 @md:grid-cols-2">
-          {SKILL_CATEGORIES.map((category) => (
-            <CheckList
-              key={category}
-              legend={t(`skills.${category}`)}
-              icon={category === 'manual' ? 'skills' : 'spiritual'}
-              readOnly={!editing}
-              // An inactive skill can be kept, never added.
-              options={initial.catalog
-                .filter((s) => s.category === category && (s.active || saved.includes(s.id)))
-                .map((s) => ({ id: s.id, label: currentLanguage() === 'en' ? s.nameEn : s.nameEs }))}
-              selected={selected}
-              onChange={setSelected}
-            />
-          ))}
+          <AreaSkills
+            // Opening and closing the card starts the search over.
+            key={String(editing)}
+            skills={offered('manual')}
+            readOnly={!editing}
+            selected={selected}
+            onChange={setSelected}
+          />
+          <CheckList
+            legend={t('skills.spiritual')}
+            icon="spiritual"
+            readOnly={!editing}
+            options={offered('spiritual').map((s) => ({ id: s.id, label: currentLanguage() === 'en' ? s.nameEn : s.nameEs }))}
+            selected={selected}
+            onChange={setSelected}
+          />
         </div>
       </fieldset>
       <SaveBar status={status} editing={editing} dirty={SKILL_CATEGORIES.some(changed)} onCancel={cancel} onConfirm={() => submit(true)} />
@@ -91,7 +98,7 @@ function SkillsForm({ userId, onSaved, initial, editing, onClose }: FormProps) {
   )
 }
 
-/** Manual and spiritual skills, from the catalog. */
+/** Professions and trades (`manual`) and spiritual skills, from the catalog. */
 export default function SkillsCard(props: Props) {
   const { t } = useTranslation('profile')
   const state = useLoad(getSkillChoices, props.userId)

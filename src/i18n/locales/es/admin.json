@@ -252,6 +252,9 @@
       "skill.created": "Agregó una habilidad al catálogo",
       "skill.updated": "Modificó una habilidad del catálogo",
       "skill.deleted": "Eliminó una habilidad del catálogo",
+      "skill_area.created": "Agregó un área de habilidades",
+      "skill_area.updated": "Modificó un área de habilidades",
+      "skill_area.deleted": "Eliminó un área de habilidades",
       "training.created": "Agregó una capacitación al catálogo",
       "training.updated": "Modificó una capacitación del catálogo",
       "training.deleted": "Eliminó una capacitación del catálogo"
@@ -300,6 +303,7 @@
       "active": "Activo",
       "category": "Categoría",
       "message": "Mensaje",
+      "area_id": "Área",
       "profile_user_id": "Usuario de la ficha"
     }
   },
@@ -343,7 +347,8 @@
   },
   "catalogs": {
     "kinds": {
-      "manual": "Habilidades manuales",
+      "area": "Áreas",
+      "manual": "Profesiones y oficios",
       "spiritual": "Habilidades espirituales",
       "training": "Capacitaciones"
     },
@@ -362,7 +367,8 @@
     "saved": "Catálogo guardado",
     "list": "Catálogos",
     "short": {
-      "manual": "Manuales",
+      "area": "Áreas",
+      "manual": "Profesiones y oficios",
       "spiritual": "Espirituales",
       "training": "Capacitaciones"
     },
@@ -371,6 +377,13 @@
       "skills": "Habilidades",
       "training": "Formación"
     },
+    "area": "Área",
+    "pickArea": "Elige un área",
+    "areaRequired": "Elige un área",
+    "needsArea": "Primero crea un área en el catálogo «Áreas».",
+    "emptyArea": "Sin habilidades en esta área.",
+    "inactiveArea": "Área inactiva",
+    "addTo": "Agregar en {{area}}",
     "columnEs": "Español",
     "columnEn": "Inglés",
     "columnActive": "Activo",

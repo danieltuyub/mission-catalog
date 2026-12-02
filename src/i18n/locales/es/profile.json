@@ -26,7 +26,9 @@
   },
   "skills": {
     "title": "Habilidades",
-    "manual": "Manuales",
+    "manual": "Profesiones y oficios",
+    "search": "Buscar profesión u oficio",
+    "noMatches": "Sin resultados",
     "spiritual": "Espirituales",
     "none": "No hay opciones en el catálogo.",
     "noneHeld": "Ninguna"

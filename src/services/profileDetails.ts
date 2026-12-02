@@ -18,12 +18,22 @@ export interface ProfileDetails {
 export const SKILL_CATEGORIES = ['manual', 'spiritual'] as const
 export type SkillCategory = (typeof SKILL_CATEGORIES)[number]
 
+export interface SkillArea {
+  id: string
+  nameEs: string
+  nameEn: string
+  active: boolean
+  position: number
+}
+
 export interface Skill {
   id: string
   category: SkillCategory
   nameEs: string
   nameEn: string
   active: boolean
+  /** `manual` skills only. */
+  area: SkillArea | null
 }
 
 export interface Training {
@@ -70,6 +80,7 @@ interface SkillRow {
   name_es: string
   name_en: string
   active: boolean
+  area: { id: string; name_es: string; name_en: string; active: boolean; position: number } | null
 }
 
 const loadError = () => new Error(tError('loadProfileDetails'))
@@ -124,12 +135,23 @@ export async function updateProfileDetails(userId: string, changes: Partial<Prof
 
 export async function getSkillChoices(userId: string): Promise<Choices<Skill>> {
   const [catalog, held] = await Promise.all([
-    supabase.from('skills').select('id, category, name_es, name_en, active').order('position').order('name_es'),
+    supabase
+      .from('skills')
+      .select('id, category, name_es, name_en, active, area:skill_areas(id, name_es, name_en, active, position)')
+      .order('position').order('name_es'),
     supabase.from('user_skills').select('skill_id').eq('user_id', userId),
   ])
   if (catalog.error || held.error) throw loadError()
   return {
-    catalog: (catalog.data as SkillRow[]).map((s) => ({ id: s.id, category: s.category, nameEs: s.name_es, nameEn: s.name_en, active: s.active })),
+    // Without generated types the client takes the embedded area for a list.
+    catalog: (catalog.data as unknown as SkillRow[]).map((s) => ({
+      id: s.id,
+      category: s.category,
+      nameEs: s.name_es,
+      nameEn: s.name_en,
+      active: s.active,
+      area: s.area && { id: s.area.id, nameEs: s.area.name_es, nameEn: s.area.name_en, active: s.area.active, position: s.area.position },
+    })),
     selected: (held.data as { skill_id: string }[]).map((r) => r.skill_id),
   }
 }

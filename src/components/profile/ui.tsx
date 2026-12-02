@@ -160,8 +160,14 @@ export function CheckList({
   selected,
   onChange,
   readOnly,
+  subheading,
+  hideEmpty,
 }: {
-  legend?: string
+  legend?: ReactNode
+  /** A smaller legend, for a group inside another. */
+  subheading?: boolean
+  /** Nothing in place of the options when there are none to show. */
+  hideEmpty?: boolean
   /** Beside the legend. */
   icon?: IconName
   /** In each chip, until the check takes its place. */
@@ -180,12 +186,12 @@ export function CheckList({
   return (
     <fieldset>
       {legend && (
-        <legend className="mb-2 flex items-center gap-2 text-[13px] font-medium text-stone-700">
+        <legend className={`mb-2 flex items-center gap-2 ${subheading ? 'text-xs text-stone-500' : 'text-[13px] font-medium text-stone-700'}`}>
           {icon && <Icon name={icon} />}
           {legend}
         </legend>
       )}
-      {shown.length === 0 ? (
+      {shown.length === 0 && hideEmpty ? null : shown.length === 0 ? (
         <p className="text-sm text-stone-500">{t(options.length === 0 ? 'skills.none' : 'skills.noneHeld')}</p>
       ) : readOnly ? (
         <ul className="flex flex-wrap gap-2">

@@ -76,7 +76,8 @@ Permisos asignables: los actuales (`projects.*`, `pins.request`, `pins.write`, `
 | `role_permissions`, `user_roles` (existentes) | FK a las anteriores, en vez de `check` | admin, RPC |
 | `role_requests` | `user_id`, `role`, `message`, `status`, `reviewed_by/at` | dueño crea; revisa RPC |
 | `profile_details` | `user_id`, `household`, `testimony` (≤2000), `testimony_updated_at`, `spiritual_skills_updated_at`, `home_country`, `home_description` (≤500), `show_on_map` | dueño, `profiles.edit_any` |
-| `skills` | `category` (`manual`/`spiritual`), `name_es`, `name_en`, `active`, `position` | `catalogs.manage` |
+| `skill_areas` | `name_es`, `name_en`, `active`, `position` | `catalogs.manage` |
+| `skills` | `category` (`manual`/`spiritual`), `area_id`, `name_es`, `name_en`, `active`, `position` | `catalogs.manage` |
 | `trainings` | `name`, `active`, `position` | `catalogs.manage` |
 | `user_skills`, `user_trainings` | usuario + id del catálogo | solo RPC |
 | `profile_backers` | `kind` (`ministry`/`church`/`pastor`/`person`/`other`), `name`, `phone`, `email` | dueño, `profiles.edit_any` |
@@ -94,6 +95,10 @@ Reglas:
 - `verify_profile(target, subject, verified, seen_updated_at)`: rechaza al propio usuario y si el contenido
   cambió desde que se leyó.
 - Catálogos: se desactivan, no se borran si están en uso.
+- La categoría `manual` se muestra como «Profesiones y oficios», agrupada por área (`skill_areas`): obligatoria en
+  `manual`, ausente en `spiritual`. El área solo agrupa, no se elige. Las habilidades de un área inactiva se
+  conservan, no se agregan. `position` ordena dentro del área. Con más de 25 opciones la ficha ofrece buscador y
+  áreas plegables.
 - `profiles.edit_any` no edita fichas de cuentas admin (salvo un admin). Cuenta bloqueada no edita la suya.
 - Solicitud de rol: mensaje obligatorio (≤500), no se pide uno que ya se tiene, se puede repetir tras un rechazo,
   no se cancela. Respaldo: nombre obligatorio. No se valida contenido vacío. Habilidad o capacitación inactiva
@@ -122,8 +127,8 @@ Reglas:
 - Hasta la fase 2: no dar `users.manage` a otro rol (`admin-create-user` le dejaría crear un admin), y la pantalla
   Usuarios asigna un solo rol (sobre un validador le quita `validator`).
 - Auditoría: triggers sobre todas las tablas nuevas.
-- Semillas: electricista, plomería, carpintería; enseñar, predicar, bautizar, discipular;
-  TLR Luke 10 School, PTS School, CFTN.
+- Semillas: profesiones y oficios por área (`20261212000000_skill_areas_seed.sql`); enseñar, predicar, bautizar,
+  discipular; TLR Luke 10 School, PTS School, CFTN.
 
 ## Interfaz
 

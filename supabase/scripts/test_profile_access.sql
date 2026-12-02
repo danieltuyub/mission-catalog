@@ -173,7 +173,7 @@ delete from public.profile_backers where name = 'Respaldo 5';
 select pg_temp.fails($q$ insert into public.profile_backers (kind, name) values ('person', 'Sin contacto') $q$, 'check constraint');
 insert into public.profile_backers (kind, name, email) values ('church', 'Iglesia', 'a@example.invalid');
 select public.set_user_skills(pg_temp.u(1), 'spiritual', array[pg_temp.skill('Teaching'), pg_temp.skill('Preaching')]);
-select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Electrician')]);
+select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Electrical work')]);
 select public.set_user_trainings(pg_temp.u(1), array(select id from public.trainings where name = 'CFTN'));
 select pg_temp.ok((select count(*) from public.user_skills where user_id = pg_temp.u(1)) = 3 and (select count(*) from public.user_trainings) = 1, 'owner saves skills and trainings');
 select pg_temp.fails($q$ select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Teaching')]) $q$, 'invalid_skill');
@@ -252,6 +252,22 @@ select pg_temp.act_as(pg_temp.u(4));
 update public.skills set active = false where name_en = 'Preaching';
 select pg_temp.fails($q$ delete from public.skills where name_en = 'Preaching' $q$, 'foreign key');
 select pg_temp.fails($q$ update public.skills set category = 'manual' where name_en = 'Teaching' $q$, 'category_is_fixed');
+select pg_temp.fails($q$ insert into public.skills (category, name_es, name_en) values ('manual', 'Sin área', 'No area') $q$, 'skills_area_check');
+select pg_temp.fails($q$ update public.skills set area_id = (select area_id from public.skills where name_en = 'Plumbing') where name_en = 'Teaching' $q$, 'skills_area_check');
+select pg_temp.fails($q$ delete from public.skill_areas where name_en = 'Construction' $q$, 'foreign key');
+update public.skill_areas set active = false where name_en = 'Construction';
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.fails($q$ select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Plumbing')]) $q$, 'invalid_skill');
+select pg_temp.ok(pg_temp.touched($q$ update public.skill_areas set active = true $q$) = 0, 'only catalog managers change areas');
+select pg_temp.act_as(pg_temp.u(4));
+update public.skill_areas set active = true where name_en = 'Construction';
+select pg_temp.act_as(pg_temp.u(1));
+select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Plumbing')]);
+select pg_temp.act_as(pg_temp.u(4));
+update public.skill_areas set active = false where name_en = 'Construction';
+select pg_temp.act_as(pg_temp.u(1));
+select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Plumbing')]);
+select pg_temp.ok(exists (select 1 from public.user_skills where user_id = pg_temp.u(1) and skill_id = pg_temp.skill('Plumbing')), 'a skill of an inactive area is kept');
 select pg_temp.act_as(pg_temp.u(1));
 select public.set_user_skills(pg_temp.u(1), 'spiritual', array[pg_temp.skill('Preaching'), pg_temp.skill('Teaching')]);
 select pg_temp.act_as(pg_temp.u(2));
@@ -498,7 +514,8 @@ select pg_temp.ok(
       'profile.backer_removed', 'profile.verified', 'profile.verification_removed',
       'profile_pin_request.created', 'profile_pin_request.updated', 'profile_pin_request.approved',
       'profile_pin_request.rejected', 'profile_pin.updated', 'profile_pin.deleted', 'role.created', 'role.deleted',
-      'role.permission_added', 'role_request.created', 'role_request.approved', 'user.role_changed', 'skill.updated'
+      'role.permission_added', 'role_request.created', 'role_request.approved', 'user.role_changed', 'skill.updated',
+      'skill_area.updated'
     ]) as expected (action)
     where not exists (select 1 from public.audit_log a where a.action = expected.action)
   ),

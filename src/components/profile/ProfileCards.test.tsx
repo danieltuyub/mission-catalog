@@ -45,10 +45,12 @@ import ProfileCards from './ProfileCards'
 const VALIDATOR = { ...SUBSCRIBER, userId: 'val-1', permissions: ['profiles.verify'] }
 const DATES = { testimony: '2026-11-01T10:00:00.123456+00:00', spiritual_skills: null }
 
+const area = (id: string, nameEs: string, position: number, active = true) => ({ id, nameEs, nameEn: id, active, position })
+const BUILDING = area('building', 'Construcción', 1)
 const SKILLS = [
-  { id: 'm1', category: 'manual', nameEs: 'Plomería', nameEn: 'Plumbing', active: true },
-  { id: 'm2', category: 'manual', nameEs: 'Herrería', nameEn: 'Smithing', active: false },
-  { id: 's1', category: 'spiritual', nameEs: 'Enseñar', nameEn: 'Teaching', active: true },
+  { id: 'm1', category: 'manual', nameEs: 'Plomería', nameEn: 'Plumbing', active: true, area: BUILDING },
+  { id: 'm2', category: 'manual', nameEs: 'Herrería', nameEn: 'Smithing', active: false, area: BUILDING },
+  { id: 's1', category: 'spiritual', nameEs: 'Enseñar', nameEn: 'Teaching', active: true, area: null },
 ]
 const NO_PIN = { authorized: false, visible: false, showOnMap: false, request: null }
 const backer = (n: number) => ({ id: `b${n}`, kind: 'church', name: `Iglesia ${n}`, phone: '123', email: '' })
@@ -145,6 +147,30 @@ describe('ProfileCards', () => {
     await save(form)
     await form.findByRole('status')
     expect(svc.setUserSkills.mock.calls).toEqual([['u1', 'manual', ['m1']]])
+  })
+
+  it('groups the professions by area and offers none of an inactive one', async () => {
+    const retired = { id: 'm3', category: 'manual', nameEs: 'Odontología', nameEn: 'Dentistry', active: true, area: area('health', 'Salud', 2, false) }
+    svc.getSkillChoices.mockResolvedValue({ catalog: [...SKILLS, retired], selected: [] })
+    render(<ProfileCards userId="u1" />)
+    const form = await edit('Habilidades')
+    expect(within(form.getByRole('group', { name: 'Construcción' })).getByRole('checkbox', { name: 'Plomería' })).toBeInTheDocument()
+    expect(form.queryByRole('checkbox', { name: 'Odontología' })).not.toBeInTheDocument()
+    expect(form.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('searches a long list, keeping what is chosen in sight', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ ...SKILLS[0], id: `x${i}`, nameEs: `Oficio ${i}` }))
+    svc.getSkillChoices.mockResolvedValue({ catalog: [...many, { ...SKILLS[0], id: 'd', nameEs: 'Odontología' }], selected: ['x3'] })
+    render(<ProfileCards userId="u1" />)
+    const form = await edit('Habilidades')
+    // Closed: only the chosen one.
+    expect(form.getAllByRole('checkbox')).toHaveLength(1)
+    await userEvent.click(form.getByRole('button', { name: /Construcción/ }))
+    expect(form.getAllByRole('checkbox')).toHaveLength(31)
+    await userEvent.type(form.getByRole('searchbox'), 'odontologia{Enter}')
+    expect(form.getAllByRole('checkbox')).toHaveLength(2)
+    expect(svc.setUserSkills).not.toHaveBeenCalled()
   })
 
   it('warns before changing verified spiritual skills', async () => {

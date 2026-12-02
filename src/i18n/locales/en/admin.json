@@ -252,6 +252,9 @@
       "skill.created": "Added a skill to the catalog",
       "skill.updated": "Changed a catalog skill",
       "skill.deleted": "Deleted a catalog skill",
+      "skill_area.created": "Added a skill area",
+      "skill_area.updated": "Changed a skill area",
+      "skill_area.deleted": "Deleted a skill area",
       "training.created": "Added a training to the catalog",
       "training.updated": "Changed a catalog training",
       "training.deleted": "Deleted a catalog training"
@@ -300,6 +303,7 @@
       "active": "Active",
       "category": "Category",
       "message": "Message",
+      "area_id": "Area",
       "profile_user_id": "Profile user"
     }
   },
@@ -343,7 +347,8 @@
   },
   "catalogs": {
     "kinds": {
-      "manual": "Manual skills",
+      "area": "Areas",
+      "manual": "Professions & trades",
       "spiritual": "Spiritual skills",
       "training": "Trainings"
     },
@@ -362,7 +367,8 @@
     "saved": "Catalog saved",
     "list": "Catalogs",
     "short": {
-      "manual": "Manual",
+      "area": "Areas",
+      "manual": "Professions & trades",
       "spiritual": "Spiritual",
       "training": "Trainings"
     },
@@ -371,6 +377,13 @@
       "skills": "Skills",
       "training": "Training"
     },
+    "area": "Area",
+    "pickArea": "Choose an area",
+    "areaRequired": "Choose an area",
+    "needsArea": "Create an area in the “Areas” catalog first.",
+    "emptyArea": "No skills in this area.",
+    "inactiveArea": "Inactive area",
+    "addTo": "Add to {{area}}",
     "columnEs": "Spanish",
     "columnEn": "English",
     "columnActive": "Active",
