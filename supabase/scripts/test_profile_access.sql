@@ -732,6 +732,131 @@ select pg_temp.ok(
 );
 
 -- ---------------------------------------------------------------------------
+-- Zones at work: 9 zone admin of Mexico, 10 of Spain, 11 and 12 people
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data)
+select '00000000-0000-0000-0000-000000000000', pg_temp.u(n), 'authenticated', 'authenticated',
+       'qa-access-' || n || '@example.invalid', jsonb_build_object('first_name', 'QA' || n)
+from generate_series(9, 12) as n;
+update public.profile_details set home_country = 'México', testimony = 'Mi historia' where user_id = pg_temp.u(11);
+update public.profile_details set home_country = 'España' where user_id = pg_temp.u(12);
+
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.keep('mx', public.admin_save_zone(null, 'QA México', 'QA Mexico', true, array['MX'])::text);
+select pg_temp.keep('es', public.admin_save_zone(null, 'QA España', 'QA Spain', true, array['ES'])::text);
+select public.admin_set_role_zones(pg_temp.u(9), 'zone_admin', array[pg_temp.kept('mx')::uuid]);
+select public.admin_set_role_zones(pg_temp.u(10), 'zone_admin', array[pg_temp.kept('es')::uuid]);
+
+select pg_temp.root();
+insert into public.pins (title, lat, lng, country) values ('QA MX', 19.4, -99.1, 'México'), ('QA ES', 40.4, -3.7, 'España'), ('QA sin país', 0, 0, '');
+insert into public.projects (name, country) values ('QA proyecto MX', 'México'), ('QA proyecto ES', 'España');
+create function pg_temp.pin(name text) returns uuid language sql stable security definer
+as $$ select id from public.pins where title = name $$;
+
+-- Pins.
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(pg_temp.touched($q$ update public.pins set description = 'x' where title = 'QA MX' $q$) = 1, 'a zone admin edits the pins of the zone');
+select pg_temp.ok(pg_temp.touched($q$ update public.pins set description = 'x' where title in ('QA ES', 'QA sin país') $q$) = 0, 'and no others, nor those without a country');
+select pg_temp.fails($q$ update public.pins set country = 'España' where title = 'QA MX' $q$, 'row-level security');
+select pg_temp.fails($q$ insert into public.pins (title, lat, lng, country) values ('QA no', 40, -3, 'España') $q$, 'row-level security');
+select pg_temp.ok(
+  exists (select 1 from public.admin_pin_locations() l where l.pin_id = pg_temp.pin('QA MX'))
+  and not exists (select 1 from public.admin_pin_locations() l where l.pin_id in (pg_temp.pin('QA ES'), pg_temp.pin('QA sin país'))),
+  'exact places only of the zone'
+);
+select pg_temp.fails($q$ insert into public.pin_contacts (pin_id, user_id) values (pg_temp.pin('QA ES'), pg_temp.u(11)) $q$, 'row-level security');
+
+-- A change that moves a pin between zones: both see it, neither alone approves it.
+select pg_temp.root();
+with r as (
+  insert into public.pin_requests (requested_by, pin_id, title, lat, lng, country)
+  values (pg_temp.u(11), pg_temp.pin('QA MX'), 'QA MX', 19.4, -99.1, 'España')
+  returning id, created_at
+)
+select pg_temp.keep('move', id::text), pg_temp.keep('move_at', created_at::text) from r;
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(exists (select 1 from public.pin_requests where id = pg_temp.kept('move')::uuid), 'the origin sees a move');
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('move')::uuid, true, pg_temp.kept('move_at')::timestamptz) $q$, 'outside_zone');
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(exists (select 1 from public.pin_requests where id = pg_temp.kept('move')::uuid), 'the destination sees a move');
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('move')::uuid, true, pg_temp.kept('move_at')::timestamptz) $q$, 'outside_zone');
+select public.review_pin_edit(pg_temp.kept('move')::uuid, false, pg_temp.kept('move_at')::timestamptz);
+
+-- A new pin request: only its country's zone.
+select pg_temp.root();
+with r as (
+  insert into public.pin_requests (requested_by, title, lat, lng, country) values (pg_temp.u(11), 'QA nueva', 19, -99, 'México') returning id
+)
+select pg_temp.keep('new', id::text) from r;
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(not exists (select 1 from public.pin_requests where id = pg_temp.kept('new')::uuid), 'another zone sees no request');
+select pg_temp.ok(pg_temp.touched($q$ update public.pin_requests set status = 'rejected' where id = pg_temp.kept('new')::uuid $q$) = 0, 'nor reviews it');
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(pg_temp.touched($q$ update public.pin_requests set status = 'rejected' where id = pg_temp.kept('new')::uuid $q$) = 1, 'its zone reviews it');
+
+-- Profiles: the home country decides while there is no pin.
+select pg_temp.ok(
+  exists (select 1 from public.profile_details where user_id = pg_temp.u(11))
+  and not exists (select 1 from public.profile_details where user_id = pg_temp.u(12)),
+  'a zone admin reads the sheets of the zone'
+);
+select pg_temp.fails($q$ update public.profile_details set home_country = 'España' where user_id = pg_temp.u(11) $q$, 'outside_zone');
+select pg_temp.ok(pg_temp.touched($q$ update public.profile_details set home_description = 'x' where user_id = pg_temp.u(11) $q$) = 1, 'and edits them');
+select public.verify_profile(pg_temp.u(11), 'testimony', true, (select testimony_updated_at from public.profile_details where user_id = pg_temp.u(11)));
+select pg_temp.fails($q$ select public.verify_profile(pg_temp.u(12), 'testimony', true, null) $q$, 'forbidden');
+select pg_temp.ok(
+  exists (select 1 from public.admin_user_directory() d where d.user_id = pg_temp.u(11) and d.email is null)
+  and not exists (select 1 from public.admin_user_directory() d where d.user_id = pg_temp.u(12)),
+  'the directory holds who has to do with the zone'
+);
+
+-- A first profile pin is authorized where it will be; meanwhile its reviewer reads the sheet.
+select pg_temp.act_as(pg_temp.u(11));
+select pg_temp.keep('first', public.submit_profile_pin(pg_temp.u(11), 40.4, -3.7, 'España', 'Madrid', '', array['es'])::text);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(not exists (select 1 from public.pin_requests where id = pg_temp.kept('first')::uuid), 'the home zone does not see a first pin elsewhere');
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(exists (select 1 from public.profile_details where user_id = pg_temp.u(11)), 'the reviewer reads the sheet while it waits');
+select pg_temp.ok(pg_temp.touched($q$ update public.profile_details set home_description = 'y' where user_id = pg_temp.u(11) $q$) = 0, 'without editing it');
+select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('first')::uuid;
+select pg_temp.ok(exists (select 1 from public.profile_details where user_id = pg_temp.u(11)), 'the pin now decides the zone');
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(not exists (select 1 from public.profile_details where user_id = pg_temp.u(11)), 'and the home zone no longer reads it');
+
+-- Moving a profile pin takes both.
+select pg_temp.act_as(pg_temp.u(11));
+select pg_temp.keep('second', public.submit_profile_pin(pg_temp.u(11), 19.4, -99.1, 'México', 'CDMX', '', array['es'])::text);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(
+  exists (select 1 from public.profile_details where user_id = pg_temp.u(11))
+  and exists (select 1 from public.admin_profile_pins() p where p.user_id = pg_temp.u(11)),
+  'the destination of a move reads the sheet and the pin while it waits'
+);
+select pg_temp.fails($q$ select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('second')::uuid $q$, 'outside_zone');
+select public.review_profile_pin(id, false, created_at) from public.pin_requests where id = pg_temp.kept('second')::uuid;
+select pg_temp.ok(not exists (select 1 from public.profile_details where user_id = pg_temp.u(11)), 'reviewed, the access ends');
+select pg_temp.root();
+select pg_temp.keep('their_pin', id::text) from public.pins where profile_user_id = pg_temp.u(11);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.fails($q$ select public.admin_delete_profile_pin(pg_temp.kept('their_pin')::uuid) $q$, 'forbidden');
+
+-- Projects.
+select pg_temp.ok(pg_temp.touched($q$ update public.projects set status = status where name = 'QA proyecto MX' $q$) = 1, 'a zone admin edits the projects of the zone');
+select pg_temp.ok(pg_temp.touched($q$ update public.projects set status = status where name = 'QA proyecto ES' $q$) = 0, 'and no others');
+select pg_temp.fails($q$ update public.projects set country = 'España' where name = 'QA proyecto MX' $q$, 'row-level security');
+select pg_temp.ok(pg_temp.touched($q$ delete from public.projects where name = 'QA proyecto ES' $q$) = 0, 'nor deletes them');
+select pg_temp.ok(pg_temp.touched($q$ delete from public.projects where name = 'QA proyecto MX' $q$) = 1, 'and deletes those of the zone');
+
+-- A zone switched off.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_save_zone(pg_temp.kept('mx')::uuid, 'QA México', 'QA Mexico', false, array['MX']);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(pg_temp.touched($q$ update public.pins set description = 'z' where title = 'QA MX' $q$) = 0, 'a zone switched off opens nothing');
+select pg_temp.fails($q$ select * from public.admin_pin_locations() $q$, 'forbidden');
+select pg_temp.root();
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));

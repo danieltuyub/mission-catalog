@@ -58,6 +58,7 @@
   "loadAudit": "No se pudo cargar el registro de auditoría. Inténtalo de nuevo.",
   "loadRoles": "No se pudieron cargar los roles. Inténtalo de nuevo.",
   "roleInUse": "No se puede eliminar un rol que alguien tiene asignado.",
+  "outsideZone": "Ese país queda fuera de tus zonas: hace falta permiso en el de origen y en el de destino.",
   "roleZoned": "Un rol limitado a zonas solo admite permisos que se puedan limitar.",
   "loadMyRoleRequests": "No se pudieron cargar tus roles. Inténtalo de nuevo.",
   "roleRequestPending": "Ya tienes una solicitud de rol pendiente.",

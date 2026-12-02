@@ -158,6 +158,7 @@ export async function reviewProfilePin(
   if (error.message.includes('already_reviewed')) throw new Error(tError('alreadyReviewed'))
   if (error.message.includes('content_changed')) throw new Error(tError('profilePinChanged'))
   if (error.message.includes('own_pin')) throw new Error(tError('profilePinOwn'))
+  if (error.message.includes('outside_zone')) throw new Error(tError('outsideZone'))
   throw new Error(tError('reviewFailed'))
 }
 

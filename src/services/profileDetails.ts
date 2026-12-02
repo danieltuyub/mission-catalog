@@ -94,6 +94,7 @@ const loadError = () => new Error(tError('loadProfileDetails'))
 
 /** Why a write was refused, in words for the user. */
 function writeError(error: { code?: string; message: string } | null): Error {
+  if (error?.message.includes('outside_zone')) return new Error(tError('outsideZone'))
   if (error?.code === '42501') return new Error(tError('profileDenied'))
   if (error?.message.includes('too_many_backers')) return new Error(tError('tooManyBackers'))
   if (error?.message.includes('invalid_skill') || error?.message.includes('invalid_training')) return new Error(tError('invalidChoice'))

@@ -21,6 +21,7 @@ function submitError(e: Failure): Error {
 }
 
 function reviewError(e: Failure): Error {
+  if (has(e, 'outside_zone')) return new Error(tError('outsideZone'))
   if (has(e, 'already_reviewed') || has(e, 'content_changed')) return new Error(tError('alreadyReviewed'))
   return new Error(tError('reviewFailed'))
 }

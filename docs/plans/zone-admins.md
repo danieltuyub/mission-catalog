@@ -1,6 +1,6 @@
 # Plan: administradores por zonas geográficas
 
-Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fases 1 y 2 implementadas**.
+Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fases 1 a 3 implementadas**.
 
 ## Objetivo
 
@@ -95,6 +95,14 @@ Comprobar antes de usar; puede haber cambiado.
 - Zonas base: seis continentes (sin Antártida) y Latinoamérica (México, Centroamérica, Caribe hispano y
   Sudamérica).
 - Crear, editar y borrar zonas, y asignarlas: solo el rol `admin`.
+- Una solicitud que cambia de país aparece en las colas de ambas zonas y cualquiera la puede rechazar; aprobarla
+  exige las dos.
+- Cambiar el país de un proyecto, o el de origen de una ficha sin pin, exige origen y destino (el dueño con lo suyo,
+  no).
+- La primera solicitud de pin de ficha la autoriza la zona del país pedido. Quien revisa una solicitud de pin de
+  ficha lee esa ficha mientras está pendiente.
+- Directorio del panel con permisos solo de zona: quienes tienen ficha en la zona, enviaron solicitudes que ve, o
+  son contacto de un pin o creadores de un proyecto de la zona.
 
 ## Fases sugeridas
 
@@ -105,7 +113,9 @@ Comprobar antes de usar; puede haber cambiado.
   `20261216000000_zones.sql`. Funciones para la fase 4: `admin_save_zone`, `admin_delete_zone`,
   `admin_set_role_zones`, `admin_set_role_requires_zone`. Hasta la fase 3, un rol con zonas no concede nada en la
   app (`has_permission` y `my_permissions` solo cuentan lo global).
-- [ ] **3. Aplicación.** Políticas y funciones por área: pins y solicitudes, fichas, proyectos.
+- [x] **3. Aplicación.** Políticas y funciones por área: pins y solicitudes, fichas, proyectos.
+  `20261217000000_zone_enforcement.sql`. Una ficha con pin sin país es «Sin país». Pendiente para la fase 4:
+  `my_permissions` no incluye lo limitado a zonas, así que el panel aún no se abre a un admin de zona.
 - [ ] **4. Interfaz.** Admin → Zonas, selector en Usuarios, pestañas y contadores.
 
 Migraciones solo hacia adelante. Cada fase termina con `npx tsc -b`, `npm run lint`, `npm test` en verde, textos

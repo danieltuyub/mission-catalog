@@ -58,6 +58,7 @@
   "loadAudit": "Could not load the audit log. Try again.",
   "loadRoles": "The roles could not be loaded. Try again.",
   "roleInUse": "A role someone holds cannot be deleted.",
+  "outsideZone": "That country is outside your zones: it takes permission in both the current and the new one.",
   "roleZoned": "A role limited to zones only takes permissions that can be limited.",
   "loadMyRoleRequests": "Your roles could not be loaded. Try again.",
   "roleRequestPending": "You already have a role request waiting.",
