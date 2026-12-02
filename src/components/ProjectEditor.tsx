@@ -4,7 +4,8 @@ import { useDelayed } from '../hooks/useDelayed'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
 import { useUserDirectory } from '../hooks/useUserDirectory'
-import { canEditProject, canIn } from '../services/permissions'
+import { countryNames } from '../services/countries'
+import { can, canEditProject, canIn } from '../services/permissions'
 import { updateProjectWithImages } from '../services/projectAdmin'
 import { clearFilterOptionsCache } from '../services/projectService'
 import type { Project } from '../types'
@@ -39,6 +40,12 @@ export default function ProjectEditor({ id, onSaved, onCancel }: Props) {
   const auth = useAuth()
   const allowed = !project || canEditProject(auth, project)
   const Form = canIn(auth, 'projects.update_any', project?.country_code) ? OwnerProjectForm : ProjectForm
+  // Whoever edits only through zones keeps the project inside them; its creator moves it anywhere.
+  const anywhere = can(auth, 'projects.update_any') || (can(auth, 'projects.update_own') && project?.created_by === auth.userId)
+  const zoneCountries = useMemo(
+    () => (anywhere ? undefined : countryNames(auth.zones?.['projects.update_any'] ?? [])),
+    [anywhere, auth.zones],
+  )
   const showPlaceholder = useDelayed(loading, SKELETON_DELAY_MS)
 
   async function save({ project: patch, images }: ProjectFormData) {
@@ -73,7 +80,7 @@ export default function ProjectEditor({ id, onSaved, onCancel }: Props) {
       )}
       {project && allowed && (
         <div className="animate-fade-in motion-reduce:animate-none">
-          <Form project={project} onSubmit={save} onCancel={onCancel} />
+          <Form zoneCountries={zoneCountries} project={project} onSubmit={save} onCancel={onCancel} />
         </div>
       )}
     </>

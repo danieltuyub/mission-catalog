@@ -71,7 +71,9 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "saveChanges": "Save changes",
-    "saveNew": "Save project"
+    "saveNew": "Save project",
+    "zoneCountriesHint": "Only countries of your zones",
+    "countryOutsideZones": "Choose a country of your zones"
   },
   "loadingLabel": "Loading project"
 }

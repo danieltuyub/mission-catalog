@@ -831,6 +831,19 @@ select pg_temp.ok(exists (select 1 from public.profile_details where user_id = p
 select pg_temp.act_as(pg_temp.u(9));
 select pg_temp.ok(not exists (select 1 from public.profile_details where user_id = pg_temp.u(11)), 'and the home zone no longer reads it');
 
+-- Whom a waiting request is for is named, though their sheet is elsewhere.
+select pg_temp.root();
+with r as (
+  insert into public.pin_requests (requested_by, profile_user_id, title, lat, lng, country)
+  values (pg_temp.u(4), pg_temp.u(12), 'QA para otro', 19, -99, 'México')
+  returning id
+)
+select pg_temp.keep('for_other', id::text) from r;
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(exists (select 1 from public.admin_user_directory() d where d.user_id = pg_temp.u(12)), 'the directory names whom a request is for');
+select pg_temp.root();
+delete from public.pin_requests where id = pg_temp.kept('for_other')::uuid;
+
 -- Moving a profile pin takes both.
 select pg_temp.act_as(pg_temp.u(11));
 select pg_temp.keep('second', public.submit_profile_pin(pg_temp.u(11), 19.4, -99.1, 'México', 'CDMX', '', array['es'])::text);

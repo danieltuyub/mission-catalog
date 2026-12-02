@@ -63,7 +63,8 @@ describe('ProfilePinRequestsSection', () => {
     vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
     svc.listProfilePinRequestsPage.mockResolvedValue({ requests: [request({ userId: SUBSCRIBER.userId })], total: 1 })
     render(<ProfilePinRequestsSection />)
-    expect(await screen.findByText(/Es tu propia solicitud/)).toBeInTheDocument()
+    expect(await screen.findByText('La revisa otro administrador.')).toBeInTheDocument()
+    expect(screen.getByText('Tu solicitud')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
   })
 

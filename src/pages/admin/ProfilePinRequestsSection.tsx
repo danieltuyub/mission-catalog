@@ -76,6 +76,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
 /** Who asks to show on the map. Approving publishes (or moves) their pin. */
 export default function ProfilePinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
+  const { userId } = useAuth()
   const { nameOf } = useUserDirectory()
   const [filter, setFilter] = useState<'pending' | 'reviewed'>('pending')
   const [page, setPage] = useState(1)
@@ -153,8 +154,11 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
             <li key={`${r.id} ${r.createdAt}`} className={card}>
               <div className="flex items-start justify-between gap-2">
                 <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
-                  {r.title} · {nameOf(r.userId)}
+                  {[r.title, nameOf(r.userId)].filter(Boolean).join(' · ')}
                 </h3>
+                {r.userId === userId && (
+                  <span className="shrink-0 rounded-full bg-brand-blush px-3 py-1 text-xs font-medium text-brand-primary">{t('profilePins.yours')}</span>
+                )}
                 {r.status !== 'pending' && (
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_CHIP[r.status]}`}>
                     {t(`requests.${r.status}`)}

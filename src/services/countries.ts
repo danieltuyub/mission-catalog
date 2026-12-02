@@ -15,6 +15,15 @@ function buildCountries(): string[] {
 /** Every country, in Spanish, alphabetically. */
 export const COUNTRIES: readonly string[] = buildCountries()
 
+/** The list's names of these ISO codes, alphabetically. */
+export function countryNames(codes: readonly string[]): string[] {
+  const names = new Intl.DisplayNames(['es'], { type: 'region' })
+  return codes
+    .map((code) => names.of(code))
+    .filter((name): name is string => !!name && COUNTRIES.includes(name))
+    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))
+}
+
 /** The list's spelling of a country typed any way ("mexico" -> "México"); null when it is not on the list. */
 export function matchCountry(text: string): string | null {
   const wanted = fold(text)

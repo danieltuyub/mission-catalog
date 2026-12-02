@@ -502,7 +502,8 @@
     "label": "Solicitudes de pines de ficha",
     "unverified": "Sin testimonio validado: si apruebas, el pin queda oculto hasta que se valide.",
     "seeProfile": "Revisar la ficha",
-    "own": "Es tu propia solicitud: debe revisarla otra persona.",
-    "approvedToast": "Pin autorizado"
+    "own": "La revisa otro administrador.",
+    "approvedToast": "Pin autorizado",
+    "yours": "Tu solicitud"
   }
 }

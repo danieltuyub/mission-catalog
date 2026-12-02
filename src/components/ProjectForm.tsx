@@ -1,6 +1,8 @@
+import Combobox from './Combobox'
 import FormSelect from './FormSelect'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { COUNTRIES, isValidCountry, matchCountry } from '../services/countries'
 import { validateImage } from '../services/imageUtils'
 import type { ImageInput, NewProject } from '../services/projectAdmin'
 import { projectImageUrl } from '../services/projectImages'
@@ -21,6 +23,8 @@ interface Props {
   project?: Project
   /** Admins editing: who owns the project. A new project always belongs to whoever creates it. */
   creator?: { options: { id: string; name: string }[] }
+  /** For who edits through their zones: the only countries the project may be in. */
+  zoneCountries?: readonly string[]
   onSubmit: (data: ProjectFormData) => Promise<void>
   onCancel: () => void
 }
@@ -86,8 +90,8 @@ const Icon = ({ d }: { d: string }) => (
   </svg>
 )
 
-export default function ProjectForm({ project, creator, onSubmit, onCancel }: Props) {
-  const { t } = useTranslation('project')
+export default function ProjectForm({ project, creator, zoneCountries, onSubmit, onCancel }: Props) {
+  const { t } = useTranslation(['project', 'map'])
   const statusLabel = useStatusLabel()
   const [values, setValues] = useState({
     name: project?.name ?? '',
@@ -102,7 +106,7 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
     status: (project?.status ?? 'open') as ProjectStatus,
   })
   const [creatorId, setCreatorId] = useState(project?.created_by ?? '')
-  const [errors, setErrors] = useState<{ name?: string; mail?: string }>({})
+  const [errors, setErrors] = useState<{ name?: string; mail?: string; country?: string }>({})
   const [images, setImages] = useState<Image[]>(() => initialImages(project))
   const [imageError, setImageError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -153,12 +157,24 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
     e.preventDefault()
     const name = values.name.trim()
     const mail = values.mail.trim()
+    const country = values.country.trim()
+    // The country the project already had stays valid, however it was spelled.
+    const kept = !!country && country === project?.country
+    const listed = matchCountry(country)
+    const countryError = zoneCountries
+      ? kept || (listed && zoneCountries.includes(listed))
+        ? undefined
+        : t('form.countryOutsideZones')
+      : !country || isValidCountry(country, project?.country ?? '')
+        ? undefined
+        : t('map:fields.chooseCountry')
     const found = {
+      country: countryError,
       name: name ? undefined : t('form.nameRequired'),
       mail: mail && !EMAIL.test(mail) ? t('form.mailInvalid') : undefined,
     }
     setErrors(found)
-    if (found.name || found.mail) return
+    if (found.name || found.mail || found.country) return
 
     const text = (v: string) => v.trim() || null
     setSaving(true)
@@ -171,7 +187,7 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
           description: text(values.description),
           details: text(values.details),
           started_at: values.started_at || null,
-          country: text(values.country),
+          country: kept ? country : (listed ?? text(country)),
           region: text(values.region),
           phone: text(values.phone),
           mail: text(mail),
@@ -265,8 +281,16 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
           {t('form.place')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="project-country" label={t('form.country')}>
-            <input id="project-country" value={values.country} onChange={set('country')} className={control} />
+          <Field id="project-country" label={t('form.country')} hint={zoneCountries && t('form.zoneCountriesHint')} error={errors.country}>
+            <Combobox
+              id="project-country"
+              text={values.country}
+              onText={(country) => setValues((v) => ({ ...v, country }))}
+              onPick={(country) => setValues((v) => ({ ...v, country }))}
+              options={(zoneCountries ?? COUNTRIES).map((c) => ({ value: c, label: c }))}
+              listLabel={t('map:fields.countries')}
+              inputClassName={control}
+            />
           </Field>
 
           <Field id="project-region" label={t('form.region')}>

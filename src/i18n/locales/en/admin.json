@@ -502,7 +502,8 @@
     "label": "Profile pin requests",
     "unverified": "The testimony is not verified: if you approve, the pin stays hidden until it is.",
     "seeProfile": "Review the profile",
-    "own": "This is your own request: someone else has to review it.",
-    "approvedToast": "Pin authorized"
+    "own": "Another administrator reviews it.",
+    "approvedToast": "Pin authorized",
+    "yours": "Your request"
   }
 }

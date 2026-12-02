@@ -30,6 +30,33 @@ describe('ProjectForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it('refuses a country that is not on the list, and saves the list spelling', async () => {
+    const { onSubmit } = setup()
+    await userEvent.type(screen.getByLabelText('Nombre *'), 'Casa')
+    await userEvent.type(screen.getByLabelText('País'), 'Narnia')
+    await save()
+    expect(screen.getByText('Elige un país de la lista')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await userEvent.clear(screen.getByLabelText('País'))
+    await userEvent.type(screen.getByLabelText('País'), 'mexico')
+    await save()
+    expect(onSubmit.mock.calls[0][0].project.country).toBe('México')
+  })
+
+  it('offers, to who edits through zones, only their countries', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    render(<ProjectForm zoneCountries={['México', 'Perú']} onSubmit={onSubmit} onCancel={() => {}} />)
+    expect(screen.getByText('Solo países de tus zonas')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Nombre *'), 'Casa')
+    await userEvent.click(screen.getByLabelText('País'))
+    expect(screen.getAllByRole('option', { name: /México|Perú/ })).toHaveLength(2)
+    expect(screen.queryByRole('option', { name: 'España' })).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('País'), 'España')
+    await save()
+    expect(screen.getByText('Elige un país de tus zonas')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('validates the mail format but leaves the phone free', async () => {
     const { onSubmit } = setup()
     await userEvent.type(screen.getByLabelText('Nombre *'), 'Casa')
