@@ -1,7 +1,6 @@
 # Plan: administradores por zonas geográficas
 
-Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **diseño propuesto,
-nada implementado**.
+Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fase 1 implementada**.
 
 ## Objetivo
 
@@ -34,7 +33,7 @@ pueda configurar y cambiar según evolucione el uso del sitio.
 | `pins.approve`, `pins.write` | por zona |
 | `profiles.read_all`, `profiles.verify`, `profiles.edit_any`, `profiles.authorize_pin` | por zona |
 | `projects.update_any`, `projects.delete_any` | por zona |
-| `catalogs.manage`, `users.manage`, auditoría (`users.manage`, `profiles.audit_read`) | solo global |
+| `catalogs.manage`, `users.manage`, `messages.moderate`, auditoría (`users.manage`, `profiles.audit_read`) | solo global |
 
 ### Restricciones
 
@@ -81,19 +80,20 @@ Comprobar antes de usar; puede haber cambiado.
   `src/services/pinRequests.ts`) escribe desde el cliente y depende de las políticas.
 - La edición de pines con aprobación ya está implementada: su revisión también debe respetar la zona.
 
-## Por decidir
+## Decidido (2026-12-02)
 
-No se resolvieron en la propuesta.
-
-- Qué país manda en las fichas: el de origen (`home_country`) o el del pin de ficha.
-- Cambio de país (una propuesta de cambio a un pin, o el revisor al corregir el lugar): ¿necesita permiso en la zona
-  de origen, en la de destino o en ambas?
-- `messages.moderate`: no se clasificó como global ni por zona.
-- Efecto de desactivar una zona sobre sus asignaciones (nunca debe convertir un rol limitado en global).
+- En las fichas manda el país del pin de ficha; sin pin, `home_country`; sin ambos, solo un admin global.
+- Cambiar el país de un pin (propuesta o corrección del revisor) exige permiso en la zona de origen y en la de
+  destino.
+- `messages.moderate` es solo global.
+- Desactivar una zona conserva sus asignaciones, que no conceden nada mientras tanto; reactivarla las restaura.
+  Nunca pasan a globales.
 
 ## Fases sugeridas
 
-- [ ] **1. Países.** Tabla `countries`, `country_code` y relleno desde los nombres; revisar los que no casen.
+- [x] **1. Países.** Tabla `countries`, `country_code` y relleno desde los nombres; revisar los que no casen.
+  `20261215000000_countries.sql`; los que no casan: `supabase/scripts/unmatched_countries.sql`. En
+  `profile_details` la columna es `home_country_code`.
 - [ ] **2. Zonas y alcance.** Tablas, `permissions.scopable`, `has_permission_in`, auditoría y pruebas SQL.
 - [ ] **3. Aplicación.** Políticas y funciones por área: pins y solicitudes, fichas, proyectos.
 - [ ] **4. Interfaz.** Admin → Zonas, selector en Usuarios, pestañas y contadores.

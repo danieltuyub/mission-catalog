@@ -616,6 +616,26 @@ select pg_temp.ok(
 );
 
 -- ---------------------------------------------------------------------------
+-- Countries: the code follows the text
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+select pg_temp.ok(
+  public.country_code_for(' mexico ') = 'MX' and public.country_code_for('United States') = 'US'
+  and public.country_code_for('Narnia') is null and public.country_code_for('') is null,
+  'a country is matched whatever its accents or case'
+);
+select pg_temp.act_as(pg_temp.u(1));
+update public.profile_details set home_country = 'Perú' where user_id = pg_temp.u(1);
+select pg_temp.ok((select home_country_code from public.profile_details where user_id = pg_temp.u(1)) = 'PE', 'saving a country sets its code');
+select pg_temp.fails($q$ update public.profile_details set home_country_code = 'MX' where user_id = pg_temp.u(1) $q$, 'permission denied');
+select pg_temp.fails($q$ update public.countries set name_es = 'x' $q$, 'permission denied');
+select pg_temp.act_as(null);
+select pg_temp.ok((select count(*) from public.countries) > 240, 'anyone reads the countries');
+select pg_temp.root();
+insert into public.projects (name, country, country_code) values ('Países', 'Narnia', 'MX');
+select pg_temp.ok((select country_code from public.projects where name = 'Países') is null, 'a code cannot be forged');
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));
