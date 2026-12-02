@@ -636,6 +636,102 @@ insert into public.projects (name, country, country_code) values ('Países', 'Na
 select pg_temp.ok((select country_code from public.projects where name = 'Países') is null, 'a code cannot be forged');
 
 -- ---------------------------------------------------------------------------
+-- Zones: a role held with them is worth only inside
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+create function pg_temp.zone(name text) returns uuid language sql stable security definer
+as $$ select id from public.zones where name_en = name $$;
+select pg_temp.ok(
+  (select count(*) from public.zones) >= 7
+  and (select count(*) from public.zone_countries where zone_id = pg_temp.zone('Latin America') and country_code in ('MX', 'GT', 'CU', 'BR', 'AR')) = 5
+  and not exists (select 1 from public.zone_countries where zone_id = pg_temp.zone('Latin America') and country_code in ('US', 'HT', 'ES')),
+  'the base zones are there'
+);
+
+-- A zone administrator.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_set_role_zones(pg_temp.u(2), 'zone_admin', array[pg_temp.zone('Europe')]);
+select pg_temp.fails($q$ select public.admin_set_role_zones(pg_temp.u(4), 'zone_admin', '{}') $q$, 'own_role');
+select pg_temp.fails($q$ select public.admin_set_role_zones(pg_temp.u(2), 'admin', array[pg_temp.zone('Europe')]) $q$, 'invalid_role');
+select pg_temp.fails($q$ select public.admin_set_role_zones(pg_temp.u(2), 'creator', array[pg_temp.zone('Europe')]) $q$, 'role_not_scopable');
+select pg_temp.fails($q$ select public.admin_save_role('zone_admin', 'a', 'a', false, array['pins.approve', 'users.manage']) $q$, 'role_zoned');
+select pg_temp.fails($q$ select public.admin_set_role_requires_zone('creator', true) $q$, 'role_not_scopable');
+select pg_temp.fails($q$ select public.admin_delete_zone(pg_temp.zone('Europe')) $q$, 'zone_in_use');
+select pg_temp.fails($q$ select public.admin_save_zone(null, 'x', 'x', true, array['XX']) $q$, 'invalid_country');
+select pg_temp.fails($q$ delete from public.user_role_zones $q$, 'permission denied');
+
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.ok(
+  public.has_permission_in('pins.approve', 'ES') and not public.has_permission_in('pins.approve', 'MX')
+  and not public.has_permission_in('pins.approve', null) and not public.has_permission('pins.approve')
+  and not public.has_permission_in('users.manage', 'ES'),
+  'a zone admin is one only inside the zone'
+);
+select pg_temp.ok(not (public.my_permissions() -> 'permissions') ? 'pins.approve', 'a zoned permission is not offered everywhere');
+select pg_temp.ok((select count(*) from public.user_role_zones) = 1, 'one reads their own zones');
+select pg_temp.fails($q$ select public.admin_set_role_zones(pg_temp.u(5), 'zone_admin', '{}') $q$, 'forbidden');
+
+select pg_temp.act_as(pg_temp.u(5));
+select pg_temp.ok((select count(*) from public.user_role_zones) = 0, 'users.manage reads no zones of others');
+select pg_temp.fails($q$ select public.admin_save_zone(null, 'x', 'x', true, '{}') $q$, 'forbidden');
+select pg_temp.fails($q$ select public.admin_delete_zone(pg_temp.zone('Asia')) $q$, 'forbidden');
+select pg_temp.fails($q$ select public.admin_set_role_requires_zone('validator', true) $q$, 'forbidden');
+
+-- Changing or switching off a zone changes the reach at once.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_save_zone(pg_temp.zone('Europe'), 'Europa', 'Europe', true, array['FR']);
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.ok(public.has_permission_in('pins.approve', 'FR') and not public.has_permission_in('pins.approve', 'ES'), 'the countries of a zone are its reach');
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_save_zone(pg_temp.zone('Europe'), 'Europa', 'Europe', false, array['FR']);
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.ok(
+  not public.has_permission_in('pins.approve', 'FR') and not public.has_permission('pins.approve'),
+  'an inactive zone grants nothing, and never everything'
+);
+
+-- Without zones the zone role is worth nothing, and the requirement cannot be lifted over that.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_set_role_zones(pg_temp.u(2), 'zone_admin', '{}');
+select pg_temp.fails($q$ select public.admin_set_role_requires_zone('zone_admin', false) $q$, 'role_has_unzoned_holders');
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.ok(
+  not public.has_permission('pins.approve') and not public.has_permission_in('pins.approve', 'FR'),
+  'a role that requires zones grants nothing without them'
+);
+
+-- A validator of a zone; without zones, everywhere as before.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_set_role_zones(pg_temp.u(2), 'validator', array[pg_temp.zone('Latin America')]);
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.ok(
+  public.has_permission_in('profiles.verify', 'PE') and not public.has_permission_in('profiles.verify', 'FR')
+  and not public.has_permission('profiles.verify'),
+  'a validator of a zone verifies only there'
+);
+select pg_temp.act_as(pg_temp.u(3));
+select pg_temp.ok(
+  public.has_permission('profiles.verify') and public.has_permission_in('profiles.verify', null),
+  'a role held without zones stays global'
+);
+
+-- Taking the role away takes its zones.
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_set_user_role(pg_temp.u(2), '{}'::text[]);
+select pg_temp.root();
+select pg_temp.ok(not exists (select 1 from public.user_role_zones where user_id = pg_temp.u(2)), 'a removed role loses its zones');
+select pg_temp.act_as(pg_temp.u(4));
+select public.admin_delete_zone(public.admin_save_zone(null, 'QA zona', 'QA zone', true, array['PT']));
+select pg_temp.root();
+select pg_temp.ok(
+  not exists (
+    select 1 from unnest(array['zone.created', 'zone.updated', 'zone.countries_changed', 'zone.deleted', 'user.role_zones_changed']) as e (action)
+    where not exists (select 1 from public.audit_log a where a.action = e.action)
+  ),
+  'zones and their assignments are recorded'
+);
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));

@@ -1,6 +1,6 @@
 # Plan: administradores por zonas geográficas
 
-Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fase 1 implementada**.
+Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fases 1 y 2 implementadas**.
 
 ## Objetivo
 
@@ -88,13 +88,23 @@ Comprobar antes de usar; puede haber cambiado.
 - `messages.moderate` es solo global.
 - Desactivar una zona conserva sus asignaciones, que no conceden nada mientras tanto; reactivarla las restaura.
   Nunca pasan a globales.
+- Un rol con algún permiso solo global no se puede limitar a zonas (ni recibir uno mientras esté limitado).
+- Rol genérico `zone_admin` («Administrador de zona») con los permisos por zona; editable desde la app. El rol
+  `admin` nunca se limita.
+- `roles.requires_zone`: un rol así (de entrada, `zone_admin`) no concede nada sin zonas.
+- Zonas base: seis continentes (sin Antártida) y Latinoamérica (México, Centroamérica, Caribe hispano y
+  Sudamérica).
+- Crear, editar y borrar zonas, y asignarlas: solo el rol `admin`.
 
 ## Fases sugeridas
 
 - [x] **1. Países.** Tabla `countries`, `country_code` y relleno desde los nombres; revisar los que no casen.
   `20261215000000_countries.sql`; los que no casan: `supabase/scripts/unmatched_countries.sql`. En
   `profile_details` la columna es `home_country_code`.
-- [ ] **2. Zonas y alcance.** Tablas, `permissions.scopable`, `has_permission_in`, auditoría y pruebas SQL.
+- [x] **2. Zonas y alcance.** Tablas, `permissions.scopable`, `has_permission_in`, auditoría y pruebas SQL.
+  `20261216000000_zones.sql`. Funciones para la fase 4: `admin_save_zone`, `admin_delete_zone`,
+  `admin_set_role_zones`, `admin_set_role_requires_zone`. Hasta la fase 3, un rol con zonas no concede nada en la
+  app (`has_permission` y `my_permissions` solo cuentan lo global).
 - [ ] **3. Aplicación.** Políticas y funciones por área: pins y solicitudes, fichas, proyectos.
 - [ ] **4. Interfaz.** Admin → Zonas, selector en Usuarios, pestañas y contadores.
 

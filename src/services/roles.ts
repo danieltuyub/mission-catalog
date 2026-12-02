@@ -101,7 +101,9 @@ export async function saveRole(input: RoleInput): Promise<void> {
     is_requestable: input.requestable,
     permission_keys: input.permissions,
   })
-  if (error) throw new Error(tError('actionFailed'))
+  if (!error) return
+  if (error.message.includes('role_zoned')) throw new Error(tError('roleZoned'))
+  throw new Error(tError('actionFailed'))
 }
 
 export async function deleteRole(id: string): Promise<void> {

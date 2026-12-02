@@ -281,7 +281,12 @@
       "pin_edit_request.rejected": "Rejected a change to a pin",
       "training.created": "Added a training to the catalog",
       "training.updated": "Changed a catalog training",
-      "training.deleted": "Deleted a catalog training"
+      "training.deleted": "Deleted a catalog training",
+      "zone.created": "Created a zone",
+      "zone.updated": "Changed a zone",
+      "zone.countries_changed": "Changed the countries of a zone",
+      "zone.deleted": "Deleted a zone",
+      "user.role_zones_changed": "Changed the zones of a user’s role"
     },
     "fields": {
       "name": "Name",
@@ -329,6 +334,9 @@
       "category": "Category",
       "message": "Message",
       "area_id": "Area",
+      "requires_zone": "Requires a zone",
+      "countries": "Countries",
+      "zones": "Zones",
       "profile_user_id": "Profile user"
     }
   },

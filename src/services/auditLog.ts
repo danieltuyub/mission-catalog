@@ -57,6 +57,11 @@ export const AUDIT_ACTIONS = [
   'training.created',
   'training.updated',
   'training.deleted',
+  'zone.created',
+  'zone.updated',
+  'zone.countries_changed',
+  'zone.deleted',
+  'user.role_zones_changed',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
