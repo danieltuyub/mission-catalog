@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const from = vi.hoisted(() => vi.fn())
-vi.mock('./supabaseClient', () => ({ supabase: { from } }))
+const rpc = vi.hoisted(() => vi.fn())
+vi.mock('./supabaseClient', () => ({ supabase: { from, rpc } }))
 
 import { listPendingVerifications } from './verifications'
 
@@ -44,5 +45,14 @@ describe('listPendingVerifications', () => {
     tables.user_skills = []
     tables.profile_verifications = []
     expect(await listPendingVerifications('me')).toHaveLength(1001)
+  })
+
+  it('keeps, for who verifies in zones, only the profiles they may verify', async () => {
+    tables.profile_details = [{ user_id: 'a' }, { user_id: 'b' }]
+    tables.user_skills = []
+    tables.profile_verifications = []
+    rpc.mockResolvedValue({ data: ['b'], error: null })
+    expect((await listPendingVerifications('me', true)).map((p) => p.userId)).toEqual(['b'])
+    expect(rpc).toHaveBeenCalledWith('profiles_i_verify', { ids: ['a', 'b'] })
   })
 })

@@ -32,7 +32,7 @@ describe('ValidationsSection', () => {
     expect(screen.getByRole('link', { name: 'Revisar la ficha de Ana' })).toHaveAttribute('href', '#/admin/validaciones/u1')
     expect(screen.getByText('Testimonio · Nueva')).toBeInTheDocument()
     expect(screen.getByText('Habilidades espirituales · Revalidar')).toBeInTheDocument()
-    expect(svc.listPendingVerifications).toHaveBeenCalledWith('admin-1')
+    expect(svc.listPendingVerifications).toHaveBeenCalledWith('admin-1', false)
   })
 
   it('says when nobody is waiting', async () => {

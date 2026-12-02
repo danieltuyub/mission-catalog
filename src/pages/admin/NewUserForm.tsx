@@ -8,10 +8,15 @@ import { generatePassword } from '../../services/passwords'
 import { can, isAdmin } from '../../services/permissions'
 import { BASE_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
+import RoleZonesFields from './RoleZonesFields'
+import type { Zoning } from '../../hooks/useZoning'
+import { setRoleZones, type RoleZones } from '../../services/zones'
 import RoleCheckboxes from './RoleCheckboxes'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 
 interface Props {
+  /** Null until read: roles are then assigned without zones. */
+  zoning?: Zoning | null
   /** An account was created: the list should be read again. */
   onCreated: () => void
   onClose: () => void
@@ -20,12 +25,13 @@ interface Props {
 const MAX_PASSWORD_LENGTH = 72
 
 /** "Nuevo usuario": an account with a temporary password the admin hands over (until emails can be sent). */
-export default function NewUserForm({ onCreated, onClose }: Props) {
+export default function NewUserForm({ onCreated, onClose, zoning = null }: Props) {
   const { t } = useTranslation('admin')
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [selected, setSelected] = useState<string[]>([BASE_ROLE])
+  const [zones, setZones] = useState<RoleZones>({})
   // Only admins hand out roles: anyone else creates plain accounts.
   const auth = useAuth()
   const canAssign = isAdmin(auth)
@@ -44,7 +50,21 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setSaving(true)
     setError(null)
     try {
-      const id = await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), roles: selected, password })
+      // A role limited to zones is given with them afterwards, so it is never held everywhere in between.
+      const limited = selected.filter((r) => zones[r]?.length)
+      const id = await createUser({
+        email: email.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        roles: selected.filter((r) => !limited.includes(r)),
+        password,
+      })
+      // The account exists from here on: the password is shown even if a zone fails.
+      try {
+        for (const role of limited) await setRoleZones(id, role, zones[role])
+      } catch {
+        showToast(t('zones.notAssigned'))
+      }
       setCreated({ id, email: email.trim(), password })
       onCreated()
     } catch (err) {
@@ -59,6 +79,7 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setFirstName('')
     setLastName('')
     setSelected([BASE_ROLE])
+    setZones({})
     setPassword(generatePassword())
   }
 
@@ -154,6 +175,7 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
         </div>
       </div>
       {canAssign && <RoleCheckboxes roles={roles} selected={selected} onChange={setSelected} />}
+      {canAssign && zoning && <RoleZonesFields roles={roles} selected={selected} zoning={zoning} value={zones} onChange={setZones} />}
       <p className="text-xs text-stone-500">
         {t('newUser.note')}
       </p>

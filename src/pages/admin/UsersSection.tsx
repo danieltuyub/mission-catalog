@@ -13,6 +13,9 @@ import { hasProfileAccess, isAdmin } from '../../services/permissions'
 import { ADMIN_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import NewUserForm from './NewUserForm'
+import RoleZonesFields from './RoleZonesFields'
+import { useZoning, type Zoning } from '../../hooks/useZoning'
+import { setRoleZones, zoneName, type RoleZones } from '../../services/zones'
 import RoleCheckboxes from './RoleCheckboxes'
 import UserProfileView from './UserProfileView'
 import { Empty, LoadError, Loading, SearchBox } from './ui'
@@ -43,10 +46,27 @@ function useBlockText(): (u: AdminUser) => string | null {
   }
 }
 
-function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: boolean; onSaved: () => void; onCancel: () => void }) {
+function UserEditor({
+  user,
+  self,
+  zoning,
+  onSaved,
+  onCancel,
+}: {
+  user: AdminUser
+  self: boolean
+  /** Null for who does not assign roles, or until read. */
+  zoning: Zoning | null
+  onSaved: () => void
+  onCancel: () => void
+}) {
   const [first, setFirst] = useState(user.firstName)
   const [last, setLast] = useState(user.lastName)
   const [selected, setSelected] = useState(user.roles)
+  /** Only the roles whose zones were touched. */
+  const [zoneEdits, setZoneEdits] = useState<RoleZones>({})
+  const savedZones = zoning?.byUser.get(user.id) ?? {}
+  const zones = { ...savedZones, ...zoneEdits }
   // Only admins hand out roles.
   const canAssign = isAdmin(useAuth())
   const { roles } = useRoles()
@@ -65,6 +85,10 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
     setError(null)
     try {
       if (first !== user.firstName || last !== user.lastName) await updateUserName(user.id, first, last)
+      // Zones first: that call also gives a new role, so it is never held everywhere in between.
+      for (const [role, ids] of Object.entries(zoneEdits)) {
+        if (selected.includes(role) && !sameRoles(ids, savedZones[role] ?? [])) await setRoleZones(user.id, role, ids)
+      }
       if (!sameRoles(selected, user.roles)) await setUserRoles(user.id, selected)
       if (language !== (user.language ?? '')) await setUserLanguage(user.id, language || null)
       if (access !== 'keep' && !(access === 'none' && !blocked)) {
@@ -127,6 +151,9 @@ function UserEditor({ user, self, onSaved, onCancel }: { user: AdminUser; self: 
       {canAssign && (
         <RoleCheckboxes roles={roles} selected={selected} onChange={setSelected} disabled={self} title={self ? t('users.ownRole') : undefined} />
       )}
+      {canAssign && zoning && (
+        <RoleZonesFields roles={roles} selected={selected} zoning={zoning} value={zones} onChange={setZoneEdits} disabled={self} />
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -166,6 +193,13 @@ function UserList() {
   const { userId } = auth
   const { users, loading, error, reload } = useUsers()
   const { nameOfRole } = useRoles()
+  const { zoning, reload: reloadZoning } = useZoning(isAdmin(auth))
+  /** "Validator · Europe": the role, and where it is held when limited. */
+  const roleLabel = (user: string, role: string) => {
+    const ids = zoning?.byUser.get(user)?.[role] ?? []
+    const names = zoning?.zones.filter((z) => ids.includes(z.id)).map(zoneName) ?? []
+    return [nameOfRole(role), names.join(', ')].filter(Boolean).join(' · ')
+  }
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<string | null>(null)
@@ -210,7 +244,14 @@ function UserList() {
         </div>
       </div>
       <Collapsible open={creating}>
-        <NewUserForm onCreated={reload} onClose={closeNewUser} />
+        <NewUserForm
+          zoning={zoning}
+          onCreated={() => {
+            reload()
+            reloadZoning()
+          }}
+          onClose={closeNewUser}
+        />
       </Collapsible>
       {shown.length === 0 ? (
         <Empty>{t('users.none')}</Empty>
@@ -240,7 +281,7 @@ function UserList() {
                     )}
                     {u.roles.map((id) => (
                       <span key={id} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
-                        {nameOfRole(id)}
+                        {roleLabel(u.id, id)}
                       </span>
                     ))}
                   </div>
@@ -267,11 +308,13 @@ function UserList() {
                   <UserEditor
                     user={u}
                     self={self}
+                    zoning={zoning}
                     onCancel={() => setEditing(null)}
                     onSaved={() => {
                       setEditing(null)
                       showToast(t('users.updated'))
                       reload()
+                      reloadZoning()
                     }}
                   />
                 </Collapsible>

@@ -28,9 +28,10 @@ export interface PendingVerification {
 
 /**
  * Who has content without a current verification, `selfId` aside (nobody verifies themselves).
- * Needs a `profiles.*` permission: without it only the own profile is readable.
+ * Needs a `profiles.*` permission: without it only the own profile is readable. `inZones`: the viewer verifies
+ * only in some countries, and reads sheets they may not verify.
  */
-export async function listPendingVerifications(selfId: string): Promise<PendingVerification[]> {
+export async function listPendingVerifications(selfId: string, inZones = false): Promise<PendingVerification[]> {
   const [testimonies, spiritual, history] = await Promise.all([
     readAll<{ user_id: string }>((from, to) =>
       supabase.from('profile_details').select('user_id').neq('testimony', '').order('user_id').range(from, to),
@@ -57,10 +58,18 @@ export async function listPendingVerifications(selfId: string): Promise<PendingV
   const once = new Set(history.map((r) => key(r.user_id, r.subject)))
   const users = new Set(SUBJECTS.flatMap((subject) => [...withContent[subject]]))
   users.delete(selfId)
-  return [...users].flatMap((userId) => {
+  const mine = inZones && users.size > 0 ? new Set(await verifiable([...users])) : users
+  return [...mine].flatMap((userId) => {
     const subjects = SUBJECTS.filter((s) => withContent[s].has(userId) && !verified.has(key(userId, s)))
     return subjects.length > 0 ? [{ userId, subjects, again: subjects.filter((s) => once.has(key(userId, s))) }] : []
   })
+}
+
+/** Of these profiles, the ones the signed-in user may verify. */
+export async function verifiable(ids: string[]): Promise<string[]> {
+  const { data, error } = await supabase.rpc('profiles_i_verify', { ids })
+  if (error) throw new Error(tError('loadPendingVerifications'))
+  return data as string[]
 }
 
 /** Full names by id (never emails). Whoever has no name gets an empty one. */

@@ -16,7 +16,7 @@ import { listPinLocations } from '../../services/pinLocations'
 import { placeLabel, placeSuggestions } from '../../services/pinPlace'
 import { deletePin, getPins, pinImageUrl } from '../../services/pinService'
 import { deleteProfilePin, listProfilePins, type ProfilePin } from '../../services/profilePins'
-import { hasProfileAccess } from '../../services/permissions'
+import { can, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Pin } from '../../types'
 import UserProfileView from './UserProfileView'
@@ -33,11 +33,12 @@ const ALL = ''
 const SEARCHABLE_FROM = 10
 
 /** The map's pins plus the hidden profile ones; `profiles` says which are of a profile, and whether they show. */
-async function loadPins() {
-  const [shown, ofProfiles] = await Promise.all([getPins(), listProfilePins()])
+async function loadPins(inZones: boolean) {
+  // The exact places come only for the pins the viewer manages: in zones, that is the list.
+  const [shown, ofProfiles, mine] = await Promise.all([getPins(), listProfilePins(), inZones ? listPinLocations() : null])
   const ids = new Set(shown.map((p) => p.id))
   return {
-    list: [...shown, ...ofProfiles.filter((p) => !ids.has(p.pin.id)).map((p) => p.pin)],
+    list: [...shown, ...ofProfiles.filter((p) => !ids.has(p.pin.id)).map((p) => p.pin)].filter((p) => !mine || mine.has(p.id)),
     profiles: new Map(ofProfiles.map((p) => [p.pin.id, p])),
   }
 }
@@ -53,6 +54,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
   const [pins, setPins] = useState<Pin[] | null>(null)
   const [profiles, setProfiles] = useState<Map<string, ProfilePin>>(new Map())
   const auth = useAuth()
+  const inZones = !can(auth, 'pins.write')
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
   const [query, setQuery] = useState('')
@@ -74,7 +76,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
   useEffect(() => {
     if (away) return
     let cancelled = false
-    loadPins().then(
+    loadPins(inZones).then(
       ({ list, profiles }) => {
         if (cancelled) return
         setPins(list)
@@ -86,7 +88,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
     return () => {
       cancelled = true
     }
-  }, [version, away, t])
+  }, [inZones, version, away, t])
 
   // Who answers for each pin (private table): when it cannot be read the selectors just start empty.
   useEffect(() => {

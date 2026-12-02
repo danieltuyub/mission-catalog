@@ -4,7 +4,7 @@ import { useDelayed } from '../hooks/useDelayed'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
 import { useUserDirectory } from '../hooks/useUserDirectory'
-import { can, canEditProject } from '../services/permissions'
+import { canEditProject, canIn } from '../services/permissions'
 import { updateProjectWithImages } from '../services/projectAdmin'
 import { clearFilterOptionsCache } from '../services/projectService'
 import type { Project } from '../types'
@@ -38,7 +38,7 @@ export default function ProjectEditor({ id, onSaved, onCancel }: Props) {
   const { project, loading, error } = useProject(id)
   const auth = useAuth()
   const allowed = !project || canEditProject(auth, project)
-  const Form = can(auth, 'projects.update_any') ? OwnerProjectForm : ProjectForm
+  const Form = canIn(auth, 'projects.update_any', project?.country_code) ? OwnerProjectForm : ProjectForm
   const showPlaceholder = useDelayed(loading, SKELETON_DELAY_MS)
 
   async function save({ project: patch, images }: ProjectFormData) {

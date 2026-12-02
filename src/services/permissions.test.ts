@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ADMIN, CREATOR, SIGNED_OUT, SUBSCRIBER } from '../test/auth'
-import { can, canEditProject, profileHref } from './permissions'
+import { can, canAnywhere, canEditProject, canIn, profileHref } from './permissions'
 
 describe('can', () => {
   it('guests can do nothing', () => {
@@ -56,3 +56,25 @@ describe('profileHref', () => {
   })
 })
 
+
+describe('permissions limited to zones', () => {
+  const zoned = { ...SUBSCRIBER, zones: { 'pins.write': ['MX'], 'projects.update_any': ['MX'] } }
+
+  it('open the screen, and act only on their countries', () => {
+    expect(canAnywhere(zoned, 'pins.write')).toBe(true)
+    expect(can(zoned, 'pins.write')).toBe(false)
+    expect(canIn(zoned, 'pins.write', 'MX')).toBe(true)
+    expect(canIn(zoned, 'pins.write', 'ES')).toBe(false)
+    expect(canIn(zoned, 'pins.write', null)).toBe(false)
+    expect(canAnywhere(zoned, 'pins.approve')).toBe(false)
+  })
+
+  it('let a project of the zone be edited', () => {
+    expect(canEditProject(zoned, { created_by: 'other', country_code: 'MX' })).toBe(true)
+    expect(canEditProject(zoned, { created_by: 'other', country_code: 'ES' })).toBe(false)
+  })
+
+  it('global permissions reach any country, known or not', () => {
+    expect(canIn(ADMIN, 'pins.write', null)).toBe(true)
+  })
+})

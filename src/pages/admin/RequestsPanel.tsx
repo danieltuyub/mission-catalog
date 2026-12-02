@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import { useAdminRequestUserId } from '../../hooks/useRoute'
-import { can, hasProfileAccess, isAdmin } from '../../services/permissions'
+import { hasProfileAccess, isAdmin, canAnywhere } from '../../services/permissions'
 import { countPendingRequests } from '../../services/pinRequests'
 import { countPendingProfilePins } from '../../services/profilePins'
 import { countPendingRoleRequests } from '../../services/roleRequests'
@@ -26,8 +26,8 @@ function Requests({ onOpenProfile }: { onOpenProfile: () => void }) {
   const { t } = useTranslation('admin')
   const auth = useAuth()
   const allowed: Record<Kind, boolean> = {
-    pins: can(auth, 'pins.approve'),
-    profilePins: can(auth, 'profiles.authorize_pin'),
+    pins: canAnywhere(auth, 'pins.approve'),
+    profilePins: canAnywhere(auth, 'profiles.authorize_pin'),
     roles: isAdmin(auth),
   }
   const kinds = (Object.keys(CONTENT) as Kind[]).filter((k) => allowed[k])

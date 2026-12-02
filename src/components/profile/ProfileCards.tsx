@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
-import { can } from '../../services/permissions'
+import { can, canAnywhere } from '../../services/permissions'
+import { verifiable } from '../../services/verifications'
 import { canEditProfile, getContentDates, type ContentDates, type Subject } from '../../services/profileDetails'
 import { getProfileReview, type ProfileReview } from '../../services/profileReview'
 import BackersCard from './BackersCard'
@@ -18,11 +19,17 @@ import VerificationCard from './VerificationCard'
 const noDates = async (): Promise<ContentDates | null> => null
 const noReview = async (): Promise<ProfileReview | null> => null
 
+const isVerifiable = async (userId: string) => (await verifiable([userId])).includes(userId)
+const never = async () => false
+
 function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
   const { t } = useTranslation('profile')
   const auth = useAuth()
-  // Nobody verifies themselves.
-  const verifies = can(auth, 'profiles.verify') && userId !== auth.userId
+  // Nobody verifies themselves. In zones, only the database knows whether this sheet is in one.
+  const everywhere = can(auth, 'profiles.verify')
+  const asksZone = !everywhere && canAnywhere(auth, 'profiles.verify') && userId !== auth.userId
+  const inZone = useLoad(asksZone ? isVerifiable : never, userId)
+  const verifies = (everywhere && userId !== auth.userId) || (asksZone && inZone.data === true)
   const access = useLoad(canEditProfile, userId)
   // Read before the cards read the content, so a change in between is refused when verifying.
   const dates = useLoad<ContentDates | null>(verifies ? getContentDates : noDates, userId)

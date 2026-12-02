@@ -13,8 +13,7 @@ import {
   roleName,
   saveRole,
   type Permission,
-  type Role,
-} from '../../services/roles'
+  type Role, isZonable, setRoleRequiresZone } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import { ConfirmButton, LoadError, Loading } from './ui'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
@@ -36,6 +35,8 @@ function RoleEditor({ role, held, permissions, onSaved, onCancel }: EditorProps)
   const [nameEn, setNameEn] = useState(role?.nameEn ?? '')
   const [requestable, setRequestable] = useState(role?.requestable ?? false)
   const [chosen, setChosen] = useState<string[]>(held)
+  const [requiresZone, setRequiresZone] = useState(role?.requiresZone ?? false)
+  const zonable = isZonable(role?.id ?? '', chosen, permissions)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,7 +47,11 @@ function RoleEditor({ role, held, permissions, onSaved, onCancel }: EditorProps)
     setSaving(true)
     setError(null)
     try {
-      await saveRole({ id: role?.id ?? null, nameEs, nameEn, requestable, permissions: chosen })
+      const lifting = !!role?.requiresZone && !requiresZone
+      // Lifted before saving (it may then take any permission); required after (it must only hold limitable ones).
+      if (lifting) await setRoleRequiresZone(role.id, false)
+      const id = await saveRole({ id: role?.id ?? null, nameEs, nameEn, requestable, permissions: chosen })
+      if (requiresZone && !role?.requiresZone) await setRoleRequiresZone(id, true)
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : t('users.saveFailed'))
@@ -75,6 +80,18 @@ function RoleEditor({ role, held, permissions, onSaved, onCancel }: EditorProps)
           {t('rolesAdmin.requestable')}
         </label>
       )}
+      {role?.id !== BASE_ROLE && (
+        <label className="flex items-center gap-2 text-sm text-stone-600 has-disabled:opacity-60">
+          <input
+            type="checkbox"
+            checked={requiresZone}
+            disabled={!requiresZone && !zonable}
+            onChange={(e) => setRequiresZone(e.target.checked)}
+            className="size-4 accent-brand-primary"
+          />
+          {t('rolesAdmin.requiresZone')}
+        </label>
+      )}
       <fieldset>
         <legend className="text-sm text-stone-600">{t('rolesAdmin.permissions')}</legend>
         <ul className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -84,11 +101,13 @@ function RoleEditor({ role, held, permissions, onSaved, onCancel }: EditorProps)
                 <input
                   type="checkbox"
                   checked={chosen.includes(p.key)}
+                  disabled={requiresZone && !p.scopable && !chosen.includes(p.key)}
                   aria-describedby={`permission-${p.key}`}
                   onChange={(e) => setChosen((list) => (e.target.checked ? [...list, p.key] : list.filter((k) => k !== p.key)))}
                   className="mt-0.5 size-4 accent-brand-primary"
                 />
                 <span className="text-stone-900">{permissionName(p)}</span>
+                {p.scopable && <span className={chip}>{t('rolesAdmin.byZone')}</span>}
               </label>
               <p id={`permission-${p.key}`} className="pl-6 text-xs text-stone-500">
                 {permissionDescription(p)}
@@ -194,6 +213,7 @@ export default function RolesSection() {
                     <h3 className="text-sm font-semibold text-brand-primary">{roleName(role)}</h3>
                     {role.system && <span className={chip}>{t('rolesAdmin.system')}</span>}
                     {role.requestable && <span className={chip}>{t('rolesAdmin.requestableChip')}</span>}
+                    {role.requiresZone && <span className={chip}>{t('rolesAdmin.requiresZoneChip')}</span>}
                   </div>
                   <p className="mt-1 text-[13px] text-stone-500">
                     {locked

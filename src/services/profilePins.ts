@@ -1,6 +1,6 @@
 import { tError } from '../i18n'
 import type { Pin, PinKind, PinRequestStatus } from '../types'
-import { publishRequestImage, removeRequestImage, uploadRequestImage } from './pinRequests'
+import { publishRequestImage, removeRequestImage, uploadRequestImage, IN_REACH } from './pinRequests'
 import { removePinImage } from './pinService'
 import { supabase } from './supabaseClient'
 
@@ -112,7 +112,7 @@ export async function listProfilePinRequestsPage(
   filter: 'pending' | 'reviewed',
   page: number,
 ): Promise<{ requests: ProfilePinRequest[]; total: number }> {
-  const base = supabase.from(TABLE).select(COLUMNS, { count: 'exact' }).not('profile_user_id', 'is', null)
+  const base = supabase.from(TABLE).select(COLUMNS, { count: 'exact' }).not('profile_user_id', 'is', null).eq(IN_REACH, true)
   const from = (page - 1) * PROFILE_PIN_PAGE_SIZE
   const { data, error, count } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
     .order('created_at', { ascending: false })
@@ -122,7 +122,7 @@ export async function listProfilePinRequestsPage(
 }
 
 async function count(pending: boolean): Promise<number> {
-  const base = supabase.from(TABLE).select('id', { count: 'exact', head: true }).not('profile_user_id', 'is', null)
+  const base = supabase.from(TABLE).select('id', { count: 'exact', head: true }).not('profile_user_id', 'is', null).eq(IN_REACH, true)
   const { count: n, error } = await (pending ? base.eq('status', 'pending') : base.neq('status', 'pending'))
   if (error) throw new Error(error.message)
   return n ?? 0

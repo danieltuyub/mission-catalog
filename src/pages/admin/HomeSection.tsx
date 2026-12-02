@@ -5,7 +5,7 @@ import { useRoles } from '../../hooks/useRoles'
 import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { listOldestPending, type PendingItem, type PendingKind } from '../../services/attention'
 import { AUDIT_ACTIONS, listAuditLog, type AuditEntry } from '../../services/auditLog'
-import { can, isAdmin, profileHref } from '../../services/permissions'
+import { can, isAdmin, profileHref, canAnywhere } from '../../services/permissions'
 import { listProfilePins, type ProfilePin } from '../../services/profilePins'
 import { ADMIN_NEW_PROJECT_URL } from '../../services/editOrigin'
 import Icon, { type IconName } from './Icon'
@@ -236,10 +236,10 @@ function QuickActions() {
       href: ADMIN_NEW_PROJECT_URL,
       label: t('projects.new'),
       // The form opens over the projects section, which takes one of its permissions.
-      allowed: can(auth, 'projects.create') && (can(auth, 'projects.update_any') || can(auth, 'projects.delete_any')),
+      allowed: can(auth, 'projects.create') && (canAnywhere(auth, 'projects.update_any') || canAnywhere(auth, 'projects.delete_any')),
     },
     // Pins are placed on the map itself.
-    { href: '#/mapa', label: t('home.newPin'), allowed: can(auth, 'pins.write') },
+    { href: '#/mapa', label: t('home.newPin'), allowed: canAnywhere(auth, 'pins.write') },
   ].filter((a) => a.allowed)
   if (actions.length === 0) return null
   return (
@@ -268,16 +268,16 @@ export default function HomeSection({
 }) {
   const { t } = useTranslation('admin')
   const auth = useAuth()
-  const reviews = can(auth, 'pins.approve') || can(auth, 'profiles.authorize_pin') || isAdmin(auth)
-  const verifies = can(auth, 'profiles.verify')
+  const reviews = canAnywhere(auth, 'pins.approve') || canAnywhere(auth, 'profiles.authorize_pin') || isAdmin(auth)
+  const verifies = canAnywhere(auth, 'profiles.verify')
   const inbox = can(auth, 'messages.moderate')
   const history = can(auth, 'users.manage') || can(auth, 'profiles.audit_read')
   const kinds: PendingKind[] = [
-    ...(can(auth, 'pins.approve') ? ['pins' as const] : []),
-    ...(can(auth, 'profiles.authorize_pin') ? ['profilePins' as const] : []),
+    ...(canAnywhere(auth, 'pins.approve') ? ['pins' as const] : []),
+    ...(canAnywhere(auth, 'profiles.authorize_pin') ? ['profilePins' as const] : []),
     ...(isAdmin(auth) ? ['roles' as const] : []),
   ]
-  const seesPins = can(auth, 'pins.write') || can(auth, 'profiles.authorize_pin')
+  const seesPins = canAnywhere(auth, 'pins.write') || canAnywhere(auth, 'profiles.authorize_pin')
   const attends = kinds.length > 0 || seesPins
 
   return (

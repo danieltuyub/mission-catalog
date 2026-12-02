@@ -848,12 +848,44 @@ select pg_temp.fails($q$ update public.projects set country = 'España' where na
 select pg_temp.ok(pg_temp.touched($q$ delete from public.projects where name = 'QA proyecto ES' $q$) = 0, 'nor deletes them');
 select pg_temp.ok(pg_temp.touched($q$ delete from public.projects where name = 'QA proyecto MX' $q$) = 1, 'and deletes those of the zone');
 
+-- What the app reads to offer zones.
+select pg_temp.ok(
+  public.my_permissions() -> 'zones' -> 'pins.write' = '["MX"]'::jsonb
+  and not public.my_permissions() -> 'permissions' ? 'pins.write',
+  'zoned permissions come apart, with their countries'
+);
+select pg_temp.ok(cardinality(array(select public.profiles_i_verify(array[pg_temp.u(11), pg_temp.u(12)]))) = 0, 'nobody of another zone to verify');
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(cardinality(array(select public.profiles_i_verify(array[pg_temp.u(11), pg_temp.u(12)]))) = 2, 'the profiles of the zone to verify');
+select pg_temp.root();
+with r as (
+  insert into public.pin_requests (requested_by, title, lat, lng, country) values (pg_temp.u(11), 'QA en cola', 19, -99, 'México') returning id
+)
+select pg_temp.keep('queued', id::text) from r;
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(
+  (select public.in_my_review_reach(q) from public.pin_requests q where q.id = pg_temp.kept('queued')::uuid),
+  'a request of the zone waits in its queue'
+);
+select pg_temp.act_as(pg_temp.u(11));
+select pg_temp.ok(
+  (select not public.in_my_review_reach(q) from public.pin_requests q where q.id = pg_temp.kept('queued')::uuid),
+  'ones own request is read, not queued'
+);
+select pg_temp.act_as(null);
+select pg_temp.ok(
+  (select count(country_code) from public.pins) > 0 and (select count(country_code) from public.projects) > 0,
+  'the country code is public'
+);
+select pg_temp.fails($q$ select public.profiles_i_verify('{}') $q$, 'permission denied');
+
 -- A zone switched off.
 select pg_temp.act_as(pg_temp.u(4));
 select public.admin_save_zone(pg_temp.kept('mx')::uuid, 'QA México', 'QA Mexico', false, array['MX']);
 select pg_temp.act_as(pg_temp.u(9));
 select pg_temp.ok(pg_temp.touched($q$ update public.pins set description = 'z' where title = 'QA MX' $q$) = 0, 'a zone switched off opens nothing');
 select pg_temp.fails($q$ select * from public.admin_pin_locations() $q$, 'forbidden');
+select pg_temp.ok(public.my_permissions() -> 'zones' = '{}'::jsonb, 'nor is announced');
 select pg_temp.root();
 
 -- ---------------------------------------------------------------------------

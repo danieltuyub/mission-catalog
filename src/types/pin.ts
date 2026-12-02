@@ -11,6 +11,8 @@ export interface Pin {
   image_path: string | null
   /** Where it is; empty when not known yet. */
   country: string
+  /** ISO code derived by the database from `country`; null when it matches none. */
+  country_code?: string | null
   region: string
   city: string
   /** ISO 639 codes, at most 5. */

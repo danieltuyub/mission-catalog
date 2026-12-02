@@ -63,7 +63,7 @@ describe('AccountPage', () => {
   it('lists the sections the account may use and marks the current one', () => {
     window.location.hash = '#/cuenta/solicitudes'
     render(<AccountPage />)
-    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Pines', 'Proyectos', 'Mi cuenta', 'Mi ficha'])
+    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Pines', 'Proyectos', 'Cuenta', 'Perfil'])
     expect(chips().getByRole('link', { name: 'Pines' })).toHaveAttribute('aria-current', 'page')
     expect(chips().getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/cuenta/mensajes')
     expect(screen.getByText('sección solicitudes')).toBeInTheDocument()
@@ -73,7 +73,7 @@ describe('AccountPage', () => {
     vi.mocked(getAuthSnapshot).mockReturnValue({ ...CREATOR, permissions: ['projects.save'] })
     window.location.hash = '#/cuenta/proyectos'
     render(<AccountPage />)
-    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Proyectos', 'Mi cuenta', 'Mi ficha'])
+    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Proyectos', 'Cuenta', 'Perfil'])
   })
 
   it('shows the unread count on Mensajes', () => {

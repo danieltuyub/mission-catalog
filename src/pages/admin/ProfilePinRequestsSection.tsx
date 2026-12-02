@@ -7,7 +7,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
 import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { languageLabel } from '../../services/languages'
-import { can, isAdmin } from '../../services/permissions'
+import { isAdmin, canAnywhere } from '../../services/permissions'
 import { kindLabel } from '../../services/pinKinds'
 import { placeLabel } from '../../services/pinPlace'
 import { getProfileDetails, getVerificationStates } from '../../services/profileDetails'
@@ -54,7 +54,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
           </div>
         )}
       </Loaded>
-      {can(auth, 'profiles.verify') && !own && (
+      {canAnywhere(auth, 'profiles.verify') && !own && (
         <a href={`#/admin/validaciones/${request.userId}`} className="inline-block text-sm text-brand-primary underline">
           {t('profilePins.seeProfile')}
         </a>

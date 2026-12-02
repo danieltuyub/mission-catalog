@@ -17,7 +17,7 @@ import {
   type AdminProjectSortKey,
 } from '../../services/adminProjectsView'
 import { deleteProjectWithImages, listAdminProjects, type AdminProject } from '../../services/projectAdmin'
-import { can, canEditProject } from '../../services/permissions'
+import { can, canEditProject, canIn } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Project } from '../../types'
 import ProjectCreator from '../../components/ProjectCreator'
@@ -70,6 +70,7 @@ const toRow = (p: Project): AdminProject => ({
   name: p.name,
   status: p.status,
   country: p.country,
+  country_code: p.country_code,
   region: p.region,
   created_by: p.created_by,
   updated_at: p.updated_at,
@@ -85,7 +86,7 @@ export default function ProjectsAdminSection() {
   const { nameOf } = useUserDirectory()
   const auth = useAuth()
   const canCreate = can(auth, 'projects.create')
-  const canDelete = can(auth, 'projects.delete_any')
+  const everywhere = can(auth, 'projects.update_any') || can(auth, 'projects.delete_any')
   const [projects, setProjects] = useState<AdminProject[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -115,9 +116,13 @@ export default function ProjectsAdminSection() {
   const sorted = useMemo(() => {
     const value = (p: AdminProject) =>
       sort.key === 'name' ? p.name : sort.key === 'status' ? statusLabel(p.status) : sort.key === 'place' ? placeOf(p) : sort.key === 'creator' ? nameOf(p.created_by ?? null) : p.updated_at
-    const list = [...(projects ?? [])].sort((a, b) => collator.compare(value(a), value(b)) || collator.compare(a.name, b.name))
+    // In zones, only what the viewer manages (the catalog itself is public).
+    const managed = (projects ?? []).filter(
+      (p) => everywhere || canIn(auth, 'projects.update_any', p.country_code) || canIn(auth, 'projects.delete_any', p.country_code),
+    )
+    const list = managed.sort((a, b) => collator.compare(value(a), value(b)) || collator.compare(a.name, b.name))
     return sort.descending ? list.reverse() : list
-  }, [projects, sort, nameOf, statusLabel])
+  }, [projects, everywhere, auth, sort, nameOf, statusLabel])
 
   function sortBy(key: AdminProjectSortKey) {
     const next = { key, descending: sort.key === key ? !sort.descending : false }
@@ -289,7 +294,7 @@ export default function ProjectsAdminSection() {
                         {t('edit')}
                       </a>
                     )}
-                    {canDelete && (
+                    {canIn(auth, 'projects.delete_any', p.country_code) && (
                       <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(p)} />
                     )}
                   </div>

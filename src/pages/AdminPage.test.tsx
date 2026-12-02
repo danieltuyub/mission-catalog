@@ -52,11 +52,11 @@ describe('AdminPage', () => {
     expect(window.location.hash).toBe('#/admin/inicio')
   })
 
-  it('lists the eleven sections and marks the current one', () => {
+  it('lists the twelve sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(11)
+    expect(nav.querySelectorAll('a')).toHaveLength(12)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
   })
@@ -92,7 +92,7 @@ describe('AdminPage', () => {
     window.location.hash = '#/admin/inicio'
     render(<AdminPage />)
     expect(await screen.findByLabelText('1 ficha por validar')).toBeInTheDocument()
-    expect(listPendingVerifications).toHaveBeenCalledWith('sub-1')
+    expect(listPendingVerifications).toHaveBeenCalledWith('sub-1', false)
   })
 
   it('shows only the tabs the permissions open, and leaves the others', async () => {

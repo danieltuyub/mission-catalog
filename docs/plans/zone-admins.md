@@ -1,6 +1,6 @@
 # Plan: administradores por zonas geográficas
 
-Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fases 1 a 3 implementadas**.
+Fuente de verdad del trabajo. Una fase por sesión; marcar al terminar. Estado al 2026-12-02: **fases 1 a 4 implementadas**.
 
 ## Objetivo
 
@@ -114,9 +114,10 @@ Comprobar antes de usar; puede haber cambiado.
   `admin_set_role_zones`, `admin_set_role_requires_zone`. Hasta la fase 3, un rol con zonas no concede nada en la
   app (`has_permission` y `my_permissions` solo cuentan lo global).
 - [x] **3. Aplicación.** Políticas y funciones por área: pins y solicitudes, fichas, proyectos.
-  `20261217000000_zone_enforcement.sql`. Una ficha con pin sin país es «Sin país». Pendiente para la fase 4:
-  `my_permissions` no incluye lo limitado a zonas, así que el panel aún no se abre a un admin de zona.
-- [ ] **4. Interfaz.** Admin → Zonas, selector en Usuarios, pestañas y contadores.
+  `20261217000000_zone_enforcement.sql`. Una ficha con pin sin país es «Sin país».
+- [x] **4. Interfaz.** Admin → Zonas, selector en Usuarios, pestañas y contadores.
+  `20261218000000_zone_interface.sql` (`my_permissions().zones`, `in_my_review_reach`, `profiles_i_verify`). Se
+  aplica antes de desplegar la app.
 
 Migraciones solo hacia adelante. Cada fase termina con `npx tsc -b`, `npm run lint`, `npm test` en verde, textos
 es/en y auditoría con etiqueta.

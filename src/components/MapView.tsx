@@ -15,7 +15,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useGeolocation, type GeoStatus } from '../hooks/useGeolocation'
 import { usePins } from '../hooks/usePins'
 import { loadMapView, saveMapView } from '../services/mapViewStorage'
-import { can, profileHref } from '../services/permissions'
+import { can, profileHref, canAnywhere, canIn } from '../services/permissions'
 import type { Pin } from '../types'
 import { PIN_PRIVACY_RADIUS_M } from '../services/pinPrivacy'
 import { setPinContact } from '../services/pinContacts'
@@ -124,14 +124,14 @@ export default function MapView() {
   const [savedView] = useState(loadMapView)
   const { status, position, locate } = useGeolocation()
   const auth = useAuth()
-  const canWritePins = can(auth, 'pins.write')
+  const canWritePins = canAnywhere(auth, 'pins.write')
   // Admins create pins directly; everyone else with the permission proposes them.
   const canRequestPins = !canWritePins && can(auth, 'pins.request')
   const { pins, error, addPin, editPin } = usePins()
   /** Pins that follow a profile, with its user: nobody edits them here. */
   const [profilePins, setProfilePins] = useState<ReadonlyMap<string, string>>(new Map())
   // Who may ask which pins are of a profile.
-  const knowsProfiles = canWritePins || can(auth, 'profiles.authorize_pin')
+  const knowsProfiles = canWritePins || canAnywhere(auth, 'profiles.authorize_pin')
   const [placing, setPlacing] = useState(false)
   const [draft, setDraft] = useState<{ lat: number; lng: number; request: boolean } | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -248,7 +248,7 @@ export default function MapView() {
       <PinCard
         pin={selected}
         onClose={() => setSelectedId(null)}
-        onEdit={canWritePins && selected && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined}
+        onEdit={selected && canIn(auth, 'pins.write', selected.country_code) && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined}
         profileHref={(knowsProfiles && selected && profilePins.has(selected.id) && profileHref(auth, profilePins.get(selected.id)!)) || undefined}
       />
 

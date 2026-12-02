@@ -1,6 +1,6 @@
 import type { AdminSection } from '../hooks/useRoute'
 import type { AuthState } from './authService'
-import { can } from './permissions'
+import { canAnywhere } from './permissions'
 
 /** The captions of the menu. */
 export type AdminGroup = 'revision' | 'contenido' | 'personas' | 'comunicacion' | 'sistema'
@@ -24,6 +24,7 @@ const TABS: readonly AdminTab[] = [
   { id: 'catalogos', group: 'contenido', permissions: ['catalogs.manage'] },
   { id: 'usuarios', group: 'personas', permissions: ['users.manage'] },
   { id: 'roles', group: 'personas', permissions: ['*'] },
+  { id: 'zonas', group: 'personas', permissions: ['*'] },
   { id: 'mensajes', group: 'comunicacion', permissions: ['messages.moderate'] },
   { id: 'contacto', group: 'comunicacion', permissions: ['messages.moderate'] },
   { id: 'auditoria', group: 'sistema', permissions: ['users.manage', 'profiles.audit_read'] },
@@ -32,13 +33,13 @@ const TABS: readonly AdminTab[] = [
 /** Opens along with any other section; it grants no access by itself. */
 const HOME: AdminTab = { id: 'inicio', permissions: [] }
 
-export function adminTabsFor(auth: Pick<AuthState, 'permissions'>): AdminTab[] {
-  const open = TABS.filter((tab) => tab.permissions.some((p) => can(auth, p)))
+export function adminTabsFor(auth: Pick<AuthState, 'permissions' | 'zones'>): AdminTab[] {
+  const open = TABS.filter((tab) => tab.permissions.some((p) => canAnywhere(auth, p)))
   return open.length > 0 ? [HOME, ...open] : []
 }
 
 /** Someone with at least one tab gets the panel. */
-export const hasAdminAccess = (auth: Pick<AuthState, 'permissions'>) => adminTabsFor(auth).length > 0
+export const hasAdminAccess = (auth: Pick<AuthState, 'permissions' | 'zones'>) => adminTabsFor(auth).length > 0
 
 /** Any of these opens the panel (the route guard). */
 export const ADMIN_PERMISSIONS = [...new Set(TABS.flatMap((tab) => tab.permissions))]

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
+import { can } from '../../services/permissions'
 import { useAdminValidationId } from '../../hooks/useRoute'
 import { getProfileNames, listPendingVerifications, type PendingVerification } from '../../services/verifications'
 import UserProfileView from './UserProfileView'
@@ -12,7 +13,9 @@ const PAGE_SIZE = 10
 
 function PendingList() {
   const { t, i18n } = useTranslation('admin')
-  const { userId } = useAuth()
+  const auth = useAuth()
+  const { userId } = auth
+  const inZones = !can(auth, 'profiles.verify')
   const [rows, setRows] = useState<(PendingVerification & { name: string })[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
@@ -23,7 +26,7 @@ function PendingList() {
     if (!userId) return
     let cancelled = false
     async function load(self: string) {
-      const pending = await listPendingVerifications(self)
+      const pending = await listPendingVerifications(self, inZones)
       const names = await getProfileNames(pending.map((p) => p.userId))
       return pending.map((p) => ({ ...p, name: names.get(p.userId) ?? '' }))
     }
@@ -38,7 +41,7 @@ function PendingList() {
     return () => {
       cancelled = true
     }
-  }, [userId, version, t])
+  }, [userId, inZones, version, t])
 
   if (error && !rows) return <LoadError message={error} onRetry={reload} />
   if (!rows) return <Loading />

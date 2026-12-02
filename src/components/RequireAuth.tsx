@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { loginUrl } from '../services/authRedirect'
-import { can } from '../services/permissions'
+import { canAnywhere } from '../services/permissions'
 
 interface Props {
   /** Needed to see the page: any one of these (admins always pass). Omit to allow any signed-in user. */
@@ -16,7 +16,7 @@ export default function RequireAuth({ permission, children }: Props) {
   const auth = useAuth()
   const { loading, email } = auth
   const signedOut = !loading && !email
-  const allowed = permission === undefined || [permission].flat().some((p) => can(auth, p))
+  const allowed = permission === undefined || [permission].flat().some((p) => canAnywhere(auth, p))
 
   useEffect(() => {
     if (signedOut) window.location.replace(loginUrl(window.location.hash.replace(/^#/, '') || '/'))

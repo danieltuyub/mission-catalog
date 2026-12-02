@@ -1,4 +1,5 @@
 import type { Pin } from '../types'
+import { tError } from '../i18n'
 import { compressImage } from './imageUtils'
 import { supabase } from './supabaseClient'
 
@@ -7,7 +8,7 @@ export type NewPin = Pick<Pin, 'title' | 'lat' | 'lng'> &
 
 const TABLE = 'pins'
 /** The exact place is private (it is not readable): never `select *` on this table. */
-export const PIN_COLUMNS = 'id, title, description, lat, lng, created_at, image_path, country, region, city, languages, kind'
+export const PIN_COLUMNS = 'id, title, description, lat, lng, created_at, image_path, country, country_code, region, city, languages, kind'
 const BUCKET = 'pin-images'
 
 /** Compress and upload an image; returns its storage path. */
@@ -42,9 +43,12 @@ export async function getPins(): Promise<Pin[]> {
 
 export type PinPatch = Partial<Pick<Pin, 'title' | 'description' | 'image_path' | 'country' | 'region' | 'city' | 'languages' | 'kind'>>
 
+/** Row level security refused: for whoever got this far, the country is outside their zones. */
+const writeError = (error: { code?: string }) => (error.code === '42501' ? new Error(tError('outsideZone')) : error)
+
 export async function updatePin(id: string, patch: PinPatch): Promise<Pin> {
   const { data, error } = await supabase.from(TABLE).update(patch).eq('id', id).select(PIN_COLUMNS).single()
-  if (error) throw error
+  if (error) throw writeError(error)
   return data as Pin
 }
 
@@ -55,7 +59,7 @@ export async function createPin(pin: NewPin): Promise<Pin> {
     .select(PIN_COLUMNS)
     .single()
 
-  if (error) throw error
+  if (error) throw writeError(error)
   return data as Pin
 }
 

@@ -10,6 +10,8 @@ export interface AuthState {
   email: string | null
   /** What the user may do (`'*'` for admins). Empty for guests. Use `can()` to check. */
   permissions: string[]
+  /** Per permission held only in zones, the ISO codes of the countries where it is. Use `canIn()`. */
+  zones?: Record<string, string[]>
   /** From the user's profile; empty until loaded or when not filled in yet. */
   firstName: string
   lastName: string
@@ -63,7 +65,9 @@ async function resolve(session: Session | null) {
   if (id !== resolveId) return // a newer session change won
   void syncLanguage(userId, profile)
   const permissions = !error && Array.isArray(data?.permissions) ? (data.permissions as string[]) : []
+  const zones = (!error && (data?.zones as Record<string, string[]> | undefined)) || {}
   const next: AuthState = {
+    zones,
     loading: false,
     userId,
     email,
@@ -82,7 +86,8 @@ async function resolve(session: Session | null) {
     state.lastName === next.lastName &&
     state.mustChangePassword === next.mustChangePassword &&
     state.permissions.length === next.permissions.length &&
-    state.permissions.every((p, i) => p === next.permissions[i])
+    state.permissions.every((p, i) => p === next.permissions[i]) &&
+    JSON.stringify(state.zones ?? {}) === JSON.stringify(next.zones)
   if (!same) setState(next)
 }
 

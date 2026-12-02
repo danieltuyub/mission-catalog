@@ -104,6 +104,8 @@ export async function requestImageUrl(path: string): Promise<string> {
 
 /** Requests per page in the review list. */
 export const REVIEW_PAGE_SIZE = 10
+/** Computed column: reading also covers one's own requests, which a zone reviewer may not review. */
+export const IN_REACH = 'in_my_review_reach'
 const REVIEW_FAILED = () => tError('reviewFailed')
 const ALREADY_REVIEWED = () => tError('alreadyReviewed')
 
@@ -114,7 +116,7 @@ export async function listRequestsPage(
   filter: ReviewFilter,
   page: number,
 ): Promise<{ requests: PinRequest[]; total: number }> {
-  const base = supabase.from(TABLE).select('*', { count: 'exact' }).is('profile_user_id', null)
+  const base = supabase.from(TABLE).select('*', { count: 'exact' }).is('profile_user_id', null).eq(IN_REACH, true)
   const from = (page - 1) * REVIEW_PAGE_SIZE
   const { data, error, count } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
     .order('created_at', { ascending: false })
@@ -129,6 +131,7 @@ export async function countReviewedRequests(): Promise<number> {
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
     .is('profile_user_id', null)
+    .eq(IN_REACH, true)
     .neq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -140,6 +143,7 @@ export async function countPendingRequests(): Promise<number> {
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
     .is('profile_user_id', null)
+    .eq(IN_REACH, true)
     .eq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -194,9 +198,11 @@ export async function approveRequest(request: PinRequest, edits: PinEdits = requ
       image_path: imagePath,
     })
     pinId = pin.id
-  } catch {
+  } catch (e) {
     if (imagePath) void removePinImage(imagePath).catch(() => {})
     await setStatus(request.id, 'approved', 'pending').catch(() => {})
+    // The country settled on is outside the reviewer's zones: say so, retrying will not help.
+    if (e instanceof Error && e.message === tError('outsideZone')) throw e
     throw new Error(tError('publishFailed'))
   }
   // Whoever proposed it answers for it. Not essential: the admin can set it later.

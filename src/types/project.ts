@@ -16,6 +16,8 @@ export interface Project {
   /** ISO date (YYYY-MM-DD) */
   started_at: string | null
   country: string | null
+  /** ISO code derived by the database from `country`; null when it matches none. */
+  country_code?: string | null
   region: string | null
   /** Contact data: only members get it (the guest query leaves it out). */
   phone?: string | null

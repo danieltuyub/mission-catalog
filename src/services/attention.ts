@@ -1,4 +1,5 @@
 import { tError } from '../i18n'
+import { IN_REACH } from './pinRequests'
 import { supabase } from './supabaseClient'
 
 export type PendingKind = 'pins' | 'profilePins' | 'roles'
@@ -28,7 +29,11 @@ async function oldest(kind: PendingKind, limit: number): Promise<PendingItem[]> 
       ? supabase.from('role_requests').select('id, created_at, user_id, role')
       : supabase.from('pin_requests').select('id, created_at, title')
   const scoped =
-    kind === 'pins' ? base.is('profile_user_id', null) : kind === 'profilePins' ? base.not('profile_user_id', 'is', null) : base
+    kind === 'pins'
+      ? base.is('profile_user_id', null).eq(IN_REACH, true)
+      : kind === 'profilePins'
+        ? base.not('profile_user_id', 'is', null).eq(IN_REACH, true)
+        : base
   const { data, error } = await scoped.eq('status', 'pending').order('created_at', { ascending: true }).limit(limit)
   if (error) throw new Error(tError('loadRequests'))
   return (data as Row[]).map((r) => ({ kind, id: r.id, createdAt: r.created_at, title: r.title, userId: r.user_id, role: r.role }))
