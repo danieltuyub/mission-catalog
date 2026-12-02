@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import PinFormModal from '../../components/PinFormModal'
 import { useAuth } from '../../hooks/useAuth'
+import { kindLabel } from '../../services/pinKinds'
+import { listMyPins, submitPinEdit } from '../../services/pinEdits'
+import { placeLabel } from '../../services/pinPlace'
 import { listMyRequests, MAX_PENDING_REQUESTS, requestImageUrl } from '../../services/pinRequests'
-import type { PinRequest, PinRequestStatus } from '../../types'
+import { getPins } from '../../services/pinService'
+import { showToast } from '../../services/toast'
+import type { OwnPin, Pin, PinRequest, PinRequestStatus } from '../../types'
+import { Chips } from '../admin/ui'
 
 const STATUS: Record<PinRequestStatus, { chip: string }> = {
   pending: { chip: 'bg-yellow-100 text-yellow-800' },
@@ -45,30 +52,83 @@ function RequestItem({ request }: { request: PinRequest }) {
         </div>
         {request.description && <p className="mt-1 line-clamp-2 text-sm text-stone-500">{request.description}</p>}
         <p className="mt-2 text-xs text-stone-400">
-          {t('requests.sentOn', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(new Date(request.created_at)) })} · {request.lat.toFixed(4)}, {request.lng.toFixed(4)}
+          {request.pin_id && `${t('requests.editOf')} · `}
+          {t('requests.sentOn', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(new Date(request.created_at)) })}
+          {!request.pin_id && ` · ${request.lat.toFixed(4)}, ${request.lng.toFixed(4)}`}
         </p>
       </div>
     </li>
   )
 }
 
-/** "Solicitudes de pines": what the user asked for and where each request stands. */
+const card = 'rounded-2xl bg-white p-4 shadow ring-1 ring-black/5'
+
+/** A pin of the user: it can be changed through a proposal that an admin reviews. */
+function OwnPinItem({ pin, onEdit }: { pin: OwnPin; onEdit: () => void }) {
+  const { t } = useTranslation('account')
+  return (
+    <li className={`${card} flex flex-wrap items-center gap-3`}>
+      <div className="min-w-0 flex-1">
+        <h3 title={pin.title} className="truncate font-semibold text-brand-primary">
+          {pin.title}
+        </h3>
+        <p className="text-sm text-stone-500">{[kindLabel(pin.kind), placeLabel(pin) || t('myPins.noPlace')].filter(Boolean).join(' · ')}</p>
+        {pin.pending && (
+          <p className="mt-1 inline-block rounded-full bg-yellow-100 px-3 py-0.5 text-xs font-medium text-yellow-800">{t('myPins.pending')}</p>
+        )}
+      </div>
+      <button
+        type="button"
+        aria-label={t('myPins.editAria', { title: pin.title })}
+        onClick={onEdit}
+        className="inline-flex h-10 items-center rounded-full bg-white px-4 text-sm text-brand-primary ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage"
+      >
+        {t('myPins.edit')}
+      </button>
+    </li>
+  )
+}
+
+type Filter = 'approved' | 'pending' | 'rejected'
+
+interface Loaded {
+  userId: string
+  requests: PinRequest[]
+  pins: OwnPin[]
+  error: string | null
+}
+
+/**
+ * "Pines": the user's pins, in one place. Approved ones (the live pins, which can be changed), those waiting for
+ * review (new pins and changes to a pin) and, when there are, the rejected ones.
+ */
 export default function RequestsSection() {
   const { t } = useTranslation('account')
   const { userId } = useAuth()
-  const [result, setResult] = useState<{ userId: string; requests: PinRequest[] | null; error: string | null } | null>(null)
+  const [result, setResult] = useState<Loaded | null>(null)
+  const [version, setVersion] = useState(0)
+  /** Until chosen, the approved ones when there are any, and else what waits. */
+  const [chosen, setChosen] = useState<Filter | null>(null)
+  const [editing, setEditing] = useState<OwnPin | null>(null)
+  const [known, setKnown] = useState<Pin[]>([])
 
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    listMyRequests(userId).then(
-      (requests) => !cancelled && setResult({ userId, requests, error: null }),
-      (e: unknown) => !cancelled && setResult({ userId, requests: null, error: e instanceof Error ? e.message : t('requests.error') }),
+    // The pins come from a newer function: without them the requests still show.
+    Promise.all([listMyRequests(userId), listMyPins().catch((): OwnPin[] => [])]).then(
+      ([requests, pins]) => !cancelled && setResult({ userId, requests, pins, error: null }),
+      (e: unknown) => !cancelled && setResult({ userId, requests: [], pins: [], error: e instanceof Error ? e.message : t('requests.error') }),
     )
     return () => {
       cancelled = true
     }
-  }, [userId, t])
+  }, [userId, t, version])
+
+  // The places already in use are suggested (and their spelling kept).
+  useEffect(() => {
+    getPins().then(setKnown, () => {})
+  }, [])
 
   const current = result?.userId === userId ? result : null
   if (!current) return <p className="py-10 text-center text-stone-500">{t('loading')}</p>
@@ -79,10 +139,14 @@ export default function RequestsSection() {
       </p>
     )
 
-  const requests = current.requests ?? []
-  const pending = requests.filter((r) => r.status === 'pending').length
+  const { requests, pins } = current
+  const pending = requests.filter((r) => r.status === 'pending')
+  const rejected = requests.filter((r) => r.status === 'rejected')
+  // Changes to a pin use no slot: the limit counts new pins only.
+  const slots = pending.filter((r) => !r.pin_id).length
+  const filter: Filter = chosen ?? (pins.length > 0 || pending.length === 0 ? 'approved' : 'pending')
 
-  if (requests.length === 0)
+  if (pins.length === 0 && requests.length === 0)
     return (
       <div className="rounded-2xl bg-white p-6 text-stone-600 shadow ring-1 ring-black/5">
         <p>{t('requests.none')}</p>
@@ -96,16 +160,66 @@ export default function RequestsSection() {
       </div>
     )
 
+  const options: { id: Filter; label: string; count: number }[] = [
+    { id: 'approved', label: t('requests.filter.approved'), count: pins.length },
+    { id: 'pending', label: t('requests.filter.pending'), count: pending.length },
+  ]
+  if (rejected.length > 0) options.push({ id: 'rejected', label: t('requests.filter.rejected'), count: rejected.length })
+
   return (
-    <section aria-label={t('requests.label')}>
-      <p className="mb-4 text-sm text-stone-500">
-        {t('requests.pendingCount', { pending, max: MAX_PENDING_REQUESTS })}
-      </p>
-      <ul className="space-y-3">
-        {requests.map((request) => (
-          <RequestItem key={request.id} request={request} />
+    <section aria-label={t('requests.label')} className="space-y-4">
+      <Chips label={t('requests.filter.label')} value={filter} onChange={setChosen} options={options} />
+      {filter === 'approved' &&
+        (pins.length === 0 ? (
+          <p className={`${card} text-sm text-stone-500`}>{t('requests.noneApproved')}</p>
+        ) : (
+          <>
+            <p className="text-sm text-stone-500">{t('myPins.hint')}</p>
+            <ul className="space-y-3">
+              {pins.map((pin) => (
+                <OwnPinItem key={pin.id} pin={pin} onEdit={() => setEditing(pin)} />
+              ))}
+            </ul>
+          </>
         ))}
-      </ul>
+      {filter === 'pending' &&
+        (pending.length === 0 ? (
+          <p className={`${card} text-sm text-stone-500`}>{t('requests.nonePending')}</p>
+        ) : (
+          <>
+            <p className="text-sm text-stone-500">{t('requests.slots', { used: slots, max: MAX_PENDING_REQUESTS })}</p>
+            <ul className="space-y-3">
+              {pending.map((request) => (
+                <RequestItem key={request.id} request={request} />
+              ))}
+            </ul>
+          </>
+        ))}
+      {filter === 'rejected' && (
+        <ul className="space-y-3">
+          {rejected.map((request) => (
+            <RequestItem key={request.id} request={request} />
+          ))}
+        </ul>
+      )}
+      {editing && userId && (
+        <PinFormModal
+          lat={editing.lat}
+          lng={editing.lng}
+          exactPosition={[editing.lat, editing.lng]}
+          pin={editing}
+          request
+          known={known}
+          onCancel={() => setEditing(null)}
+          onSubmit={async ({ title, description, country, region, city, kind, languages, image, removeImage }) => {
+            await submitPinEdit(userId, editing, { title, description, country, region, city, kind, languages }, image, removeImage)
+            setEditing(null)
+            setChosen('pending')
+            showToast(t('myPins.sent'))
+            setVersion((v) => v + 1)
+          }}
+        />
+      )}
     </section>
   )
 }

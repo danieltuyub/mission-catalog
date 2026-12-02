@@ -123,6 +123,13 @@ Reglas:
 - Borrar la cuenta borra su ficha y su pin.
 - Pedir un pin de ficha exige también `pins.request`. Si el usuario vacía su nombre, el pin conserva el anterior.
   `profile_pin_state()` informa si está autorizado y visible.
+- Editar un pin (`20261213000000_pin_edit_requests.sql`): quien lo creó (`pins.created_by`, el primer contacto, no
+  legible desde la API) propone cambios con `submit_pin_edit`; es una fila de `pin_requests` con `pin_id` (una
+  pendiente por pin; una nueva la reemplaza). El pin no cambia hasta que `pins.approve` la revisa con
+  `review_pin_edit` (corrige lugar, tipo e idiomas; una foto nueva se publica antes y la anterior se borra). Título,
+  descripción, foto, lugar escrito, tipo e idiomas; el punto en el mapa no se mueve. No usa los 5 cupos de pines
+  nuevos. Auditoría: `pin_edit_request.*` y el `pin.updated` del revisor. Se ve en Cuenta → Solicitudes → Mis pines
+  y en la cola de Solicitudes (con diff).
 - Borrar un rol borra sus solicitudes (quedan en auditoría). Un admin no revisa su propia solicitud de rol.
 - Hasta la fase 2: no dar `users.manage` a otro rol (`admin-create-user` le dejaría crear un admin), y la pantalla
   Usuarios asigna un solo rol (sobre un validador le quita `validator`).

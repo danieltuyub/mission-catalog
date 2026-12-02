@@ -38,4 +38,13 @@ export interface PinRequest {
   kind: PinKind | null
   status: PinRequestStatus
   created_at: string
+  /** Set when it proposes changes to this pin instead of a new one. */
+  pin_id: string | null
+  /** With changes to a pin and no new photo: the pin loses the one it has. */
+  remove_image: boolean
+}
+
+/** A pin of the signed-in user, with its exact place (theirs to know) and the change waiting for review, if any. */
+export interface OwnPin extends Pin {
+  pending: PinRequest | null
 }

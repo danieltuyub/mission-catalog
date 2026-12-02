@@ -489,6 +489,83 @@ select pg_temp.act_as(pg_temp.u(4));
 select public.admin_delete_profile_pin(pg_temp.kept('pin')::uuid);
 
 -- ---------------------------------------------------------------------------
+-- Editing a pin: the owner proposes, a reviewer decides
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+insert into public.pins (title, description, lat, lng, country, kind) values ('QA owned pin', 'Original', 10, 10, 'México', 'person');
+select pg_temp.keep('owned', (select id::text from public.pins where title = 'QA owned pin'));
+insert into public.pin_contacts (pin_id, user_id) values (pg_temp.kept('owned')::uuid, pg_temp.u(1));
+select pg_temp.ok((select created_by = pg_temp.u(1) from public.pins where id = pg_temp.kept('owned')::uuid), 'the first contact becomes the owner');
+
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.ok((select count(*) = 1 and bool_and(lat = 10 and lng = 10) from public.my_pins()), 'the owner lists their pin with its exact place');
+select pg_temp.fails($q$ select created_by from public.pins $q$, 'permission denied');
+select pg_temp.fails($q$ select public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin', 'Original', 'México', '', '', 'person', '{}') $q$, 'no_changes');
+select pg_temp.fails($q$ select public.submit_pin_edit(pg_temp.kept('owned')::uuid, ' ', 'x', 'México', '', '', 'person', '{}') $q$, 'title_required');
+select pg_temp.fails($q$ select public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'x', 'x', 'México', '', '', 'person', '{}', pg_temp.u(2)::text || '/a.webp') $q$, 'invalid_photo');
+select pg_temp.ok(pg_temp.touched($q$ update public.pins set title = 'directo' where id = pg_temp.kept('owned')::uuid $q$) = 0, 'the owner cannot edit the pin directly');
+select pg_temp.keep('edit', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v2', 'Nuevo', 'México', 'Jalisco', '', 'family', array['es'])::text);
+select pg_temp.ok((select title = 'QA owned pin' and description = 'Original' from public.pins where id = pg_temp.kept('owned')::uuid), 'the pin does not change until it is reviewed');
+select pg_temp.keep('replaced', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v3', 'Nuevo', 'México', 'Jalisco', '', 'family', array['es'])::text);
+select pg_temp.ok(
+  pg_temp.kept('replaced') = pg_temp.kept('edit')
+  and (select count(*) = 1 and bool_and(pending ->> 'title' = 'QA owned pin v3') from public.my_pins()),
+  'a new proposal replaces the one waiting'
+);
+select pg_temp.keep('seen', (select created_at::text from public.pin_requests where id = pg_temp.kept('edit')::uuid));
+select pg_temp.ok(public.pending_pin_requests(pg_temp.u(1)) = 0, 'proposals do not use the slots for new pins');
+
+select pg_temp.act_as(pg_temp.u(2));
+select pg_temp.fails($q$ select public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'Robo', 'x', 'México', '', '', 'person', '{}') $q$, 'forbidden');
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('edit')::uuid, true, pg_temp.kept('seen')::timestamptz) $q$, 'forbidden');
+select pg_temp.ok(not exists (select 1 from public.my_pins()) and not exists (select 1 from public.pin_requests where pin_id is not null), 'others see neither the pin nor the proposal');
+select pg_temp.fails($q$ insert into public.pin_requests (title, lat, lng, pin_id) values ('x', 1, 1, pg_temp.kept('owned')::uuid) $q$, 'row-level security');
+
+select pg_temp.act_as(pg_temp.u(7));
+select pg_temp.ok(exists (select 1 from public.pin_requests where pin_id = pg_temp.kept('owned')::uuid), 'a reviewer sees the proposal');
+select pg_temp.ok(pg_temp.touched($q$ update public.pin_requests set status = 'approved' where id = pg_temp.kept('edit')::uuid $q$) = 0, 'a proposal is reviewed through its function only');
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('edit')::uuid, true, '2000-01-01'::timestamptz) $q$, 'content_changed');
+select public.review_pin_edit(pg_temp.kept('edit')::uuid, true, pg_temp.kept('seen')::timestamptz);
+select pg_temp.ok(
+  (select title = 'QA owned pin v3' and description = 'Nuevo' and kind = 'family' and region = 'Jalisco' and languages = array['es'] from public.pins where id = pg_temp.kept('owned')::uuid),
+  'approving applies the proposal'
+);
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('edit')::uuid, false, pg_temp.kept('seen')::timestamptz) $q$, 'already_reviewed');
+
+-- A rejection leaves the pin as it is; the reviewer may correct the place and type when approving.
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.keep('edit', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v4', 'Otro', 'México', 'Jalisco', '', 'family', array['es'])::text);
+select pg_temp.keep('seen', (select created_at::text from public.pin_requests where id = pg_temp.kept('edit')::uuid));
+select pg_temp.act_as(pg_temp.u(7));
+select public.review_pin_edit(pg_temp.kept('edit')::uuid, false, pg_temp.kept('seen')::timestamptz);
+select pg_temp.ok((select title = 'QA owned pin v3' from public.pins where id = pg_temp.kept('owned')::uuid), 'a rejection leaves the pin as it is');
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.keep('edit', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v5', 'Nuevo', 'México', 'Jalisco', '', 'family', array['es'])::text);
+select pg_temp.keep('seen', (select created_at::text from public.pin_requests where id = pg_temp.kept('edit')::uuid));
+select pg_temp.act_as(pg_temp.u(7));
+select public.review_pin_edit(request_id => pg_temp.kept('edit')::uuid, approve => true, seen_at => pg_temp.kept('seen')::timestamptz, p_city => 'Guadalajara', p_kind => 'house_church');
+select pg_temp.ok((select city = 'Guadalajara' and kind = 'house_church' from public.pins where id = pg_temp.kept('owned')::uuid), 'the reviewer corrects the place and type');
+
+-- Photos: a new one needs its public copy; the one it replaces is reported for deletion.
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.keep('edit', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v5', 'Nuevo', 'México', 'Jalisco', 'Guadalajara', 'house_church', array['es'], pg_temp.u(1)::text || '/a.webp')::text);
+select pg_temp.keep('seen', (select created_at::text from public.pin_requests where id = pg_temp.kept('edit')::uuid));
+select pg_temp.act_as(pg_temp.u(7));
+select pg_temp.fails($q$ select public.review_pin_edit(pg_temp.kept('edit')::uuid, true, pg_temp.kept('seen')::timestamptz) $q$, 'photo_required');
+select pg_temp.fails($q$ select public.review_pin_edit(request_id => pg_temp.kept('edit')::uuid, approve => true, seen_at => pg_temp.kept('seen')::timestamptz, p_photo => 'profile/x.webp') $q$, 'photo_required');
+select pg_temp.keep('old_photo', coalesce(public.review_pin_edit(request_id => pg_temp.kept('edit')::uuid, approve => true, seen_at => pg_temp.kept('seen')::timestamptz, p_photo => 'public.webp'), 'none'));
+select pg_temp.ok(pg_temp.kept('old_photo') = 'none' and (select image_path = 'public.webp' from public.pins where id = pg_temp.kept('owned')::uuid), 'a new photo replaces none');
+select pg_temp.act_as(pg_temp.u(1));
+select pg_temp.keep('edit', public.submit_pin_edit(pg_temp.kept('owned')::uuid, 'QA owned pin v5', 'Nuevo', 'México', 'Jalisco', 'Guadalajara', 'house_church', array['es'], null, true)::text);
+select pg_temp.keep('seen', (select created_at::text from public.pin_requests where id = pg_temp.kept('edit')::uuid));
+select pg_temp.act_as(pg_temp.u(7));
+select pg_temp.keep('old_photo', coalesce(public.review_pin_edit(pg_temp.kept('edit')::uuid, true, pg_temp.kept('seen')::timestamptz), 'none'));
+select pg_temp.ok(pg_temp.kept('old_photo') = 'public.webp' and (select image_path is null from public.pins where id = pg_temp.kept('owned')::uuid), 'removing the photo reports the file to delete');
+
+select pg_temp.root();
+select pg_temp.ok((select exact_lat = 10 and exact_lng = 10 from public.pins where id = pg_temp.kept('owned')::uuid), 'a proposal never moves the pin');
+
+-- ---------------------------------------------------------------------------
 -- Audit
 -- ---------------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.u(5));
@@ -515,7 +592,8 @@ select pg_temp.ok(
       'profile_pin_request.created', 'profile_pin_request.updated', 'profile_pin_request.approved',
       'profile_pin_request.rejected', 'profile_pin.updated', 'profile_pin.deleted', 'role.created', 'role.deleted',
       'role.permission_added', 'role_request.created', 'role_request.approved', 'user.role_changed', 'skill.updated',
-      'skill_area.updated'
+      'skill_area.updated', 'pin_edit_request.created', 'pin_edit_request.updated', 'pin_edit_request.approved',
+      'pin_edit_request.rejected'
     ]) as expected (action)
     where not exists (select 1 from public.audit_log a where a.action = expected.action)
   ),
@@ -524,6 +602,11 @@ select pg_temp.ok(
 select pg_temp.ok(
   not exists (select 1 from public.audit_log where entity_type = 'pin' and entity_id = pg_temp.kept('pin')),
   'profile pins are not recorded as ordinary pins'
+);
+select pg_temp.ok(
+  exists (select 1 from public.audit_log where entity_type = 'pin' and entity_id = pg_temp.kept('owned') and action = 'pin.updated')
+  and not exists (select 1 from public.audit_log where entity_type = 'pin' and (after ->> 'created_by') is not null),
+  'an applied proposal is recorded, and an owner being set is not'
 );
 
 -- ---------------------------------------------------------------------------

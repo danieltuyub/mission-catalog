@@ -16,6 +16,7 @@ import {
   type ReviewFilter,
 } from '../../services/pinRequests'
 import { isValidCountry } from '../../services/countries'
+import { approvePinEdit, rejectPinEdit } from '../../services/pinEdits'
 import { can } from '../../services/permissions'
 import { isPinKind } from '../../services/pinKinds'
 import { canonicalPlace, placeLabel, type Place } from '../../services/pinPlace'
@@ -23,6 +24,7 @@ import { getPins } from '../../services/pinService'
 import { showToast } from '../../services/toast'
 import type { Pin, PinKind, PinRequest } from '../../types'
 import { RequestImage } from '../account/RequestsSection'
+import PinEditChanges from './PinEditChanges'
 import { Chips, ConfirmButton, Empty, LoadError, Loading } from './ui'
 import { card, dateFormat, inputClass, primaryButton } from './styles'
 
@@ -46,8 +48,9 @@ function RequestReview({
   onReject: () => void
 }) {
   const { t } = useTranslation('admin')
-  // Publishing creates the pin, which takes `pins.write` besides reviewing.
-  const canPublish = can(useAuth(), 'pins.write')
+  // Publishing creates the pin, which takes `pins.write` besides reviewing. A change only does with a new photo.
+  const edit = Boolean(request.pin_id)
+  const canPublish = can(useAuth(), 'pins.write') || (edit && !request.image_path)
   const [place, setPlace] = useState<Place>(request)
   const [attrs, setAttrs] = useState({ kind: request.kind ?? '', languages: request.languages })
   return (
@@ -75,7 +78,7 @@ function RequestReview({
           onClick={() => onApprove({ ...canonicalPlace(place, known), kind: attrs.kind as PinKind, languages: attrs.languages })}
           className={primaryButton}
         >
-          {busy === request.id ? t('requests.publishing') : t('requests.approve')}
+          {busy === request.id ? t('requests.publishing') : t(edit ? 'requests.approveEdit' : 'requests.approve')}
         </button>
         <ConfirmButton label={t('requests.reject')} confirmLabel={t('requests.yesReject')} disabled={busy !== null} onConfirm={onReject} />
       </div>
@@ -137,9 +140,10 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
   async function review(request: PinRequest, action: 'approve' | 'reject', edits?: PinEdits) {
     setBusy(request.id)
     try {
-      if (action === 'approve') await approveRequest(request, edits)
-      else await rejectRequest(request.id)
-      showToast(action === 'approve' ? t('requests.published') : t('requests.rejectedToast'))
+      const edit = Boolean(request.pin_id)
+      if (action === 'approve') await (edit ? approvePinEdit(request, edits!) : approveRequest(request, edits))
+      else await (edit ? rejectPinEdit(request) : rejectRequest(request.id))
+      showToast(action === 'approve' ? t(edit ? 'requests.editPublished' : 'requests.published') : t('requests.rejectedToast'))
     } catch (e) {
       showToast(e instanceof Error ? e.message : t('requests.actionFailed'))
     }
@@ -181,6 +185,7 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 title={r.title} className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
+                    {r.pin_id && <span className="mr-2 rounded-full bg-brand-blush px-2 py-0.5 text-xs font-medium">{t('requests.editChip')}</span>}
                     {r.title}
                   </h3>
                   {r.status !== 'pending' && (
@@ -191,9 +196,11 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
                 </div>
                 {r.description && <p className="mt-1 line-clamp-3 text-[13px] text-stone-500">{r.description}</p>}
                 <p className="mt-2 text-xs text-stone-400">
-                  {nameOf(r.requested_by)} · {dateFormat.format(new Date(r.created_at))} · {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
+                  {nameOf(r.requested_by)} · {dateFormat.format(new Date(r.created_at))}
+                  {!r.pin_id && ` · ${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`}
                   {r.status !== 'pending' && placeLabel(r) && ` · ${placeLabel(r)}`}
                 </p>
+                {r.status === 'pending' && r.pin_id && <PinEditChanges request={r} pin={known.find((p) => p.id === r.pin_id)} />}
                 {r.status === 'pending' && (
                   <RequestReview
                     key={r.id}

@@ -51,6 +51,8 @@
     "new": "Nuevo pin",
     "request": "Solicitar pin",
     "edit": "Editar pin",
+    "requestEdit": "Proponer cambios al pin",
+    "editNote": "Un administrador revisará los cambios antes de publicarlos. Mientras tanto, el pin se ve como está.",
     "reviewNote": "Un administrador revisará tu solicitud antes de publicar el pin.",
     "title": "Título",
     "description": "Descripción",

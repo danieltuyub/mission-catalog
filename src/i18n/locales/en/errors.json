@@ -1,4 +1,7 @@
 {
+  "noChanges": "There are no changes to send.",
+  "pinEditDenied": "You cannot propose changes to this pin.",
+  "loadMyPins": "Could not load your pins. Please try again.",
   "sendRequestFailed": "Could not send the request. Please try again.",
   "pendingLimit": "You already have {{count}} pending requests. Wait for them to be reviewed before sending another.",
   "pinRequestDenied": "Your account cannot request pins, or you have reached the limit of pending requests.",

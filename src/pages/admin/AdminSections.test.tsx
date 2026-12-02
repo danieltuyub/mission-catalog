@@ -17,6 +17,8 @@ const svc = vi.hoisted(() => ({
   countReviewedRequests: vi.fn(),
   approveRequest: vi.fn(),
   rejectRequest: vi.fn(),
+  approvePinEdit: vi.fn(),
+  rejectPinEdit: vi.fn(),
   requestImageUrl: vi.fn(),
   listAdminProjects: vi.fn(),
   deleteProjectWithImages: vi.fn(),
@@ -69,6 +71,7 @@ vi.mock('../../services/pinRequests', () => ({
   listMyRequests: vi.fn(),
   MAX_PENDING_REQUESTS: 5,
 }))
+vi.mock('../../services/pinEdits', () => ({ approvePinEdit: svc.approvePinEdit, rejectPinEdit: svc.rejectPinEdit }))
 vi.mock('../../services/projectAdmin', () => ({
   listAdminProjects: svc.listAdminProjects,
   deleteProjectWithImages: svc.deleteProjectWithImages,
@@ -398,6 +401,45 @@ describe('PinRequestsSection', () => {
     expect(await screen.findByRole('button', { name: 'Aprobar' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Rechazar' })).toBeEnabled()
     expect(screen.getByText(/necesitas el permiso/)).toBeInTheDocument()
+  })
+
+  describe('a change to a pin', () => {
+    const live = { id: 'p1', title: 'Casa', description: '', country: 'México', region: 'Yucatán', city: 'Mérida', languages: ['es'], kind: 'family', image_path: null }
+    beforeEach(() => {
+      rows = [request({ pin_id: 'p1', remove_image: false, title: 'Casa nueva', kind: 'church' })]
+      svc.getPins.mockResolvedValue([live])
+    })
+
+    it('shows what changes and approves it through its own function, without publishing rights', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+      svc.approvePinEdit.mockImplementation(async (r: { id: string }) => {
+        rows = rows.map((x) => (x.id === r.id ? { ...x, status: 'approved' } : x))
+      })
+      render(<PinRequestsSection />)
+      const changes = await screen.findByText('Cambios propuestos')
+      expect(changes.parentElement).toHaveTextContent('Casa nueva')
+      expect(screen.getByText('Cambio de pin')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Aprobar cambio' }))
+      expect(svc.approvePinEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }), { country: 'México', region: 'Yucatán', city: 'Mérida', kind: 'church', languages: ['es'] })
+      expect(svc.approveRequest).not.toHaveBeenCalled()
+      expect(getToast()?.message).toBe('Cambio publicado')
+    })
+
+    it('needs `pins.write` only to publish a new photo', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+      rows = [request({ pin_id: 'p1', remove_image: false, image_path: 'u1/a.webp' })]
+      render(<PinRequestsSection />)
+      expect(await screen.findByRole('button', { name: 'Aprobar cambio' })).toBeDisabled()
+    })
+
+    it('rejects through its own function', async () => {
+      svc.rejectPinEdit.mockResolvedValue(undefined)
+      render(<PinRequestsSection />)
+      await userEvent.click(await screen.findByRole('button', { name: 'Rechazar' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Sí, rechazar' }))
+      expect(svc.rejectPinEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }))
+      expect(svc.rejectRequest).not.toHaveBeenCalled()
+    })
   })
 
   it('asks before rejecting', async () => {

@@ -109,6 +109,26 @@
     "published": "Pin publicado en el mapa",
     "rejectedToast": "Solicitud rechazada",
     "actionFailed": "No se pudo completar la acción",
+    "editChip": "Cambio de pin",
+    "approveEdit": "Aprobar cambio",
+    "editPublished": "Cambio publicado",
+    "changes": "Cambios propuestos",
+    "now": "Ahora",
+    "proposed": "Propuesto",
+    "noChanges": "Sin diferencias con el pin actual.",
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "place": "Lugar",
+      "kind": "Tipo",
+      "languages": "Idiomas",
+      "photo": "Foto"
+    },
+    "photoHas": "Tiene foto",
+    "photoNone": "Sin foto",
+    "photoNew": "Foto nueva (a la izquierda)",
+    "photoRemoved": "Se quita la foto",
+    "empty": "—",
     "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins»."
   },
   "pins": {
@@ -255,6 +275,10 @@
       "skill_area.created": "Agregó un área de habilidades",
       "skill_area.updated": "Modificó un área de habilidades",
       "skill_area.deleted": "Eliminó un área de habilidades",
+      "pin_edit_request.created": "Propuso un cambio a un pin",
+      "pin_edit_request.updated": "Reemplazó una propuesta de cambio a un pin",
+      "pin_edit_request.approved": "Aprobó un cambio a un pin",
+      "pin_edit_request.rejected": "Rechazó un cambio a un pin",
       "training.created": "Agregó una capacitación al catálogo",
       "training.updated": "Modificó una capacitación del catálogo",
       "training.deleted": "Eliminó una capacitación del catálogo"

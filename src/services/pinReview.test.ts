@@ -54,6 +54,8 @@ const request: PinRequest = {
   kind: 'family',
   image_path: null,
   status: 'pending',
+  pin_id: null,
+  remove_image: false,
   created_at: 'x',
 }
 

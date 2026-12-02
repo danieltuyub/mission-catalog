@@ -56,6 +56,7 @@ export async function requestPin(userId: string, input: NewPinRequest, image?: F
     .eq('requested_by', userId)
     .eq('status', 'pending')
     .is('profile_user_id', null)
+    .is('pin_id', null)
   if (countError) throw new Error(FAILED())
   if ((count ?? 0) >= MAX_PENDING_REQUESTS) throw new Error(LIMIT())
 

@@ -284,4 +284,12 @@ describe('PinFormModal type and languages', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Quitar Alemán' }))
     expect(screen.getByLabelText('Idiomas')).toBeInTheDocument()
   })
+
+  it('proposes changes to a pin: its own heading and note, and a request to send', () => {
+    const pin = { id: 'p1', title: 'Casa', description: '', lat: 1, lng: 2, country: 'México', region: '', city: '', languages: [], kind: 'family', image_path: null } as unknown as Pin
+    render(<PinFormModal lat={1} lng={2} pin={pin} request onSubmit={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('dialog', { name: 'Proponer cambios al pin' })).toBeInTheDocument()
+    expect(screen.getByText(/revisará los cambios/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enviar solicitud' })).toBeEnabled()
+  })
 })

@@ -1,4 +1,7 @@
 {
+  "noChanges": "No hay cambios que enviar.",
+  "pinEditDenied": "No puedes proponer cambios a este pin.",
+  "loadMyPins": "No se pudieron cargar tus pines. Inténtalo de nuevo.",
   "sendRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
   "pendingLimit": "Ya tienes {{count}} solicitudes pendientes. Espera a que se revisen para enviar otra.",
   "pinRequestDenied": "Tu cuenta no puede solicitar pines o ya alcanzaste el límite de solicitudes pendientes.",

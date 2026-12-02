@@ -63,8 +63,8 @@ describe('AccountPage', () => {
   it('lists the sections the account may use and marks the current one', () => {
     window.location.hash = '#/cuenta/solicitudes'
     render(<AccountPage />)
-    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Solicitudes de pines', 'Proyectos', 'Mi cuenta', 'Mi ficha'])
-    expect(chips().getByRole('link', { name: 'Solicitudes de pines' })).toHaveAttribute('aria-current', 'page')
+    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Pines', 'Proyectos', 'Mi cuenta', 'Mi ficha'])
+    expect(chips().getByRole('link', { name: 'Pines' })).toHaveAttribute('aria-current', 'page')
     expect(chips().getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/cuenta/mensajes')
     expect(screen.getByText('sección solicitudes')).toBeInTheDocument()
   })
