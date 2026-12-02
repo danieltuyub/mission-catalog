@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fold } from '../services/textFold'
 
@@ -22,6 +22,26 @@ interface Props {
   /** Name of the list for screen readers. */
   listLabel: string
   'aria-label'?: string
+}
+
+/** Pixels: the tallest the list gets, the shortest it shrinks to, and its distance to the input and the edge. */
+const MAX_HEIGHT = 224
+const MIN_HEIGHT = 96
+const GAP = 8
+
+/** The room above and below `el` that no scrolling or clipping ancestor hides. */
+function roomAround(el: HTMLElement) {
+  let top = 0
+  let bottom = window.innerHeight
+  for (let parent = el.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    const { overflowY } = getComputedStyle(parent)
+    if (!overflowY || overflowY === 'visible') continue
+    const box = parent.getBoundingClientRect()
+    top = Math.max(top, box.top)
+    bottom = Math.min(bottom, box.bottom)
+  }
+  const box = el.getBoundingClientRect()
+  return { above: box.top - top - GAP, below: bottom - box.bottom - GAP }
 }
 
 /** Text input with a searchable list (ignores accents and case): for choices too many for a plain select. */
@@ -53,6 +73,18 @@ export default function Combobox({
     : options
   const current = Math.min(active, Math.max(shown.length - 1, 0))
 
+  // The list opens where it fits, so that a scrolling dialog around it never has to move. Decided on
+  // opening only: it does not change sides while the text narrows it.
+  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const [place, setPlace] = useState({ up: false, height: MAX_HEIGHT })
+  useLayoutEffect(() => {
+    if (!open || !input.current || !list.current) return
+    const { above, below } = roomAround(input.current)
+    const up = below < Math.min(list.current.scrollHeight, MAX_HEIGHT) && above > below
+    setPlace({ up, height: Math.max(Math.min(up ? above : below, MAX_HEIGHT), MIN_HEIGHT) })
+  }, [open])
+
   const pick = (option: ComboOption) => {
     onPick(option.value)
     setOpen(false)
@@ -76,6 +108,7 @@ export default function Combobox({
   return (
     <div className="relative">
       <input
+        ref={input}
         id={id}
         role="combobox"
         aria-expanded={open}
@@ -100,10 +133,12 @@ export default function Combobox({
       />
       {open && (
         <ul
+          ref={list}
           id={listId}
           role="listbox"
           aria-label={listLabel}
-          className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md bg-white py-1 text-sm text-gray-900 shadow-lg ring-1 ring-black/10"
+          style={{ maxHeight: place.height }}
+          className={`absolute z-20 w-full overflow-y-auto rounded-md bg-white py-1 text-sm text-gray-900 shadow-lg ring-1 ring-black/10 ${place.up ? 'bottom-full mb-1' : 'mt-1'}`}
         >
           {shown.length === 0 && <li className="px-3 py-2 text-gray-500">{t('noResults')}</li>}
           {shown.map((o, i) => (

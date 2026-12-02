@@ -5,7 +5,7 @@ const TABLE = 'projects'
 const IMAGES = 'project_images(id, path, alt, position)'
 // Summary columns: what the list shows and what guests may read. Contact data (phone, mail)
 // and `details` only come with the members' detail query (the database withholds them from guests).
-const SUMMARY_SELECT = `id, name, responsible, description, started_at, country, region, status, created_by, created_at, updated_at, ${IMAGES}`
+const SUMMARY_SELECT = `id, name, responsible, description, started_at, country, country_code, region, status, created_by, created_at, updated_at, ${IMAGES}`
 const FULL_SELECT = `*, ${IMAGES}`
 
 export const DEFAULT_PAGE_SIZE = 4

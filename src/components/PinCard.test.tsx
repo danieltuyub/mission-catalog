@@ -5,6 +5,7 @@ import type { Pin } from '../types'
 import { getToast } from '../services/toast'
 import PinCard from './PinCard'
 
+vi.mock('../services/pinSkills', () => ({ getPinSkills: vi.fn().mockResolvedValue([]) }))
 vi.mock('../services/pinContacts', () => ({ getPinContactState: vi.fn().mockResolvedValue('other') }))
 
 const pin: Pin = {

@@ -14,11 +14,11 @@ import { can } from '../services/permissions'
 const input =
   'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 outline-none focus:border-brand-sage focus:ring-1 focus:ring-brand-sage'
 
-/** The public contact form. Admins read the messages instead: they are sent to their inbox. */
+/** The public contact form. Whoever reads the messages is sent to their inbox instead. */
 export default function ContactPage() {
   const { t } = useTranslation('contact')
   const auth = useAuth()
-  const isAdmin = can(auth, 'users.manage')
+  const readsInbox = can(auth, 'messages.moderate')
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
   const [body, setBody] = useState('')
@@ -30,10 +30,10 @@ export default function ContactPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (isAdmin) window.location.replace('#/admin/contacto')
-  }, [isAdmin])
+    if (readsInbox) window.location.replace('#/admin/contacto')
+  }, [readsInbox])
 
-  if (isAdmin) return null
+  if (readsInbox) return null
 
   const contactInvalid = touched && contact.trim() !== '' && !isValidContact(contact)
 

@@ -9,6 +9,7 @@ import { can, canEditProject } from '../../services/permissions'
 import { getCreatedProjects, getProjectsByIds } from '../../services/projectService'
 import { listSavedProjectIds } from '../../services/savedProjects'
 import type { Project } from '../../types'
+import { Chips } from '../admin/ui'
 
 /** Cards per page. */
 export const PAGE_SIZE = 4
@@ -77,26 +78,11 @@ export default function ProjectsSection() {
       {(tabs.length > 1 || totalPages > 1) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {tabs.length > 1 ? (
-            <nav aria-label={t('projects.label')}>
-              <ul className="flex flex-wrap gap-2">
-                {tabs.map((t) => (
-                  <li key={t.id}>
-                    <a
-                      href={`#/cuenta/proyectos/${t.id}`}
-                      aria-current={t.id === tab.id ? 'page' : undefined}
-                      className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage ${
-                        t.id === tab.id ? 'bg-brand-primary font-medium text-brand-blush' : 'bg-white text-brand-primary hover:bg-brand-blush'
-                      }`}
-                    >
-                      {t.label}
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] ${t.id === tab.id ? 'bg-white/15' : 'bg-stone-200 text-stone-600'}`}>
-                        {t.projects.length}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <Chips
+              label={t('projects.label')}
+              value={tab.id}
+              options={tabs.map((x) => ({ id: x.id, label: x.label, count: x.projects.length, href: `#/cuenta/proyectos/${x.id}` }))}
+            />
           ) : (
             <span />
           )}

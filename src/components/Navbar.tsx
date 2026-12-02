@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import type { Route } from '../hooks/useRoute'
-import { can } from '../services/permissions'
+import { hasAdminAccess } from '../services/adminTabs'
 import LanguageSwitch from './LanguageSwitch'
 import UserMenu from './UserMenu'
 
@@ -22,7 +22,7 @@ export default function Navbar({ current }: { current: Route }) {
   const { email, loading, firstName, lastName } = auth
   // Admins also count the contact-form messages nobody has read.
   const unread = useUnreadMessages() + useUnreadContacts()
-  const isAdmin = can(auth, 'users.manage')
+  const isAdmin = hasAdminAccess(auth)
 
   // The mobile menu and the user menu never stay open together.
   const changeUserOpen = (next: boolean) => {

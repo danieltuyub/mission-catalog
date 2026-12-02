@@ -41,7 +41,7 @@ interface Props {
 
 export default function PinFormModal({ lat, lng, exactPosition, pin, request = false, known = [], contact, onSubmit, onCancel }: Props) {
   const { t } = useTranslation('map')
-  const heading = pin ? t('form.edit') : request ? t('form.request') : t('form.new')
+  const heading = pin ? (request ? t('form.requestEdit') : t('form.edit')) : request ? t('form.request') : t('form.new')
   const [title, setTitle] = useState(pin?.title ?? '')
   const [description, setDescription] = useState(pin?.description ?? '')
   const [place, setPlace] = useState(pin ?? EMPTY_PLACE)
@@ -118,7 +118,7 @@ export default function PinFormModal({ lat, lng, exactPosition, pin, request = f
           )}
           {request && (
             <p className="rounded-md bg-brand-blush/40 px-3 py-2 text-sm text-brand-primary">
-              {t('form.reviewNote')}
+              {pin ? t('form.editNote') : t('form.reviewNote')}
             </p>
           )}
         </div>

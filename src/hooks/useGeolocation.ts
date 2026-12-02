@@ -10,9 +10,10 @@ interface GeoState {
 
 const supported = typeof navigator !== 'undefined' && 'geolocation' in navigator
 
-export function useGeolocation() {
+/** `auto: false` asks for the position only when `locate` is called. */
+export function useGeolocation({ auto = true } = {}) {
   const [state, setState] = useState<GeoState>({
-    status: supported ? 'loading' : 'unsupported',
+    status: !supported ? 'unsupported' : auto ? 'loading' : 'unavailable',
     position: null,
   })
 
@@ -40,8 +41,8 @@ export function useGeolocation() {
   )
 
   useEffect(() => {
-    void locate()
-  }, [locate])
+    if (auto) void locate()
+  }, [auto, locate])
 
   return { ...state, locate }
 }

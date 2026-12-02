@@ -7,9 +7,10 @@ import RequireAuth from '../components/RequireAuth'
 import { useAuth } from '../hooks/useAuth'
 import { useAccountSection, type AccountSection } from '../hooks/useRoute'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
-import { can } from '../services/permissions'
+import { hasAdminAccess } from '../services/adminTabs'
 import MessagesSection from './account/MessagesSection'
 import ProfileSection from './account/ProfileSection'
+import ProfileSheetSection from './account/ProfileSheetSection'
 import ProjectsSection from './account/ProjectsSection'
 import RequestsSection from './account/RequestsSection'
 import { sectionsFor } from './account/sections'
@@ -19,6 +20,7 @@ const CONTENT: Record<AccountSection, ComponentType> = {
   solicitudes: RequestsSection,
   proyectos: ProjectsSection,
   perfil: ProfileSection,
+  ficha: ProfileSheetSection,
 }
 
 function Panel() {
@@ -40,7 +42,7 @@ function Panel() {
   return (
     <div className="mx-auto w-[94%] pb-10 md:w-4/5">
       <PageHeader title={t('title')}>
-        {can(auth, 'users.manage') && (
+        {hasAdminAccess(auth) && (
           <BackLink href="#/admin">{t('admin')}</BackLink>
         )}
       </PageHeader>

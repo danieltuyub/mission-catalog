@@ -12,6 +12,7 @@ describe('Pin type', () => {
       created_at: string
       image_path: string | null
       country: string
+      country_code?: string | null
       region: string
       city: string
       languages: string[]

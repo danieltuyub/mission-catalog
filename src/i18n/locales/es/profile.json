@@ -1,0 +1,117 @@
+{
+  "loading": "Cargando…",
+  "retry": "Reintentar",
+  "readOnly": "Solo lectura: no puedes editar esta ficha.",
+  "save": "Guardar",
+  "saving": "Guardando…",
+  "saved": "Cambios guardados",
+  "cancel": "Cancelar",
+  "edit": "Editar",
+  "editCard": "Editar {{title}}",
+  "done": "Listo",
+  "revalidate": "Esto ya está validado. Si guardas, quedará pendiente de nueva validación.",
+  "saveAnyway": "Guardar de todos modos",
+  "testimony": {
+    "title": "Tipo y testimonio",
+    "household": "Participo como",
+    "person": "Persona",
+    "family": "Familia",
+    "label": "Testimonio"
+  },
+  "origin": {
+    "country": "País de origen",
+    "countries": "Países",
+    "description": "Descripción del origen",
+    "invalidCountry": "Elige un país de la lista"
+  },
+  "skills": {
+    "title": "Habilidades",
+    "manual": "Profesiones y oficios",
+    "search": "Buscar profesión u oficio",
+    "noMatches": "Sin resultados",
+    "spiritual": "Espirituales",
+    "none": "No hay opciones en el catálogo.",
+    "noneHeld": "Ninguna"
+  },
+  "trainings": {
+    "title": "Capacitación",
+    "noYear": "Sin año",
+    "yearOf": "Año de {{name}}"
+  },
+  "backers": {
+    "title": "Referencias",
+    "hint": "Personas o iglesias que puedan confirmar lo que dices en tu ficha. Quien la valide podrá contactarlas. Hasta {{max}}, cada una con teléfono o correo.",
+    "none": "Aún no hay referencias.",
+    "add": "Agregar referencia",
+    "formNew": "Nueva referencia",
+    "kind": "Tipo",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "nameRequired": "Escribe el nombre",
+    "contactRequired": "Escribe un teléfono o un correo",
+    "edit": "Editar",
+    "editAria": "Editar la referencia {{name}}",
+    "remove": "Eliminar",
+    "confirmRemove": "Sí, eliminar",
+    "kinds": {
+      "ministry": "Ministerio",
+      "church": "Iglesia",
+      "pastor": "Pastor",
+      "person": "Persona",
+      "other": "Otro"
+    },
+    "hintOther": "Contactos que pueden confirmar lo que dice esta ficha.",
+    "noneOwn": "Aún no hay referencias. Agrega a alguien que pueda confirmar tu testimonio y habilidades."
+  },
+  "verification": {
+    "title": "Estado de validación",
+    "testimony": "Testimonio",
+    "spiritual_skills": "Habilidades espirituales",
+    "verified": "Validado",
+    "outdated": "Pendiente de nueva validación",
+    "none": "Sin validar",
+    "verify": "Validar",
+    "verifyAria": "Validar: {{subject}}",
+    "remove": "Quitar validación",
+    "confirmRemove": "Sí, quitar",
+    "done": "Validación registrada",
+    "removed": "Validación retirada"
+  },
+  "view": {
+    "back": "Volver a usuarios",
+    "title": "Ficha de {{name}}",
+    "noName": "usuario sin nombre",
+    "notFound": "No se encontró este usuario."
+  },
+  "changes": {
+    "title": "Cambios por revisar",
+    "pending": "Por revisar",
+    "since": "Cambió desde la validación del {{date}}.",
+    "unchanged": "Sin cambios desde la validación del {{date}}.",
+    "noCopy": "Se validó el {{date}}, pero no se guardó esa versión para compararla.",
+    "view": "Qué mostrar",
+    "changes": "Cambios",
+    "current": "Texto actual"
+  },
+  "location": {
+    "title": "Ubicación actual",
+    "visible": "Tu pin está visible en el mapa.",
+    "hidden": "Pin autorizado, pero oculto.",
+    "none": "Aún no hay un pin publicado.",
+    "pending": "Solicitud pendiente de autorización. Mientras tanto sigue lo anterior.",
+    "rejected": "La última solicitud fue rechazada.",
+    "show": "Aparecer en el mapa",
+    "showHint": "El pin muestra tu nombre, el testimonio, la foto y las habilidades espirituales validadas. Se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
+    "formLabel": "Solicitar pin",
+    "hint": "Toca el mapa para marcar dónde estás. El mapa público muestra una zona aproximada, no el punto exacto.",
+    "invalidCountry": "Elige un país de la lista",
+    "noPoint": "Marca tu ubicación en el mapa",
+    "send": "Enviar para autorizar",
+    "sending": "Enviando…",
+    "sent": "Solicitud enviada",
+    "photo": "Foto (se publica al autorizar)",
+    "preview": "Vista previa de la foto",
+    "removePhoto": "Quitar foto"
+  }
+}

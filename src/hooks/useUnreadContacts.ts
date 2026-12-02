@@ -3,10 +3,10 @@ import { can } from '../services/permissions'
 import { countUnreadContacts, subscribeToContacts } from '../services/contactMessages'
 import { useAuth } from './useAuth'
 
-/** How many contact-form messages nobody has read. Live; 0 for anyone who is not an admin. */
+/** How many contact-form messages nobody has read. Live; 0 without `messages.moderate`. */
 export function useUnreadContacts(): number {
   const auth = useAuth()
-  const userId = auth.loading || !can(auth, 'users.manage') ? null : auth.userId
+  const userId = auth.loading || !can(auth, 'messages.moderate') ? null : auth.userId
   const [result, setResult] = useState<{ userId: string; count: number } | null>(null)
 
   useEffect(() => {

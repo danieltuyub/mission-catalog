@@ -29,7 +29,7 @@ export interface NewPinRequest {
 }
 
 /** Uploads under the user's own folder, as the bucket policy requires. */
-async function uploadRequestImage(userId: string, file: File): Promise<string> {
+export async function uploadRequestImage(userId: string, file: File): Promise<string> {
   const blob = await compressImage(file)
   const path = `${userId}/${crypto.randomUUID()}.webp`
   const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
@@ -38,6 +38,11 @@ async function uploadRequestImage(userId: string, file: File): Promise<string> {
   })
   if (error) throw error
   return path
+}
+
+/** Best effort: for a file whose request was not saved. */
+export function removeRequestImage(path: string): void {
+  void supabase.storage.from(BUCKET).remove([path]).catch(() => {})
 }
 
 /**
@@ -50,6 +55,8 @@ export async function requestPin(userId: string, input: NewPinRequest, image?: F
     .select('id', { count: 'exact', head: true })
     .eq('requested_by', userId)
     .eq('status', 'pending')
+    .is('profile_user_id', null)
+    .is('pin_id', null)
   if (countError) throw new Error(FAILED())
   if ((count ?? 0) >= MAX_PENDING_REQUESTS) throw new Error(LIMIT())
 
@@ -68,7 +75,7 @@ export async function requestPin(userId: string, input: NewPinRequest, image?: F
 
   if (error) {
     // Don't leave an orphan file behind.
-    if (image_path) void supabase.storage.from(BUCKET).remove([image_path]).catch(() => {})
+    if (image_path) removeRequestImage(image_path)
     throw new Error(error.code === PERMISSION_DENIED ? DENIED() : FAILED())
   }
   return data as PinRequest
@@ -80,6 +87,7 @@ export async function listMyRequests(userId: string): Promise<PinRequest[]> {
     .from(TABLE)
     .select('*')
     .eq('requested_by', userId)
+    .is('profile_user_id', null)
     .order('created_at', { ascending: false })
   if (error) throw new Error(tError('loadMyRequests'))
   return data as PinRequest[]
@@ -96,17 +104,19 @@ export async function requestImageUrl(path: string): Promise<string> {
 
 /** Requests per page in the review list. */
 export const REVIEW_PAGE_SIZE = 10
+/** Computed column: reading also covers one's own requests, which a zone reviewer may not review. */
+export const IN_REACH = 'in_my_review_reach'
 const REVIEW_FAILED = () => tError('reviewFailed')
 const ALREADY_REVIEWED = () => tError('alreadyReviewed')
 
 export type ReviewFilter = 'pending' | 'reviewed'
 
-/** One page of everyone's requests, newest first (reviewers only: others only ever see their own). */
+/** Profile pin requests are apart (see `profilePins`). One page of everyone's requests, newest first (reviewers only: others only ever see their own). */
 export async function listRequestsPage(
   filter: ReviewFilter,
   page: number,
 ): Promise<{ requests: PinRequest[]; total: number }> {
-  const base = supabase.from(TABLE).select('*', { count: 'exact' })
+  const base = supabase.from(TABLE).select('*', { count: 'exact' }).is('profile_user_id', null).eq(IN_REACH, true)
   const from = (page - 1) * REVIEW_PAGE_SIZE
   const { data, error, count } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
     .order('created_at', { ascending: false })
@@ -120,6 +130,8 @@ export async function countReviewedRequests(): Promise<number> {
   const { count, error } = await supabase
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
+    .is('profile_user_id', null)
+    .eq(IN_REACH, true)
     .neq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -130,6 +142,8 @@ export async function countPendingRequests(): Promise<number> {
   const { count, error } = await supabase
     .from(TABLE)
     .select('id', { count: 'exact', head: true })
+    .is('profile_user_id', null)
+    .eq(IN_REACH, true)
     .eq('status', 'pending')
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -146,11 +160,11 @@ export async function rejectRequest(id: string): Promise<void> {
   if (!(await setStatus(id, 'pending', 'rejected'))) throw new Error(ALREADY_REVIEWED())
 }
 
-/** The request's photo, copied from the private bucket to the public one. */
-async function publishRequestImage(path: string): Promise<string> {
+/** The request's photo, copied from the private bucket to the public one (under `folder`, when given). */
+export async function publishRequestImage(path: string, folder = ''): Promise<string> {
   const { data, error } = await supabase.storage.from(BUCKET).download(path)
   if (error || !data) throw error ?? new Error('download')
-  const copy = `${crypto.randomUUID()}.webp`
+  const copy = `${folder}${crypto.randomUUID()}.webp`
   const { error: uploadError } = await supabase.storage
     .from('pin-images')
     .upload(copy, data, { contentType: data.type || 'image/webp', cacheControl: '31536000' })
@@ -184,9 +198,11 @@ export async function approveRequest(request: PinRequest, edits: PinEdits = requ
       image_path: imagePath,
     })
     pinId = pin.id
-  } catch {
+  } catch (e) {
     if (imagePath) void removePinImage(imagePath).catch(() => {})
     await setStatus(request.id, 'approved', 'pending').catch(() => {})
+    // The country settled on is outside the reviewer's zones: say so, retrying will not help.
+    if (e instanceof Error && e.message === tError('outsideZone')) throw e
     throw new Error(tError('publishFailed'))
   }
   // Whoever proposed it answers for it. Not essential: the admin can set it later.

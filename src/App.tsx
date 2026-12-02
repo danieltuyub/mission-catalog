@@ -5,6 +5,7 @@ import RequireAuth from './components/RequireAuth'
 import Toaster from './components/Toaster'
 import { useAuth } from './hooks/useAuth'
 import { useEditProjectId, useIsNewProject, useProjectId, useRoute, type Route } from './hooks/useRoute'
+import { ADMIN_PERMISSIONS } from './services/adminTabs'
 import AccountPage from './pages/AccountPage'
 import AdminPage from './pages/AdminPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
@@ -22,7 +23,7 @@ const PAGES: Record<Exclude<Route, 'login'>, ComponentType> = {
   contacto: ContactPage,
   cuenta: AccountPage,
   admin: () => (
-    <RequireAuth permission="users.manage">
+    <RequireAuth permission={ADMIN_PERMISSIONS}>
       <AdminPage />
     </RequireAuth>
   ),

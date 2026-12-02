@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import Pagination from '../../components/Pagination'
 import Select from '../../components/Select'
 import { STATUS_META, useStatusLabel } from '../../components/projectStatus'
+import { useAuth } from '../../hooks/useAuth'
 import { useAdminEditProjectId, useAdminNewProject } from '../../hooks/useRoute'
-import { useUsers } from '../../hooks/useUsers'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { ADMIN_NEW_PROJECT_URL, ADMIN_PROJECTS_URL, adminEditUrl, projectUrl } from '../../services/editOrigin'
 import {
   ADMIN_PAGE_SIZES,
@@ -16,6 +17,7 @@ import {
   type AdminProjectSortKey,
 } from '../../services/adminProjectsView'
 import { deleteProjectWithImages, listAdminProjects, type AdminProject } from '../../services/projectAdmin'
+import { can, canEditProject, canIn } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Project } from '../../types'
 import ProjectCreator from '../../components/ProjectCreator'
@@ -68,6 +70,7 @@ const toRow = (p: Project): AdminProject => ({
   name: p.name,
   status: p.status,
   country: p.country,
+  country_code: p.country_code,
   region: p.region,
   created_by: p.created_by,
   updated_at: p.updated_at,
@@ -80,7 +83,10 @@ export default function ProjectsAdminSection() {
   const { t, i18n } = useTranslation('admin')
   const updatedFormat = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })
   const statusLabel = useStatusLabel()
-  const { nameOf } = useUsers()
+  const { nameOf } = useUserDirectory()
+  const auth = useAuth()
+  const canCreate = can(auth, 'projects.create')
+  const everywhere = can(auth, 'projects.update_any') || can(auth, 'projects.delete_any')
   const [projects, setProjects] = useState<AdminProject[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -110,9 +116,13 @@ export default function ProjectsAdminSection() {
   const sorted = useMemo(() => {
     const value = (p: AdminProject) =>
       sort.key === 'name' ? p.name : sort.key === 'status' ? statusLabel(p.status) : sort.key === 'place' ? placeOf(p) : sort.key === 'creator' ? nameOf(p.created_by ?? null) : p.updated_at
-    const list = [...(projects ?? [])].sort((a, b) => collator.compare(value(a), value(b)) || collator.compare(a.name, b.name))
+    // In zones, only what the viewer manages (the catalog itself is public).
+    const managed = (projects ?? []).filter(
+      (p) => everywhere || canIn(auth, 'projects.update_any', p.country_code) || canIn(auth, 'projects.delete_any', p.country_code),
+    )
+    const list = managed.sort((a, b) => collator.compare(value(a), value(b)) || collator.compare(a.name, b.name))
     return sort.descending ? list.reverse() : list
-  }, [projects, sort, nameOf, statusLabel])
+  }, [projects, everywhere, auth, sort, nameOf, statusLabel])
 
   function sortBy(key: AdminProjectSortKey) {
     const next = { key, descending: sort.key === key ? !sort.descending : false }
@@ -151,7 +161,7 @@ export default function ProjectsAdminSection() {
           />
         </ProjectModal>
       ) : (
-        creating && (
+        creating && canCreate && (
           <ProjectModal label={t('new', { ns: 'project' })} onClose={closeModal}>
             <ProjectCreator
               onCancel={closeModal}
@@ -213,9 +223,11 @@ export default function ProjectsAdminSection() {
               setPage(1)
             }}
           />
-          <a href={ADMIN_NEW_PROJECT_URL} className={primaryButton}>
-            {t('projects.new')}
-          </a>
+          {canCreate && (
+            <a href={ADMIN_NEW_PROJECT_URL} className={primaryButton}>
+              {t('projects.new')}
+            </a>
+          )}
         </div>
       </div>
 
@@ -277,10 +289,14 @@ export default function ProjectsAdminSection() {
                     </Cell>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 @3xl:justify-end">
-                    <a href={adminEditUrl(p.id)} className={ghostButton}>
-                      {t('edit')}
-                    </a>
-                    <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(p)} />
+                    {canEditProject(auth, p) && (
+                      <a href={adminEditUrl(p.id)} className={ghostButton}>
+                        {t('edit')}
+                      </a>
+                    )}
+                    {canIn(auth, 'projects.delete_any', p.country_code) && (
+                      <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(p)} />
+                    )}
                   </div>
                 </li>
               )

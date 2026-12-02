@@ -1,0 +1,117 @@
+{
+  "loading": "Loading…",
+  "retry": "Retry",
+  "readOnly": "Read only: you cannot edit this profile.",
+  "save": "Save",
+  "saving": "Saving…",
+  "saved": "Changes saved",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "editCard": "Edit {{title}}",
+  "done": "Done",
+  "revalidate": "This is already verified. If you save, it will be waiting for a new verification.",
+  "saveAnyway": "Save anyway",
+  "testimony": {
+    "title": "Type and testimony",
+    "household": "I take part as",
+    "person": "Person",
+    "family": "Family",
+    "label": "Testimony"
+  },
+  "origin": {
+    "country": "Home country",
+    "countries": "Countries",
+    "description": "About the origin",
+    "invalidCountry": "Choose a country from the list"
+  },
+  "skills": {
+    "title": "Skills",
+    "manual": "Professions & trades",
+    "search": "Search professions and trades",
+    "noMatches": "No matches",
+    "spiritual": "Spiritual",
+    "none": "The catalog has no options.",
+    "noneHeld": "None"
+  },
+  "trainings": {
+    "title": "Training",
+    "noYear": "No year",
+    "yearOf": "Year of {{name}}"
+  },
+  "backers": {
+    "title": "References",
+    "hint": "People or churches who can confirm what your profile says. Whoever verifies it may contact them. Up to {{max}}, each with a phone or an email.",
+    "none": "No references yet.",
+    "add": "Add reference",
+    "formNew": "New reference",
+    "kind": "Type",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "nameRequired": "Write the name",
+    "contactRequired": "Write a phone or an email",
+    "edit": "Edit",
+    "editAria": "Edit the reference {{name}}",
+    "remove": "Delete",
+    "confirmRemove": "Yes, delete",
+    "kinds": {
+      "ministry": "Ministry",
+      "church": "Church",
+      "pastor": "Pastor",
+      "person": "Person",
+      "other": "Other"
+    },
+    "hintOther": "Contacts who can confirm what this profile says.",
+    "noneOwn": "No references yet. Add someone who can confirm your testimony and skills."
+  },
+  "verification": {
+    "title": "Verification status",
+    "testimony": "Testimony",
+    "spiritual_skills": "Spiritual skills",
+    "verified": "Verified",
+    "outdated": "Waiting for a new verification",
+    "none": "Not verified",
+    "verify": "Verify",
+    "verifyAria": "Verify: {{subject}}",
+    "remove": "Remove verification",
+    "confirmRemove": "Yes, remove",
+    "done": "Verification saved",
+    "removed": "Verification removed"
+  },
+  "view": {
+    "back": "Back to users",
+    "title": "Profile of {{name}}",
+    "noName": "unnamed user",
+    "notFound": "This user was not found."
+  },
+  "changes": {
+    "title": "Changes to review",
+    "pending": "To review",
+    "since": "Changed since the verification of {{date}}.",
+    "unchanged": "No changes since the verification of {{date}}.",
+    "noCopy": "It was verified on {{date}}, but that version was not kept to compare.",
+    "view": "What to show",
+    "changes": "Changes",
+    "current": "Current text"
+  },
+  "location": {
+    "title": "Current location",
+    "visible": "Your pin is visible on the map.",
+    "hidden": "Pin authorized, but hidden.",
+    "none": "No pin is published yet.",
+    "pending": "Request waiting for authorization. Until then, the previous one stays.",
+    "rejected": "The last request was rejected.",
+    "show": "Show on the map",
+    "showHint": "The pin shows your name, testimony, photo and verified spiritual skills. It is visible only with this box checked, a verified testimony and the authorization.",
+    "formLabel": "Request a pin",
+    "hint": "Tap the map to mark where you are. The public map shows an approximate area, not the exact point.",
+    "invalidCountry": "Choose a country from the list",
+    "noPoint": "Mark your location on the map",
+    "send": "Send for authorization",
+    "sending": "Sending…",
+    "sent": "Request sent",
+    "photo": "Photo (published once authorized)",
+    "preview": "Photo preview",
+    "removePhoto": "Remove photo"
+  }
+}

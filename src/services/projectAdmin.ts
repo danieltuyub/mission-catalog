@@ -1,3 +1,4 @@
+import { tError } from '../i18n'
 import type { Project } from '../types'
 import {
   addProjectImageRows,
@@ -53,7 +54,8 @@ export async function createProjectWithImages(input: NewProject, files: File[]):
 
 export async function updateProject(id: string, patch: NewProject): Promise<Project> {
   const { data, error } = await supabase.from(TABLE).update(patch).eq('id', id).select('*').single()
-  if (error) throw error
+  // Row level security refused: for whoever got this far, the new country is outside their zones.
+  if (error) throw error.code === '42501' ? new Error(tError('outsideZone')) : error
   return data as Project
 }
 
@@ -96,13 +98,13 @@ export async function updateProjectWithImages(id: string, patch: NewProject, ima
 }
 
 /** What the admin table shows: no long texts. */
-export type AdminProject = Pick<Project, 'id' | 'name' | 'status' | 'country' | 'region' | 'created_by' | 'updated_at'>
+export type AdminProject = Pick<Project, 'id' | 'name' | 'status' | 'country' | 'country_code' | 'region' | 'created_by' | 'updated_at'>
 
 /** Every project by name, for the admin table (the catalog is small: no paging). */
 export async function listAdminProjects(): Promise<AdminProject[]> {
   const { data, error } = await supabase
     .from(TABLE)
-    .select('id, name, status, country, region, created_by, updated_at')
+    .select('id, name, status, country, country_code, region, created_by, updated_at')
     .order('name')
     .order('id')
   if (error) throw error

@@ -64,7 +64,7 @@ export function useIsNewProject(): boolean {
 }
 
 /** Sections of the account area, `#/cuenta/<section>`. */
-export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil'] as const
+export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil', 'ficha'] as const
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]
 
 /** Section of `#/cuenta/<section>`; null on `#/cuenta`, on an unknown section or on any other route. */
@@ -114,7 +114,7 @@ export function useEditProjectId(): string | null {
 }
 
 /** Sections of the admin area, `#/admin/<section>`. */
-export const ADMIN_SECTIONS = ['solicitudes', 'pines', 'proyectos', 'usuarios', 'mensajes', 'contacto', 'auditoria'] as const
+export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
 /** Section of `#/admin/<section>`; null on `#/admin`, on an unknown section or on any other route. */
@@ -122,6 +122,66 @@ export function useAdminSection(): AdminSection | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section] = segments()
     return name === 'admin' ? (ADMIN_SECTIONS.find((s) => s === section) ?? null) : null
+  })
+}
+
+/** `#/admin/catalogos/<slug>` -> the catalog being shown; null otherwise. */
+export function useAdminCatalog(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, slug] = segments()
+    return name === 'admin' && section === 'catalogos' ? (slug ?? null) : null
+  })
+}
+
+/** `#/admin/usuarios/<id>` -> the user whose profile is open; null otherwise. */
+export function useAdminUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'usuarios' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/pines/<id>` -> the user whose profile is open over the pins; null otherwise. */
+export function useAdminPinUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'pines' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/solicitudes/<id>` -> the requester whose profile is open over the requests; null otherwise. */
+export function useAdminRequestUserId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'solicitudes' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/validaciones/<id>` -> the user whose profile is being reviewed; null otherwise. */
+export function useAdminValidationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'validaciones' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
   })
 }
 

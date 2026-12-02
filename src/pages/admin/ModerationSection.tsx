@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdminConversationId } from '../../hooks/useRoute'
-import { useUsers } from '../../hooks/useUsers'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { listAllConversations, listThread, type ModerationConversation } from '../../services/messages'
 import type { Message } from '../../types'
 import { Empty, LoadError, Loading } from './ui'
@@ -88,7 +88,7 @@ export default function ModerationSection() {
   const when = useWhen()
   const title = useTitle()
   const activeId = useAdminConversationId()
-  const { nameOf } = useUsers()
+  const { nameOf } = useUserDirectory()
   const [conversations, setConversations] = useState<ModerationConversation[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)

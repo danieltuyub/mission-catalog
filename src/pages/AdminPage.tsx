@@ -2,87 +2,117 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
-import PanelTabs from '../components/PanelTabs'
-import { useAdminSection, type AdminSection } from '../hooks/useRoute'
+import { useAuth } from '../hooks/useAuth'
+import { useAdminSection, useAdminValidationId, type AdminSection } from '../hooks/useRoute'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
+import { adminTabsFor } from '../services/adminTabs'
+import { can, canAnywhere, isAdmin } from '../services/permissions'
 import { countPendingRequests } from '../services/pinRequests'
+import { countPendingProfilePins } from '../services/profilePins'
+import { countPendingRoleRequests } from '../services/roleRequests'
+import { listPendingVerifications } from '../services/verifications'
+import AdminNav from './admin/AdminNav'
 import AuditSection from './admin/AuditSection'
+import CatalogsSection from './admin/CatalogsSection'
 import ContactInboxSection from './admin/ContactInboxSection'
+import HomeSection from './admin/HomeSection'
 import ModerationSection from './admin/ModerationSection'
-import PinRequestsSection from './admin/PinRequestsSection'
 import PinsSection from './admin/PinsSection'
 import ProjectsAdminSection from './admin/ProjectsAdminSection'
+import RequestsPanel from './admin/RequestsPanel'
+import ZonesSection from './admin/ZonesSection'
+import RolesSection from './admin/RolesSection'
 import UsersSection from './admin/UsersSection'
+import ValidationsSection from './admin/ValidationsSection'
 
-const ADMIN_TABS: readonly { id: AdminSection }[] = [{ id: 'solicitudes' }, { id: 'pines' }, { id: 'proyectos' }, { id: 'usuarios' }, { id: 'mensajes' }, { id: 'contacto' }, { id: 'auditoria' }]
-
-const CONTENT: Record<AdminSection, ComponentType> = {
-  solicitudes: PinRequestsSection,
+const CONTENT: Record<Exclude<AdminSection, 'inicio'>, ComponentType> = {
+  solicitudes: RequestsPanel,
+  validaciones: ValidationsSection,
   pines: PinsSection,
   proyectos: ProjectsAdminSection,
   usuarios: UsersSection,
+  roles: RolesSection,
+  zonas: ZonesSection,
+  catalogos: CatalogsSection,
   mensajes: ModerationSection,
   contacto: ContactInboxSection,
   auditoria: AuditSection,
 }
 
-function CountBadge({ count, label }: { count: number; label: string }) {
-  if (count <= 0) return null
-  return (
-    <span aria-label={label} className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-semibold leading-none text-white">
-      {count > 9 ? '9+' : count}
-    </span>
-  )
-}
-
-/** The admin panel. Wrapped in `RequireAuth` (users.manage) by the router. */
+/** The admin panel, one menu entry per permission. Wrapped in `RequireAuth` (any of them) by the router. */
 export default function AdminPage() {
   const { t } = useTranslation('admin')
-  const section = useAdminSection()
-  const [pending, setPending] = useState(0)
+  const auth = useAuth()
+  const requested = useAdminSection()
+  const tabs = adminTabsFor(auth)
+  const section = tabs.some((tab) => tab.id === requested) ? requested : null
+  const first = tabs[0]?.id
+  const reviewsPins = canAnywhere(auth, 'pins.approve')
+  const reviewsProfilePins = canAnywhere(auth, 'profiles.authorize_pin')
+  const reviewsRoles = isAdmin(auth)
+  /** Null until counted. */
+  const [pending, setPending] = useState<number | null>(null)
   const unreadContacts = useUnreadContacts()
+  const verifierId = canAnywhere(auth, 'profiles.verify') ? auth.userId : null
+  const verifiesInZones = !can(auth, 'profiles.verify')
+  const reviewing = useAdminValidationId()
+  /** Profiles waiting for a verification; null until counted. */
+  const [unverified, setUnverified] = useState<number | null>(null)
 
-  // `#/admin`, or an unknown section: the first one.
+  // `#/admin`, an unknown section or one this account cannot open: go to the first one it can.
   useEffect(() => {
-    if (!section) window.location.replace(`#/admin/${ADMIN_TABS[0].id}`)
-  }, [section])
+    if (!section && first) window.location.replace(`#/admin/${first}`)
+  }, [section, first])
 
-  // The badge on "Solicitudes": refreshed whenever the section changes.
+  // The count of "Solicitudes": refreshed whenever the section changes.
   useEffect(() => {
     let cancelled = false
-    countPendingRequests().then(
-      (n) => !cancelled && setPending(n),
+    Promise.all([
+      reviewsPins ? countPendingRequests() : 0,
+      reviewsProfilePins ? countPendingProfilePins() : 0,
+      reviewsRoles ? countPendingRoleRequests() : 0,
+    ]).then(
+      (counts) => !cancelled && setPending(counts.reduce((sum, n) => sum + n, 0)),
       () => {},
     )
     return () => {
       cancelled = true
     }
-  }, [section])
+  }, [section, reviewsPins, reviewsProfilePins, reviewsRoles])
+
+  // The count of "Validaciones": also refreshed on leaving a reviewed profile.
+  useEffect(() => {
+    if (!verifierId) return
+    let cancelled = false
+    listPendingVerifications(verifierId, verifiesInZones).then(
+      (rows) => !cancelled && setUnverified(rows.length),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [section, reviewing, verifierId, verifiesInZones])
 
   if (!section) return null
-  const Content = CONTENT[section]
+  const Content = section === 'inicio' ? null : CONTENT[section]
 
   return (
     <div className="mx-auto w-[94%] pb-10 md:w-4/5">
       <PageHeader title={t('title')}>
         <BackLink href="#/cuenta">{t('title', { ns: 'account' })}</BackLink>
       </PageHeader>
-      <PanelTabs
-        label={t('title')}
-        base="admin"
-        current={section}
-        tabs={ADMIN_TABS.map(({ id }) => ({
-          id,
-          label: t(`tabs.${id}`),
-          badge:
-            id === 'solicitudes' ? (
-              <CountBadge count={pending} label={t('pending', { count: pending })} />
-            ) : id === 'contacto' ? (
-              <CountBadge count={unreadContacts} label={t('pendingContacts', { count: unreadContacts })} />
-            ) : undefined,
-        }))}
-      />
-      <Content />
+      <div className="lg:flex lg:gap-6">
+        <AdminNav
+          tabs={tabs}
+          current={section}
+          badges={{
+            solicitudes: { count: pending ?? 0, label: t('pending', { count: pending ?? 0 }) },
+            validaciones: { count: unverified ?? 0, label: t('pendingValidations', { count: unverified ?? 0 }) },
+            contacto: { count: unreadContacts, label: t('pendingContacts', { count: unreadContacts }) },
+          }}
+        />
+        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} unverified={unverified} unreadContacts={unreadContacts} />}</div>
+      </div>
     </div>
   )
 }

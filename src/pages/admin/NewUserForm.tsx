@@ -1,12 +1,22 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createUser, ROLES, roleLabel, type Role } from '../../services/adminUsers'
+import { useAuth } from '../../hooks/useAuth'
+import { useRoles } from '../../hooks/useRoles'
+import { createUser } from '../../services/adminUsers'
 import { MIN_PASSWORD_LENGTH } from '../../services/accountService'
 import { generatePassword } from '../../services/passwords'
+import { can, isAdmin } from '../../services/permissions'
+import { BASE_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
+import RoleZonesFields from './RoleZonesFields'
+import type { Zoning } from '../../hooks/useZoning'
+import { setRoleZones, type RoleZones } from '../../services/zones'
+import RoleCheckboxes from './RoleCheckboxes'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 
 interface Props {
+  /** Null until read: roles are then assigned without zones. */
+  zoning?: Zoning | null
   /** An account was created: the list should be read again. */
   onCreated: () => void
   onClose: () => void
@@ -15,17 +25,23 @@ interface Props {
 const MAX_PASSWORD_LENGTH = 72
 
 /** "Nuevo usuario": an account with a temporary password the admin hands over (until emails can be sent). */
-export default function NewUserForm({ onCreated, onClose }: Props) {
+export default function NewUserForm({ onCreated, onClose, zoning = null }: Props) {
   const { t } = useTranslation('admin')
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [role, setRole] = useState<Role>('subscriber')
+  const [selected, setSelected] = useState<string[]>([BASE_ROLE])
+  const [zones, setZones] = useState<RoleZones>({})
+  // Only admins hand out roles: anyone else creates plain accounts.
+  const auth = useAuth()
+  const canAssign = isAdmin(auth)
+  const canFillProfile = can(auth, 'profiles.edit_any')
+  const { roles } = useRoles()
   const [password, setPassword] = useState(() => generatePassword())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // After creating: what to hand over. The password is not stored anywhere else.
-  const [created, setCreated] = useState<{ email: string; password: string } | null>(null)
+  const [created, setCreated] = useState<{ id: string; email: string; password: string } | null>(null)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -34,8 +50,22 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setSaving(true)
     setError(null)
     try {
-      await createUser({ email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), role, password })
-      setCreated({ email: email.trim(), password })
+      // A role limited to zones is given with them afterwards, so it is never held everywhere in between.
+      const limited = selected.filter((r) => zones[r]?.length)
+      const id = await createUser({
+        email: email.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        roles: selected.filter((r) => !limited.includes(r)),
+        password,
+      })
+      // The account exists from here on: the password is shown even if a zone fails.
+      try {
+        for (const role of limited) await setRoleZones(id, role, zones[role])
+      } catch {
+        showToast(t('zones.notAssigned'))
+      }
+      setCreated({ id, email: email.trim(), password })
       onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : t('newUser.failed'))
@@ -48,7 +78,8 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
     setEmail('')
     setFirstName('')
     setLastName('')
-    setRole('subscriber')
+    setSelected([BASE_ROLE])
+    setZones({})
     setPassword(generatePassword())
   }
 
@@ -90,6 +121,11 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           <button type="button" onClick={another} className={ghostButton}>
             {t('newUser.another')}
           </button>
+          {canFillProfile && (
+            <a href={`#/admin/usuarios/${created.id}`} className={ghostButton}>
+              {t('newUser.completeProfile')}
+            </a>
+          )}
         </div>
       </section>
     )
@@ -119,16 +155,6 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           {t('newUser.lastName')}
           <input value={lastName} maxLength={80} onChange={(e) => setLastName(e.target.value)} className={`${inputClass} mt-1 w-full`} />
         </label>
-        <label className="block text-sm text-stone-600">
-          {t('newUser.role')}
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={`${inputClass} mt-1 w-full`}>
-            {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {roleLabel(r.id)}
-              </option>
-            ))}
-          </select>
-        </label>
         <div className="text-sm text-stone-600">
           <label htmlFor="new-user-password">{t('newUser.tempPassword')}</label>
           <div className="mt-1 flex gap-2">
@@ -148,6 +174,8 @@ export default function NewUserForm({ onCreated, onClose }: Props) {
           </div>
         </div>
       </div>
+      {canAssign && <RoleCheckboxes roles={roles} selected={selected} onChange={setSelected} />}
+      {canAssign && zoning && <RoleZonesFields roles={roles} selected={selected} zoning={zoning} value={zones} onChange={setZones} />}
       <p className="text-xs text-stone-500">
         {t('newUser.note')}
       </p>

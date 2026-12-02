@@ -1,5 +1,5 @@
 import L, { type LatLngTuple } from 'leaflet'
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
 import { pinIcon, selectedPinIcon } from './pinIcons'
 
@@ -9,7 +9,7 @@ export interface MapPin {
 }
 
 interface Props {
-  /** Keep this array stable between renders: the map fits to it whenever it changes. */
+  /** The map fits to them whenever their positions change. */
   pins: MapPin[]
   selectedId: string | null
   onSelect: (id: string) => void
@@ -28,14 +28,31 @@ function Camera({ pins, selected, visible }: { pins: MapPin[]; selected: LatLngT
     if (visible) map.invalidateSize()
   }, [map, visible])
 
-  // The pins in view (the list's filters) change: show them all.
+  // The space around the map changes without the window resizing (the admin menu folding).
   useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+
+  // The pins in view (the list's filters) change: show them all. The same ones read again leave the camera alone.
+  const fitted = useRef('')
+  useEffect(() => {
+    const positions = JSON.stringify(pins.map((p) => p.position))
+    if (positions === fitted.current) return
+    fitted.current = positions
     if (pins.length > 0) map.fitBounds(L.latLngBounds(pins.map((p) => p.position)), { padding: [40, 40], maxZoom: 12 })
   }, [map, pins])
 
   // A pin was chosen: go there, without zooming out if the map is closer already.
   useEffect(() => {
-    if (selected) map.flyTo(selected, Math.max(map.getZoom(), SELECTED_ZOOM))
+    if (!selected) return
+    map.invalidateSize()
+    const zoom = Math.max(map.getZoom(), SELECTED_ZOOM)
+    // A hidden map has no size, and flying over it breaks: jump there instead.
+    if (map.getSize().x > 0) map.flyTo(selected, zoom)
+    else map.setView(selected, zoom, { animate: false })
   }, [map, selected])
 
   return null
@@ -47,7 +64,10 @@ export default function AdminPinsMap({ pins, selectedId, onSelect, visible, clas
   const selectedLat = selected?.position[0]
   const selectedLng = selected?.position[1]
   // By value: the same pin chosen again must not re-center the map after the user moved it, but a new one must.
-  const target: LatLngTuple | null = selectedLat !== undefined && selectedLng !== undefined ? [selectedLat, selectedLng] : null
+  const target = useMemo<LatLngTuple | null>(
+    () => (selectedLat !== undefined && selectedLng !== undefined ? [selectedLat, selectedLng] : null),
+    [selectedLat, selectedLng],
+  )
 
   return (
     <div className={`overflow-hidden rounded-2xl shadow ring-1 ring-black/5 ${className}`}>

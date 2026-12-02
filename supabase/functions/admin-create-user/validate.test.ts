@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { validateNewUser } from './validate'
 
-const valid = { email: ' Ana@Example.com ', password: 'Abcdef123456', firstName: ' Ana ', lastName: 'Paz', role: 'creator' }
+const valid = { email: ' Ana@Example.com ', password: 'Abcdef123456', firstName: ' Ana ', lastName: 'Paz', roles: ['creator'] }
 
 describe('validateNewUser', () => {
   it('accepts a complete request, tidying email and names', () => {
     expect(validateNewUser(valid)).toEqual({
       ok: true,
-      value: { email: 'ana@example.com', password: 'Abcdef123456', firstName: 'Ana', lastName: 'Paz', role: 'creator' },
+      value: { email: 'ana@example.com', password: 'Abcdef123456', firstName: 'Ana', lastName: 'Paz', roles: ['subscriber', 'creator'] },
     })
   })
 
@@ -32,10 +32,27 @@ describe('validateNewUser', () => {
     [{ ...valid, password: 'a'.repeat(73) }, 'invalid_password'],
     [{ ...valid, password: 12345678 }, 'invalid_password'],
     [{ ...valid, firstName: 'x'.repeat(81) }, 'invalid_name'],
-    [{ ...valid, role: 'root' }, 'invalid_role'],
-    [{ ...valid, role: undefined }, 'invalid_role'],
+    [{ ...valid, roles: ['Not a role'] }, 'invalid_role'],
+    [{ ...valid, roles: 'creator' }, 'invalid_role'],
+    [{ ...valid, roles: [1] }, 'invalid_role'],
+    [{ ...valid, roles: undefined }, 'invalid_role'],
   ])('rejects %j with %s', (body, error) => {
     expect(validateNewUser(body)).toEqual({ ok: false, error })
+  })
+
+  it('always includes subscriber, without repeats', () => {
+    expect(validateNewUser({ ...valid, roles: [] })).toMatchObject({ ok: true, value: { roles: ['subscriber'] } })
+    expect(validateNewUser({ ...valid, roles: ['creator', 'subscriber', 'creator'] })).toMatchObject({
+      ok: true,
+      value: { roles: ['subscriber', 'creator'] },
+    })
+  })
+
+  it('still accepts a single `role`, as the previous app sends it', () => {
+    expect(validateNewUser({ ...valid, roles: undefined, role: 'creator' })).toMatchObject({
+      ok: true,
+      value: { roles: ['subscriber', 'creator'] },
+    })
   })
 
   it('counts bytes for the password limit, not characters', () => {

@@ -1,20 +1,13 @@
-import i18n, { isLanguage, tError, type Language } from '../i18n'
+import { isLanguage, tError, type Language } from '../i18n'
 import { supabase } from './supabaseClient'
-
-export type Role = 'subscriber' | 'creator' | 'admin'
-
-export const ROLES: readonly { id: Role }[] = [{ id: 'subscriber' }, { id: 'creator' }, { id: 'admin' }]
-
-/** The name of a role in the current language. */
-export const roleLabel = (role: Role | null) => i18n.t(`admin:roles.${role ?? 'none'}`)
 
 export interface AdminUser {
   id: string
   email: string
   firstName: string
   lastName: string
-  /** The highest role held; null when none. */
-  role: Role | null
+  /** Ids of the roles held. */
+  roles: string[]
   createdAt: string
   lastSignInAt: string | null
   /** Blocked until this moment (ISO); null when never blocked. May be in the past: see `blockState`. */
@@ -41,10 +34,7 @@ const FAILED = () => tError('actionFailed')
 export const userLabel = (u: Pick<AdminUser, 'firstName' | 'lastName' | 'email'>) =>
   `${u.firstName} ${u.lastName}`.trim() || u.email
 
-const highest = (roles: string[]): Role | null =>
-  (['admin', 'creator', 'subscriber'] as const).find((r) => roles.includes(r)) ?? null
-
-/** Every user, newest first (admins only: the database refuses anyone else). */
+/** Every user, newest first (`users.manage`: the database refuses anyone else). */
 export async function listUsers(): Promise<AdminUser[]> {
   const { data, error } = await supabase.rpc('admin_list_users')
   if (error) throw new Error(tError('loadUsers'))
@@ -53,7 +43,7 @@ export async function listUsers(): Promise<AdminUser[]> {
     email: r.email ?? '',
     firstName: r.first_name,
     lastName: r.last_name,
-    role: highest(r.roles),
+    roles: r.roles,
     createdAt: r.created_at,
     lastSignInAt: r.last_sign_in_at,
     bannedUntil: r.banned_until ?? null,
@@ -61,8 +51,9 @@ export async function listUsers(): Promise<AdminUser[]> {
   }))
 }
 
-export async function setUserRole(userId: string, role: Role): Promise<void> {
-  const { error } = await supabase.rpc('admin_set_user_role', { target: userId, new_role: role })
+/** Replaces a user's roles (admins only). The base role always stays. */
+export async function setUserRoles(userId: string, roles: string[]): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_user_role', { target: userId, new_roles: roles })
   if (!error) return
   if (error.message.includes('own_role')) throw new Error(tError('ownRole'))
   throw new Error(FAILED())
@@ -107,7 +98,7 @@ export interface NewUserInput {
   email: string
   firstName: string
   lastName: string
-  role: Role
+  roles: string[]
   password: string
 }
 

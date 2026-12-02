@@ -5,13 +5,15 @@
   "retry": "Reintentar",
   "sections": {
     "mensajes": "Mensajes",
-    "solicitudes": "Solicitudes de pines",
+    "solicitudes": "Pines",
     "proyectos": "Proyectos",
-    "perfil": "Mi cuenta"
+    "perfil": "Cuenta",
+    "ficha": "Perfil"
   },
   "unreadBadge": "{{count}} sin leer",
   "messages": {
     "direct": "Conversación directa",
+    "none": "Aún no hay mensajes.",
     "you": "Tú: ",
     "back": "Volver a las conversaciones",
     "reply": "Responder",
@@ -35,9 +37,26 @@
     "none": "Aún no has enviado solicitudes de pines.",
     "noneHint": "Usa «Solicitar pin» en el mapa para proponer un lugar.",
     "goMap": "Ir al mapa",
-    "label": "Solicitudes de pines",
-    "pendingCount": "{{pending}} de {{max}} solicitudes pendientes",
+    "label": "Pines",
+    "editOf": "Cambio a un pin",
+    "filter": {
+      "label": "Estado",
+      "approved": "Aprobados",
+      "pending": "Pendientes",
+      "rejected": "Rechazados"
+    },
+    "noneApproved": "Aún no tienes pines aprobados.",
+    "nonePending": "No tienes nada pendiente de aprobación.",
+    "slots": "Pines nuevos pendientes: {{used}} de {{max}} permitidos a la vez. Los cambios a un pin no cuentan.",
     "error": "Error"
+  },
+  "myPins": {
+    "hint": "Puedes proponer cambios a tus pines. Un administrador los revisa; mientras tanto el pin se ve como está.",
+    "edit": "Proponer cambio",
+    "editAria": "Proponer cambio a {{title}}",
+    "pending": "Cambio pendiente de revisión",
+    "sent": "Cambio enviado para revisión",
+    "noPlace": "Sin lugar"
   },
   "projects": {
     "label": "Proyectos",
@@ -71,5 +90,17 @@
     "passwordFailed": "No se pudo cambiar la contraseña",
     "minHint": "Mínimo {{count}} caracteres.",
     "language": "Idioma"
+  },
+  "roleRequest": {
+    "title": "Solicitar un rol",
+    "role": "Rol",
+    "message": "Cuéntanos por qué lo pides",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "messageRequired": "Escribe un mensaje",
+    "failed": "No se pudo enviar la solicitud",
+    "pending": "Tu solicitud del rol {{role}} está pendiente de revisión.",
+    "approved": "Tu solicitud del rol {{role}} fue aprobada.",
+    "rejected": "Tu solicitud del rol {{role}} fue rechazada."
   }
 }

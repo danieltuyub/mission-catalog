@@ -5,13 +5,15 @@
   "retry": "Retry",
   "sections": {
     "mensajes": "Messages",
-    "solicitudes": "Pin requests",
+    "solicitudes": "Pins",
     "proyectos": "Projects",
-    "perfil": "My account"
+    "perfil": "Account",
+    "ficha": "Profile"
   },
   "unreadBadge": "{{count}} unread",
   "messages": {
     "direct": "Direct conversation",
+    "none": "No messages yet.",
     "you": "You: ",
     "back": "Back to conversations",
     "reply": "Reply",
@@ -35,9 +37,26 @@
     "none": "You have not sent any pin requests yet.",
     "noneHint": "Use “Request pin” on the map to propose a place.",
     "goMap": "Go to the map",
-    "label": "Pin requests",
-    "pendingCount": "{{pending}} of {{max}} pending requests",
+    "label": "Pins",
+    "editOf": "Change to a pin",
+    "filter": {
+      "label": "Status",
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "noneApproved": "You have no approved pins yet.",
+    "nonePending": "Nothing is waiting for approval.",
+    "slots": "New pins waiting: {{used}} of {{max}} allowed at a time. Changes to a pin do not count.",
     "error": "Error"
+  },
+  "myPins": {
+    "hint": "You can propose changes to your pins. An admin reviews them; until then the pin stays as it is.",
+    "edit": "Propose change",
+    "editAria": "Propose a change to {{title}}",
+    "pending": "Change waiting for review",
+    "sent": "Change sent for review",
+    "noPlace": "No place"
   },
   "projects": {
     "label": "Projects",
@@ -71,5 +90,17 @@
     "passwordFailed": "Could not change the password",
     "minHint": "At least {{count}} characters.",
     "language": "Language"
+  },
+  "roleRequest": {
+    "title": "Request a role",
+    "role": "Role",
+    "message": "Tell us why you are asking",
+    "send": "Send request",
+    "sending": "Sending…",
+    "messageRequired": "Write a message",
+    "failed": "The request could not be sent",
+    "pending": "Your request for the role {{role}} is waiting for review.",
+    "approved": "Your request for the role {{role}} was approved.",
+    "rejected": "Your request for the role {{role}} was rejected."
   }
 }

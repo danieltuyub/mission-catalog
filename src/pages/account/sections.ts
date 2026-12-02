@@ -14,6 +14,7 @@ export const SECTIONS: readonly SectionInfo[] = [
   { id: 'solicitudes', allowed: (a) => can(a, 'pins.request') },
   { id: 'proyectos', allowed: (a) => can(a, 'projects.save') || can(a, 'projects.create') },
   { id: 'perfil', allowed: () => true },
+  { id: 'ficha', allowed: () => true },
 ]
 
 export const sectionsFor = (auth: AuthState) => SECTIONS.filter((s) => s.allowed(auth))

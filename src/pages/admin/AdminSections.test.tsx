@@ -4,16 +4,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const svc = vi.hoisted(() => ({
   listUsers: vi.fn(),
-  setUserRole: vi.fn(),
+  setUserRoles: vi.fn(),
+  listUserDirectory: vi.fn(),
   setUserBan: vi.fn(),
   setUserLanguage: vi.fn(),
   updateUserName: vi.fn(),
   createUser: vi.fn(),
   listRequestsPage: vi.fn(),
   countPendingRequests: vi.fn(),
+  listProfilePins: vi.fn(),
+  deleteProfilePin: vi.fn(),
   countReviewedRequests: vi.fn(),
   approveRequest: vi.fn(),
   rejectRequest: vi.fn(),
+  approvePinEdit: vi.fn(),
+  rejectPinEdit: vi.fn(),
   requestImageUrl: vi.fn(),
   listAdminProjects: vi.fn(),
   deleteProjectWithImages: vi.fn(),
@@ -44,11 +49,16 @@ vi.mock('../../services/auditLog', async (importOriginal) => ({
 vi.mock('../../services/adminUsers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/adminUsers')>()),
   listUsers: svc.listUsers,
-  setUserRole: svc.setUserRole,
+  setUserRoles: svc.setUserRoles,
   setUserBan: svc.setUserBan,
   setUserLanguage: svc.setUserLanguage,
   updateUserName: svc.updateUserName,
   createUser: svc.createUser,
+}))
+vi.mock('../../services/userDirectory', () => ({ listUserDirectory: svc.listUserDirectory }))
+vi.mock('../../services/roles', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/roles')>()),
+  listRoles: vi.fn(async () => (await import('../../test/roles')).ROLES),
 }))
 vi.mock('../../services/pinRequests', () => ({
   listRequestsPage: svc.listRequestsPage,
@@ -61,6 +71,7 @@ vi.mock('../../services/pinRequests', () => ({
   listMyRequests: vi.fn(),
   MAX_PENDING_REQUESTS: 5,
 }))
+vi.mock('../../services/pinEdits', () => ({ approvePinEdit: svc.approvePinEdit, rejectPinEdit: svc.rejectPinEdit }))
 vi.mock('../../services/projectAdmin', () => ({
   listAdminProjects: svc.listAdminProjects,
   deleteProjectWithImages: svc.deleteProjectWithImages,
@@ -82,6 +93,7 @@ vi.mock('../../services/pinContacts', () => ({
   setPinContact: svc.setPinContact,
 }))
 vi.mock('../../services/pinLocations', () => ({ listPinLocations: svc.listPinLocations }))
+vi.mock('../../services/profilePins', () => ({ listProfilePins: svc.listProfilePins, deleteProfilePin: svc.deleteProfilePin }))
 // Leaflet needs a real browser: a stand-in that lists what the map would draw.
 vi.mock('../../components/AdminPinsMap', () => ({
   default: ({ pins, selectedId, onSelect, visible }: { pins: { id: string; position: number[] }[]; selectedId: string | null; onSelect: (id: string) => void; visible: boolean }) => (
@@ -94,6 +106,14 @@ vi.mock('../../components/AdminPinsMap', () => ({
     </div>
   ),
 }))
+vi.mock('./UserProfileView', () => ({
+  default: ({ userId, back }: { userId: string; back?: { href: string; label: string } }) => (
+    <div>
+      ficha {userId}
+      <a href={back?.href}>{back?.label}</a>
+    </div>
+  ),
+}))
 vi.mock('../../services/pinEdit', () => ({ updatePinWithImage: svc.updatePinWithImage }))
 vi.mock('../../services/messages', () => ({
   listAllConversations: svc.listAllConversations,
@@ -103,7 +123,7 @@ vi.mock('../../services/messages', () => ({
 import { DEFAULT_ADMIN_SORT, saveAdminPageSize, saveAdminSort } from '../../services/adminProjectsView'
 import { getAuthSnapshot } from '../../services/authService'
 import { getToast } from '../../services/toast'
-import { ADMIN } from '../../test/auth'
+import { ADMIN, SUBSCRIBER } from '../../test/auth'
 import AuditSection from './AuditSection'
 import ContactInboxSection from './ContactInboxSection'
 import ModerationSection from './ModerationSection'
@@ -119,26 +139,42 @@ const user = (over: object) => ({
   email: 'ana@x.com',
   firstName: 'Ana',
   lastName: 'Paz',
-  role: 'subscriber',
+  roles: ['subscriber'],
   createdAt: '2026-01-01T00:00:00Z',
   lastSignInAt: null,
   bannedUntil: null,
   language: null,
   ...over,
 })
-const USERS = [user({}), user({ id: 'u2', email: 'leo@x.com', firstName: 'Leo', lastName: '', role: 'creator' }), user({ id: 'admin-1', email: 'a@b.com', firstName: 'Yo', lastName: '', role: 'admin' })]
+const USERS = [user({}), user({ id: 'u2', email: 'leo@x.com', firstName: 'Leo', lastName: '', roles: ['creator', 'subscriber'] }), user({ id: 'admin-1', email: 'a@b.com', firstName: 'Yo', lastName: '', roles: ['admin', 'subscriber'] })]
+/** The same people, as the directory names them. */
+const DIRECTORY = USERS.map((u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, email: u.email, createsProjects: u.roles.some((r) => r !== 'subscriber') }))
 
 beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   for (const fn of Object.values(svc)) fn.mockReset()
   svc.listUsers.mockResolvedValue(USERS)
+  svc.listUserDirectory.mockResolvedValue(DIRECTORY)
   svc.requestImageUrl.mockResolvedValue('https://signed')
   svc.getPins.mockResolvedValue([])
   svc.listPinContacts.mockResolvedValue(new Map())
   svc.listPinLocations.mockResolvedValue(new Map())
+  svc.listProfilePins.mockResolvedValue([])
   saveAdminSort(DEFAULT_ADMIN_SORT)
   saveAdminPageSize(10)
   window.location.hash = '#/admin/proyectos'
+})
+
+describe('UsersSection profiles', () => {
+  it('links each user to their profile, only for who may read profiles', async () => {
+    const { unmount } = render(<UsersSection />)
+    expect(await screen.findByRole('link', { name: 'Ver la ficha de Ana Paz' })).toHaveAttribute('href', '#/admin/usuarios/u1')
+    unmount()
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    render(<UsersSection />)
+    await screen.findByText('Ana Paz')
+    expect(screen.queryByRole('link', { name: 'Ver la ficha de Ana Paz' })).not.toBeInTheDocument()
+  })
 })
 
 describe('UsersSection new user', () => {
@@ -159,26 +195,36 @@ describe('UsersSection new user', () => {
 })
 
 describe('UsersSection', () => {
-  it('shows the role as text and changes it from the edit form', async () => {
-    svc.setUserRole.mockResolvedValue(undefined)
+  it('shows the roles as text and changes them from the edit form', async () => {
+    svc.setUserRoles.mockResolvedValue(undefined)
     render(<UsersSection />)
     await screen.findByText('Ana Paz')
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Editar a Ana Paz' }))
     const form = await screen.findByRole('form', { name: 'Editar a ana@x.com' })
-    await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Rol' }), 'creator')
+    await userEvent.click(await within(form).findByRole('checkbox', { name: 'Creador' }))
+    await userEvent.click(within(form).getByRole('checkbox', { name: 'Validador' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
-    expect(svc.setUserRole).toHaveBeenCalledWith('u1', 'creator')
+    expect(svc.setUserRoles).toHaveBeenCalledWith('u1', ['subscriber', 'creator', 'validator'])
     expect(svc.updateUserName).not.toHaveBeenCalled()
     await waitFor(() => expect(getToast()?.message).toBe('Usuario actualizado'))
     expect(svc.listUsers).toHaveBeenCalledTimes(2)
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Editar a ana@x.com' })).not.toBeInTheDocument())
   })
 
-  it('does not let an admin change their own role', async () => {
+  it('does not let an admin change their own roles', async () => {
     render(<UsersSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Editar a Yo' }))
-    expect(await screen.findByRole('combobox', { name: 'Rol' })).toBeDisabled()
+    expect(await screen.findByRole('checkbox', { name: 'Creador' })).toBeDisabled()
+  })
+
+  it('without the admin role, assigns nothing and leaves admin accounts alone', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
+    render(<UsersSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar a Ana Paz' }))
+    await screen.findByRole('form', { name: 'Editar a ana@x.com' })
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar a Yo' })).not.toBeInTheDocument()
   })
 
   it('edits a name', async () => {
@@ -191,7 +237,7 @@ describe('UsersSection', () => {
     await userEvent.type(first, 'Anita')
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
     expect(svc.updateUserName).toHaveBeenCalledWith('u1', 'Anita', 'Paz')
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('blocks an account indefinitely, and only calls what changed', async () => {
@@ -202,7 +248,7 @@ describe('UsersSection', () => {
     await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Acceso' }), 'forever')
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(svc.setUserBan).toHaveBeenCalledWith('u1', new Date('2999-01-01T00:00:00Z')))
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('shows blocked accounts and lifts the block', async () => {
@@ -228,7 +274,7 @@ describe('UsersSection', () => {
     await userEvent.selectOptions(language, 'en')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(svc.setUserLanguage).toHaveBeenCalledWith('u1', 'en'))
-    expect(svc.setUserRole).not.toHaveBeenCalled()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
   })
 
   it('does not let an admin block their own account', async () => {
@@ -347,6 +393,53 @@ describe('PinRequestsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Página siguiente' }))
     expect(await screen.findByText('Revisada 2')).toBeInTheDocument()
     expect(svc.listRequestsPage).toHaveBeenLastCalledWith('reviewed', 2)
+  })
+
+  it('without `pins.write`, rejects but cannot publish', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+    render(<PinRequestsSection />)
+    expect(await screen.findByRole('button', { name: 'Aprobar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeEnabled()
+    expect(screen.getByText(/necesitas el permiso/)).toBeInTheDocument()
+  })
+
+  describe('a change to a pin', () => {
+    const live = { id: 'p1', title: 'Casa', description: '', country: 'México', region: 'Yucatán', city: 'Mérida', languages: ['es'], kind: 'family', image_path: null }
+    beforeEach(() => {
+      rows = [request({ pin_id: 'p1', remove_image: false, title: 'Casa nueva', kind: 'church' })]
+      svc.getPins.mockResolvedValue([live])
+    })
+
+    it('shows what changes and approves it through its own function, without publishing rights', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+      svc.approvePinEdit.mockImplementation(async (r: { id: string }) => {
+        rows = rows.map((x) => (x.id === r.id ? { ...x, status: 'approved' } : x))
+      })
+      render(<PinRequestsSection />)
+      const changes = await screen.findByText('Cambios propuestos')
+      expect(changes.parentElement).toHaveTextContent('Casa nueva')
+      expect(screen.getByText('Cambio de pin')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Aprobar cambio' }))
+      expect(svc.approvePinEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }), { country: 'México', region: 'Yucatán', city: 'Mérida', kind: 'church', languages: ['es'] })
+      expect(svc.approveRequest).not.toHaveBeenCalled()
+      expect(getToast()?.message).toBe('Cambio publicado')
+    })
+
+    it('needs `pins.write` only to publish a new photo', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['pins.approve'] })
+      rows = [request({ pin_id: 'p1', remove_image: false, image_path: 'u1/a.webp' })]
+      render(<PinRequestsSection />)
+      expect(await screen.findByRole('button', { name: 'Aprobar cambio' })).toBeDisabled()
+    })
+
+    it('rejects through its own function', async () => {
+      svc.rejectPinEdit.mockResolvedValue(undefined)
+      render(<PinRequestsSection />)
+      await userEvent.click(await screen.findByRole('button', { name: 'Rechazar' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Sí, rechazar' }))
+      expect(svc.rejectPinEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }))
+      expect(svc.rejectRequest).not.toHaveBeenCalled()
+    })
   })
 
   it('asks before rejecting', async () => {
@@ -525,6 +618,15 @@ describe('ProjectsAdminSection', () => {
     expect(screen.queryByRole('combobox', { name: /Creador/ })).not.toBeInTheDocument()
   })
 
+  it('offers only what the permissions allow', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['projects.delete_any'] })
+    render(<ProjectsAdminSection />)
+    await screen.findByText('Casa Azul')
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Nuevo proyecto' })).not.toBeInTheDocument()
+  })
+
   it('deletes only after confirming', async () => {
     svc.deleteProjectWithImages.mockResolvedValue(undefined)
     render(<ProjectsAdminSection />)
@@ -578,6 +680,41 @@ describe('PinsSection', () => {
     expect(within(screen.getByRole('list', { name: 'Idiomas' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(["Español", "K'iche'"])
     await vi.waitFor(() => expect(screen.getByText('Contacto:').parentElement).toHaveTextContent('Contacto: Leo'))
     expect(screen.queryByRole('combobox', { name: /Contacto/ })).not.toBeInTheDocument()
+  })
+
+  it('only lets a profile pin be deleted, hidden ones included', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
+    svc.deleteProfilePin.mockResolvedValue(undefined)
+    render(<PinsSection />)
+    const item = (await screen.findByText('Ana')).closest('li')!
+    expect(within(item).getByText('Pin de ficha')).toBeInTheDocument()
+    expect(within(item).getByText('Oculto')).toBeInTheDocument()
+    expect(within(item).getByRole('link', { name: 'Ver la ficha de Ana' })).toHaveAttribute('href', '#/admin/pines/u1')
+    expect(screen.getAllByRole('link', { name: /Ver la ficha/ })).toHaveLength(1)
+    expect(within(item).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1)
+    await userEvent.click(within(item).getByRole('button', { name: 'Eliminar' }))
+    await userEvent.click(within(item).getByRole('button', { name: 'Sí, eliminar' }))
+    expect(svc.deleteProfilePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'k9' }))
+    expect(svc.deletePin).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(screen.queryByText('Ana')).not.toBeInTheDocument())
+  })
+
+  it('opens a profile over the list, and comes back to it with that pin selected', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: true, pin }])
+    window.location.hash = '#/admin/pines'
+    render(<PinsSection />)
+    await userEvent.click(await screen.findByRole('link', { name: 'Ver la ficha de Pozo' }))
+    expect(await screen.findByText('ficha u1')).toBeInTheDocument()
+    const back = screen.getByRole('link', { name: 'Volver a pines' })
+    expect(back).toHaveAttribute('href', '#/admin/pines')
+    await userEvent.click(back)
+    await vi.waitFor(() => expect(screen.queryByText('ficha u1')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Pozo: ver en el mapa' })).toHaveAttribute('aria-pressed', 'true')
+    // Read again: the profile may have changed what the pin shows.
+    expect(svc.getPins).toHaveBeenCalledTimes(2)
   })
 
   it('shows "Sin contacto" when the pin has none', async () => {
@@ -838,9 +975,7 @@ describe('AuditSection', () => {
   })
 
   beforeEach(() => {
-    svc.listUsers.mockResolvedValue([
-      { id: 'u1', email: 'ana@b.co', firstName: 'Ana', lastName: 'Pérez', role: 'admin', createdAt: '2026-01-01T00:00:00Z', lastSignInAt: null, bannedUntil: null, language: null },
-    ])
+    svc.listUserDirectory.mockResolvedValue([{ id: 'u1', email: 'ana@b.co', firstName: 'Ana', lastName: 'Pérez', createsProjects: true }])
     vi.mocked(listAuditLog).mockReset().mockResolvedValue({
       total: 60,
       entries: [

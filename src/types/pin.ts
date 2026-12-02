@@ -11,6 +11,8 @@ export interface Pin {
   image_path: string | null
   /** Where it is; empty when not known yet. */
   country: string
+  /** ISO code derived by the database from `country`; null when it matches none. */
+  country_code?: string | null
   region: string
   city: string
   /** ISO 639 codes, at most 5. */
@@ -38,4 +40,13 @@ export interface PinRequest {
   kind: PinKind | null
   status: PinRequestStatus
   created_at: string
+  /** Set when it proposes changes to this pin instead of a new one. */
+  pin_id: string | null
+  /** With changes to a pin and no new photo: the pin loses the one it has. */
+  remove_image: boolean
+}
+
+/** A pin of the signed-in user, with its exact place (theirs to know) and the change waiting for review, if any. */
+export interface OwnPin extends Pin {
+  pending: PinRequest | null
 }

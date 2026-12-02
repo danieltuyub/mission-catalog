@@ -103,12 +103,12 @@ describe('App', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('No tienes permiso')
     })
 
-    it('shows the panel to admins on its first section, with their own space within reach', async () => {
+    it('shows the panel to admins on its home page, with their own space within reach', async () => {
       vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
       window.location.hash = '#/admin'
       render(<App />)
       expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument()
-      expect(window.location.hash).toBe('#/admin/solicitudes')
+      expect(window.location.hash).toBe('#/admin/inicio')
       expect(screen.getByRole('link', { name: 'Mi espacio' })).toHaveAttribute('href', '#/cuenta')
     })
   })

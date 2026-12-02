@@ -5,7 +5,9 @@ import AdminPinsMap from '../../components/AdminPinsMap'
 import Combobox from '../../components/Combobox'
 import Pagination from '../../components/Pagination'
 import PinFormModal from '../../components/PinFormModal'
-import { useUsers } from '../../hooks/useUsers'
+import { useAuth } from '../../hooks/useAuth'
+import { useAdminPinUserId } from '../../hooks/useRoute'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { languageLabel } from '../../services/languages'
 import { kindLabel } from '../../services/pinKinds'
 import { listPinContacts, setPinContact } from '../../services/pinContacts'
@@ -13,8 +15,11 @@ import { updatePinWithImage } from '../../services/pinEdit'
 import { listPinLocations } from '../../services/pinLocations'
 import { placeLabel, placeSuggestions } from '../../services/pinPlace'
 import { deletePin, getPins, pinImageUrl } from '../../services/pinService'
+import { deleteProfilePin, listProfilePins, type ProfilePin } from '../../services/profilePins'
+import { can, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Pin } from '../../types'
+import UserProfileView from './UserProfileView'
 import { Chips, ConfirmButton, Empty, LoadError, Loading, SearchBox } from './ui'
 import { card, ghostButton, inputClass, matches } from './styles'
 
@@ -27,10 +32,29 @@ const ALL = ''
 /** From here on the country filter is searchable instead of a plain list. */
 const SEARCHABLE_FROM = 10
 
-/** "Pines": every pin on the map. Edit its text or remove it. */
-export default function PinsSection() {
+/** The map's pins plus the hidden profile ones; `profiles` says which are of a profile, and whether they show. */
+async function loadPins(inZones: boolean) {
+  // The exact places come only for the pins the viewer manages: in zones, that is the list.
+  const [shown, ofProfiles, mine] = await Promise.all([getPins(), listProfilePins(), inZones ? listPinLocations() : null])
+  const ids = new Set(shown.map((p) => p.id))
+  return {
+    list: [...shown, ...ofProfiles.filter((p) => !ids.has(p.pin.id)).map((p) => p.pin)].filter((p) => !mine || mine.has(p.id)),
+    profiles: new Map(ofProfiles.map((p) => [p.pin.id, p])),
+  }
+}
+
+interface ListProps {
+  /** A profile covers the list: it reads the pins again on the way back (the profile may have changed). */
+  away: boolean
+  onOpenProfile: (pinId: string) => void
+}
+
+function PinList({ away, onOpenProfile }: ListProps) {
   const { t } = useTranslation('admin')
   const [pins, setPins] = useState<Pin[] | null>(null)
+  const [profiles, setProfiles] = useState<Map<string, ProfilePin>>(new Map())
+  const auth = useAuth()
+  const inZones = !can(auth, 'pins.write')
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
   const [query, setQuery] = useState('')
@@ -39,7 +63,7 @@ export default function PinsSection() {
   const [countryText, setCountryText] = useState('')
   const [region, setRegion] = useState(ALL)
   const [editing, setEditing] = useState<Pin | null>(null)
-  const { users, nameOf } = useUsers()
+  const { users, nameOf } = useUserDirectory()
   const [contacts, setContacts] = useState<Map<string, string>>(new Map())
   const [busy, setBusy] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -50,11 +74,13 @@ export default function PinsSection() {
   const reveal = useRef<string | null>(null)
 
   useEffect(() => {
+    if (away) return
     let cancelled = false
-    getPins().then(
-      (list) => {
+    loadPins(inZones).then(
+      ({ list, profiles }) => {
         if (cancelled) return
         setPins(list)
+        setProfiles(profiles)
         setError(null)
       },
       () => !cancelled && setError(t('pins.loadFailed')),
@@ -62,7 +88,7 @@ export default function PinsSection() {
     return () => {
       cancelled = true
     }
-  }, [version, t])
+  }, [inZones, version, away, t])
 
   // Who answers for each pin (private table): when it cannot be read the selectors just start empty.
   useEffect(() => {
@@ -123,7 +149,8 @@ export default function PinsSection() {
   async function remove(pin: Pin) {
     setBusy(pin.id)
     try {
-      await deletePin(pin)
+      if (profiles.has(pin.id)) await deleteProfilePin(pin)
+      else await deletePin(pin)
       setPins((list) => (list ?? []).filter((p) => p.id !== pin.id))
       setSelectedId((id) => (id === pin.id ? null : id))
       showToast(t('pins.deleted'))
@@ -243,6 +270,10 @@ export default function PinsSection() {
         <ul className="space-y-3">
           {shown.map((pin) => {
             const selected = pin.id === selectedId
+            const profile = profiles.get(pin.id)
+            // Opened over this list, so going back returns here.
+            const href =
+              profile && (profile.userId === auth.userId || hasProfileAccess(auth)) ? `#/admin/pines/${profile.userId}` : null
             return (
               <li
                 key={pin.id}
@@ -269,6 +300,12 @@ export default function PinsSection() {
                       {pin.title}
                     </button>
                   </h3>
+                  {profile && (
+                    <p className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium">
+                      <span className="rounded-full bg-brand-blush/60 px-2.5 py-0.5 text-brand-primary">{t('pins.profile')}</span>
+                      {!profile.visible && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">{t('pins.hidden')}</span>}
+                    </p>
+                  )}
                   {pin.description && <p className="mt-1 line-clamp-2 text-sm text-stone-500">{pin.description}</p>}
                   <p className="mt-2 text-xs text-stone-400">
                     {[kindLabel(pin.kind), placeLabel(pin) || t('pins.noCountry')].filter(Boolean).join(' · ')}
@@ -298,9 +335,24 @@ export default function PinsSection() {
                       >
                         {t('pins.seeOnMap')}
                       </button>
-                      <button type="button" onClick={() => setEditing(pin)} className={ghostButton}>
-                        {t('edit')}
-                      </button>
+                      {href && (
+                        <a
+                          href={href}
+                          aria-label={t('pins.seeProfileAria', { title: pin.title })}
+                          onClick={() => {
+                            setSelectedId(pin.id)
+                            onOpenProfile(pin.id)
+                          }}
+                          className={ghostButton}
+                        >
+                          {t('pins.seeProfile')}
+                        </a>
+                      )}
+                      {!profile && (
+                        <button type="button" onClick={() => setEditing(pin)} className={ghostButton}>
+                          {t('edit')}
+                        </button>
+                      )}
                       <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy !== null} onConfirm={() => remove(pin)} />
                     </div>
                   </div>
@@ -359,5 +411,33 @@ export default function PinsSection() {
         />
       )}
     </section>
+  )
+}
+
+/**
+ * "Pines": every pin. Edit its text or remove it; a profile's pin follows the profile, so it can only be
+ * removed. A profile opens over the list, which stays mounted: filters, page and selection survive the visit.
+ */
+export default function PinsSection() {
+  const { t } = useTranslation('admin')
+  const auth = useAuth()
+  const requested = useAdminPinUserId()
+  const profileId = requested && (requested === auth.userId || hasProfileAccess(auth)) ? requested : null
+  /** The pin whose profile was opened: brought back into view on return. */
+  const opened = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (profileId || !opened.current) return
+    document.getElementById(`pin-card-${opened.current}`)?.scrollIntoView?.({ block: 'center' })
+    opened.current = null
+  }, [profileId])
+
+  return (
+    <>
+      {profileId && <UserProfileView key={profileId} userId={profileId} back={{ href: '#/admin/pines', label: t('pins.back') }} />}
+      <div hidden={!!profileId}>
+        <PinList away={!!profileId} onOpenProfile={(id) => (opened.current = id)} />
+      </div>
+    </>
   )
 }

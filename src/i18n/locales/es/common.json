@@ -75,7 +75,8 @@
   },
   "user": {
     "deleted": "Usuario eliminado",
-    "unassigned": "Sin asignar"
+    "unassigned": "Sin asignar",
+    "unnamed": "Usuario sin nombre"
   },
   "noResults": "Sin resultados"
 }

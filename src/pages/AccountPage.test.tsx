@@ -6,6 +6,7 @@ vi.mock('./account/MessagesSection', () => ({ default: () => <p>sección mensaje
 vi.mock('./account/RequestsSection', () => ({ default: () => <p>sección solicitudes</p> }))
 vi.mock('./account/ProjectsSection', () => ({ default: () => <p>sección proyectos</p> }))
 vi.mock('./account/ProfileSection', () => ({ default: () => <p>sección perfil</p> }))
+vi.mock('./account/ProfileSheetSection', () => ({ default: () => <p>sección ficha</p> }))
 
 import { getAuthSnapshot } from '../services/authService'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
@@ -62,8 +63,8 @@ describe('AccountPage', () => {
   it('lists the sections the account may use and marks the current one', () => {
     window.location.hash = '#/cuenta/solicitudes'
     render(<AccountPage />)
-    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Solicitudes de pines', 'Proyectos', 'Mi cuenta'])
-    expect(chips().getByRole('link', { name: 'Solicitudes de pines' })).toHaveAttribute('aria-current', 'page')
+    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Mensajes', 'Pines', 'Proyectos', 'Cuenta', 'Perfil'])
+    expect(chips().getByRole('link', { name: 'Pines' })).toHaveAttribute('aria-current', 'page')
     expect(chips().getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/cuenta/mensajes')
     expect(screen.getByText('sección solicitudes')).toBeInTheDocument()
   })
@@ -72,7 +73,7 @@ describe('AccountPage', () => {
     vi.mocked(getAuthSnapshot).mockReturnValue({ ...CREATOR, permissions: ['projects.save'] })
     window.location.hash = '#/cuenta/proyectos'
     render(<AccountPage />)
-    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Proyectos', 'Mi cuenta'])
+    expect(chips().getAllByRole('link').map((l) => l.textContent)).toEqual(['Proyectos', 'Cuenta', 'Perfil'])
   })
 
   it('shows the unread count on Mensajes', () => {

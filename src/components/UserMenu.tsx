@@ -13,7 +13,7 @@ interface Props {
   loading: boolean
   /** Messages not read yet. */
   unread: number
-  /** Admins get the admin area; everyone else their own space. */
+  /** Whoever can open the admin panel goes there; everyone else to their own space. */
   isAdmin: boolean
   /** On the account or admin pages: the avatar says so. */
   active: boolean

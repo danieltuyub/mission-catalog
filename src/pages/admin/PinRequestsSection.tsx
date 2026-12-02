@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import Pagination from '../../components/Pagination'
 import PinAttributeFields from '../../components/PinAttributeFields'
 import PlaceFields from '../../components/PlaceFields'
-import { useUsers } from '../../hooks/useUsers'
+import { useAuth } from '../../hooks/useAuth'
+import { useUserDirectory } from '../../hooks/useUserDirectory'
 import {
   approveRequest,
   type PinEdits,
@@ -15,12 +16,15 @@ import {
   type ReviewFilter,
 } from '../../services/pinRequests'
 import { isValidCountry } from '../../services/countries'
+import { approvePinEdit, rejectPinEdit } from '../../services/pinEdits'
+import { can } from '../../services/permissions'
 import { isPinKind } from '../../services/pinKinds'
 import { canonicalPlace, placeLabel, type Place } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
 import { showToast } from '../../services/toast'
 import type { Pin, PinKind, PinRequest } from '../../types'
 import { RequestImage } from '../account/RequestsSection'
+import PinEditChanges from './PinEditChanges'
 import { Chips, ConfirmButton, Empty, LoadError, Loading } from './ui'
 import { card, dateFormat, inputClass, primaryButton } from './styles'
 
@@ -44,6 +48,9 @@ function RequestReview({
   onReject: () => void
 }) {
   const { t } = useTranslation('admin')
+  // Publishing creates the pin, which takes `pins.write` besides reviewing. A change only does with a new photo.
+  const edit = Boolean(request.pin_id)
+  const canPublish = can(useAuth(), 'pins.write') || (edit && !request.image_path)
   const [place, setPlace] = useState<Place>(request)
   const [attrs, setAttrs] = useState({ kind: request.kind ?? '', languages: request.languages })
   return (
@@ -67,22 +74,23 @@ function RequestReview({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          disabled={busy !== null || !isValidCountry(place.country, request.country) || !isPinKind(attrs.kind)}
+          disabled={!canPublish || busy !== null || !isValidCountry(place.country, request.country) || !isPinKind(attrs.kind)}
           onClick={() => onApprove({ ...canonicalPlace(place, known), kind: attrs.kind as PinKind, languages: attrs.languages })}
           className={primaryButton}
         >
-          {busy === request.id ? t('requests.publishing') : t('requests.approve')}
+          {busy === request.id ? t('requests.publishing') : t(edit ? 'requests.approveEdit' : 'requests.approve')}
         </button>
         <ConfirmButton label={t('requests.reject')} confirmLabel={t('requests.yesReject')} disabled={busy !== null} onConfirm={onReject} />
       </div>
+      {!canPublish && <p className="text-xs text-stone-500">{t('requests.needsWrite')}</p>}
     </div>
   )
 }
 
 /** "Solicitudes de pines": what members propose. Approving publishes the pin on the map. */
-export default function PinRequestsSection() {
+export default function PinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
-  const { nameOf } = useUsers()
+  const { nameOf } = useUserDirectory()
   const [filter, setFilter] = useState<ReviewFilter>('pending')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ requests: PinRequest[]; total: number; pending: number; reviewed: number } | null>(null)
@@ -124,12 +132,18 @@ export default function PinRequestsSection() {
     }
   }, [filter, page, version, t])
 
+  const waiting = data?.pending
+  useEffect(() => {
+    if (waiting !== undefined) onPending?.(waiting)
+  }, [waiting, onPending])
+
   async function review(request: PinRequest, action: 'approve' | 'reject', edits?: PinEdits) {
     setBusy(request.id)
     try {
-      if (action === 'approve') await approveRequest(request, edits)
-      else await rejectRequest(request.id)
-      showToast(action === 'approve' ? t('requests.published') : t('requests.rejectedToast'))
+      const edit = Boolean(request.pin_id)
+      if (action === 'approve') await (edit ? approvePinEdit(request, edits!) : approveRequest(request, edits))
+      else await (edit ? rejectPinEdit(request) : rejectRequest(request.id))
+      showToast(action === 'approve' ? t(edit ? 'requests.editPublished' : 'requests.published') : t('requests.rejectedToast'))
     } catch (e) {
       showToast(e instanceof Error ? e.message : t('requests.actionFailed'))
     }
@@ -170,7 +184,8 @@ export default function PinRequestsSection() {
               {r.image_path && <RequestImage path={r.image_path} />}
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 title={r.title} className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+                  <h3 title={r.title} className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
+                    {r.pin_id && <span className="mr-2 rounded-full bg-brand-blush px-2 py-0.5 text-xs font-medium">{t('requests.editChip')}</span>}
                     {r.title}
                   </h3>
                   {r.status !== 'pending' && (
@@ -179,11 +194,13 @@ export default function PinRequestsSection() {
                     </span>
                   )}
                 </div>
-                {r.description && <p className="mt-1 line-clamp-3 text-sm text-stone-500">{r.description}</p>}
+                {r.description && <p className="mt-1 line-clamp-3 text-[13px] text-stone-500">{r.description}</p>}
                 <p className="mt-2 text-xs text-stone-400">
-                  {nameOf(r.requested_by)} · {dateFormat.format(new Date(r.created_at))} · {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
+                  {nameOf(r.requested_by)} · {dateFormat.format(new Date(r.created_at))}
+                  {!r.pin_id && ` · ${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`}
                   {r.status !== 'pending' && placeLabel(r) && ` · ${placeLabel(r)}`}
                 </p>
+                {r.status === 'pending' && r.pin_id && <PinEditChanges request={r} pin={known.find((p) => p.id === r.pin_id)} />}
                 {r.status === 'pending' && (
                   <RequestReview
                     key={r.id}
