@@ -79,6 +79,23 @@ export async function listMyApplications(userId: string, projectId?: string): Pr
   }))
 }
 
+/**
+ * The phone and email of the user's latest application, to start the next one from; empty when there is none.
+ * Filtered by user: who reviews also reads other people's contacts.
+ */
+export async function getLastContact(userId: string): Promise<Pick<ApplicationInput, 'phone' | 'email'>> {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select('contact:project_application_contacts(phone, email)')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(tError('loadApplications'))
+  const contact = (data as unknown as { contact: { phone: string; email: string } | null } | null)?.contact
+  return { phone: contact?.phone ?? '', email: contact?.email ?? '' }
+}
+
 const REFUSALS = {
   already_applied: 'alreadyApplied',
   not_accepting: 'notAccepting',

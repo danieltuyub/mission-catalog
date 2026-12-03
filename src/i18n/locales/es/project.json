@@ -114,7 +114,8 @@
       "approved": "Tu solicitud fue aprobada.",
       "rejected": "Tu solicitud no fue aprobada.",
       "withdrawn": "Retiraste tu solicitud."
-    }
+    },
+    "prefilled": "Usamos el contacto de tu última postulación."
   },
   "review": {
     "title": "Solicitud de {{name}}",

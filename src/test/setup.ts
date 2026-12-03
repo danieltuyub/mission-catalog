@@ -48,6 +48,7 @@ vi.mock('../services/applications', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/applications')>()),
   listMyApplications: vi.fn(async () => []),
   listReceivedApplications: vi.fn(async () => []),
+  getLastContact: vi.fn(async () => ({ phone: '', email: '' })),
   listReviewableApplications: vi.fn(async () => []),
   countPendingApplications: vi.fn(async () => 0),
   getApplication: vi.fn(async () => null),

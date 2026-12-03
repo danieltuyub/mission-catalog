@@ -39,7 +39,8 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 ### Solicitud
 
 - Mensaje de presentación obligatorio (máximo 1000 caracteres).
-- Teléfono y email opcionales.
+- Teléfono y email opcionales; empiezan con los de la última solicitud de la persona y se pueden cambiar o borrar.
+  Cada solicitud guarda los suyos: cambiarlos no toca las ya enviadas. El email de la cuenta no se precarga.
 - Hay que aceptar que quienes administran el proyecto verán la ficha completa.
 - La página del proyecto muestra los skills requeridos y, a quien puede postular mientras se reciben solicitudes,
   cuáles tiene, con enlace a su ficha.
@@ -103,3 +104,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: postular, retirar y ver las enviadas (fase 3).
 - 2026-12-03: revisar las recibidas desde Mi Espacio, con ficha y contacto (fase 4).
 - 2026-12-03: revisión desde el Panel, con contadores (fase 5).
+- 2026-12-03: el contacto se precarga desde la última solicitud.

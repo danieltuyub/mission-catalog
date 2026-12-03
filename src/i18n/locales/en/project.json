@@ -114,7 +114,8 @@
       "approved": "Your application was approved.",
       "rejected": "Your application was not approved.",
       "withdrawn": "You withdrew your application."
-    }
+    },
+    "prefilled": "Using the contact from your latest application."
   },
   "review": {
     "title": "Application from {{name}}",

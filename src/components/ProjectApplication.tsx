@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ghostButton, inputClass, primaryButton } from '../pages/admin/styles'
 import { ConfirmButton } from '../pages/admin/ui'
@@ -7,6 +7,7 @@ import {
   MAX_APPLICATION_MESSAGE,
   MAX_APPLICATION_PHONE,
   applyToProject,
+  getLastContact,
   isActive,
   listMyApplications,
   withdrawApplication,
@@ -17,12 +18,30 @@ import { APPLICATION_CHIP } from './applicationStatus'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const field = `${inputClass} mt-1 w-full`
 
-function ApplicationForm({ projectId, onSent, onCancel }: { projectId: string; onSent: () => void; onCancel: () => void }) {
+function ApplicationForm({ projectId, userId, onSent, onCancel }: { projectId: string; userId: string; onSent: () => void; onCancel: () => void }) {
   const { t } = useTranslation('project')
   const [values, setValues] = useState({ message: '', phone: '', email: '' })
   const [consent, setConsent] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [prefilled, setPrefilled] = useState(false)
+  /** The user wrote a phone or an email: what arrives late must not replace it. */
+  const typed = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    getLastContact(userId).then(
+      (last) => {
+        if (cancelled || typed.current || (!last.phone && !last.email)) return
+        setValues((v) => ({ ...v, ...last }))
+        setPrefilled(true)
+      },
+      () => {}, // the fields just start empty
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -42,7 +61,10 @@ function ApplicationForm({ projectId, onSent, onCancel }: { projectId: string; o
     }
   }
 
-  const set = (key: keyof typeof values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value }))
+  const set = (key: keyof typeof values) => (e: { target: { value: string } }) => {
+    if (key !== 'message') typed.current = true
+    setValues((v) => ({ ...v, [key]: e.target.value }))
+  }
 
   return (
     <form noValidate onSubmit={submit} aria-label={t('apply.title')} className="space-y-4 text-sm text-gray-700">
@@ -67,6 +89,7 @@ function ApplicationForm({ projectId, onSent, onCancel }: { projectId: string; o
           <input type="email" maxLength={MAX_APPLICATION_EMAIL} value={values.email} onChange={set('email')} className={field} />
         </label>
       </div>
+      {prefilled && <p className="text-xs text-stone-500">{t('apply.prefilled')}</p>}
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-brand-primary" />
         <span>{t('apply.consent')}</span>
@@ -158,6 +181,7 @@ export default function ProjectApplication({ projectId, userId, accepting }: { p
           (writing ? (
             <ApplicationForm
               projectId={projectId}
+              userId={userId}
               onCancel={() => setWriting(false)}
               onSent={() => {
                 setWriting(false)
