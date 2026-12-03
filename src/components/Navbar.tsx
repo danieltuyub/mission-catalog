@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAdminPending } from '../hooks/useAdminPending'
 import { useAuth } from '../hooks/useAuth'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
+import { useUnseenDecisions } from '../hooks/useUnseenDecisions'
 import type { Route } from '../hooks/useRoute'
 import { hasAdminAccess } from '../services/adminTabs'
 import LanguageSwitch from './LanguageSwitch'
@@ -20,14 +22,19 @@ export default function Navbar({ current }: { current: Route }) {
   const [userOpen, setUserOpen] = useState(false)
   const auth = useAuth()
   const { email, loading, firstName, lastName } = auth
-  // Admins also count the contact-form messages nobody has read.
-  const unread = useUnreadMessages() + useUnreadContacts()
-  const isAdmin = hasAdminAccess(auth)
+  const unread = useUnreadMessages()
+  const decisions = useUnseenDecisions()
+  /** Grows every time the user menu opens: the panel's count is read again. */
+  const [openings, setOpenings] = useState(0)
+  // What waits in the panel, the contact-form messages nobody has read included.
+  const pending = useAdminPending(openings) + useUnreadContacts()
 
   // The mobile menu and the user menu never stay open together.
   const changeUserOpen = (next: boolean) => {
     setUserOpen(next)
-    if (next) setOpen(false)
+    if (!next) return
+    setOpen(false)
+    setOpenings((n) => n + 1)
   }
   const toggleMenu = () => {
     setOpen((o) => !o)
@@ -99,8 +106,10 @@ export default function Navbar({ current }: { current: Route }) {
               lastName={lastName}
               loading={loading}
               unread={unread}
-              isAdmin={isAdmin}
-              active={current === 'cuenta' || current === 'admin'}
+              decisions={decisions}
+              pending={pending}
+              hasAdmin={hasAdminAccess(auth)}
+              current={current}
               open={userOpen}
               onOpenChange={changeUserOpen}
             />

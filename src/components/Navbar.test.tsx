@@ -6,8 +6,23 @@ import { getAuthSnapshot, signOut } from '../services/authService'
 import { countUnreadContacts } from '../services/contactMessages'
 import { countUnreadMessages } from '../services/unreadMessages'
 import { getToast } from '../services/toast'
+import { countPendingApplications, countUnseenDecisions } from '../services/applications'
 import Footer from './Footer'
 import Navbar from './Navbar'
+
+const counts = vi.hoisted(() => ({ pins: vi.fn(async () => 0), profilePins: vi.fn(async () => 0), roles: vi.fn(async () => 0) }))
+vi.mock('../services/pinRequests', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/pinRequests')>()),
+  countPendingRequests: counts.pins,
+}))
+vi.mock('../services/profilePins', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/profilePins')>()),
+  countPendingProfilePins: counts.profilePins,
+}))
+vi.mock('../services/roleRequests', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/roleRequests')>()),
+  countPendingRoleRequests: counts.roles,
+}))
 
 describe('Navbar', () => {
   it('marks the current route', () => {
@@ -47,12 +62,33 @@ describe('Navbar', () => {
       expect(screen.getByRole('link', { name: 'Contacto' })).toBeInTheDocument()
     })
 
-    it('adds the unread contact messages to the badge of an admin', async () => {
+    it('adds up on the avatar what is unread and what waits in the panel, and tells them apart inside', async () => {
       vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
       vi.mocked(countUnreadMessages).mockResolvedValue(1)
       vi.mocked(countUnreadContacts).mockResolvedValue(2)
+      counts.pins.mockResolvedValueOnce(3)
+      vi.mocked(countPendingApplications).mockResolvedValueOnce(1)
       render(<Navbar current="mapa" />)
-      expect(await screen.findByRole('button', { name: /3 mensajes sin leer/ })).toBeInTheDocument()
+      const avatar = await screen.findByRole('button', { name: 'Menú de usuario, 1 mensaje sin leer, 6 pendientes en administración' })
+      expect(avatar).toHaveTextContent('7')
+      expect(screen.getByRole('link', { name: /Mi espacio/ })).toHaveTextContent('1')
+      expect(screen.getByRole('link', { name: /Administración/ })).toHaveTextContent('6')
+    })
+
+    it('reads the panel count again when the menu opens', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
+      render(<Navbar current="mapa" />)
+      counts.roles.mockResolvedValueOnce(2)
+      await userEvent.click(screen.getByRole('button', { name: 'Menú de usuario' }))
+      expect(await screen.findByLabelText('2 pendientes en administración')).toBeInTheDocument()
+    })
+
+    it('leads to the new answers on one’s applications', async () => {
+      vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+      vi.mocked(countUnseenDecisions).mockResolvedValueOnce(2)
+      render(<Navbar current="mapa" />)
+      await screen.findByRole('button', { name: 'Menú de usuario, 2 respuestas nuevas' })
+      expect(screen.getByRole('link', { name: /Mi espacio/ })).toHaveAttribute('href', '#/cuenta/postulaciones')
     })
 
     it('offers the login at the end of the menu when signed out', () => {
@@ -148,12 +184,14 @@ describe('Navbar', () => {
         expect(panel()).toHaveAttribute('inert')
       })
 
-      it('gives admins the admin area instead', async () => {
+      it('gives admins both, marking where they are', async () => {
         vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
-        render(<Navbar current="mapa" />)
+        render(<Navbar current="admin" />)
         await userEvent.click(screen.getByRole('button', { name: 'Menú de usuario' }))
+        expect(screen.getByRole('link', { name: 'Mi espacio' })).toHaveAttribute('href', '#/cuenta')
         expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('href', '#/admin')
-        expect(screen.queryByRole('link', { name: 'Mi espacio' })).not.toBeInTheDocument()
+        expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByRole('link', { name: 'Mi espacio' })).not.toHaveAttribute('aria-current')
       })
     })
 
@@ -196,12 +234,13 @@ describe('Navbar', () => {
         expect(avatar).toHaveTextContent('9+')
       })
 
-      it('also shows it to admins, next to their area', async () => {
+      it('shows it to admins next to their own space', async () => {
         unreadBadge(2)
         vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
         render(<Navbar current="mapa" />)
         await screen.findByRole('button', { name: 'Menú de usuario, 2 mensajes sin leer' })
-        expect(screen.getByRole('link', { name: /Administración/ })).toHaveTextContent('2')
+        expect(screen.getByRole('link', { name: /Mi espacio/ })).toHaveAttribute('href', '#/cuenta/mensajes')
+        expect(screen.getByRole('link', { name: /Mi espacio/ })).toHaveTextContent('2')
       })
     })
 

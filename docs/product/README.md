@@ -13,6 +13,7 @@ Acuerdos de funcionamiento: cómo se comporta la aplicación y por qué. El deta
 | Documento | Estado |
 | --- | --- |
 | [Skills de proyecto y postulaciones](project-applications.md) | acordado |
+| [Menú de usuario](user-menu.md) | disponible |
 
 ## Plantilla
 

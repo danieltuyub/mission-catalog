@@ -19,7 +19,11 @@
     "myspace": "Mi espacio",
     "signOut": "Cerrar sesión",
     "signedOut": "Sesión cerrada",
-    "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
+    "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "decisions_one": "{{count}} respuesta nueva",
+    "decisions_other": "{{count}} respuestas nuevas",
+    "pending_one": "{{count}} pendiente en administración",
+    "pending_other": "{{count}} pendientes en administración"
   },
   "footer": {
     "label": "Pie de página",
