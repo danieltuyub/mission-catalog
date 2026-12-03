@@ -93,6 +93,9 @@ Reutilizar: `AreaSkills`, `MessageComposer`, `Pagination`, `Select`, `pages/admi
   `attention.ts`), etiquetas en `AuditSection`.
 - [ ] **6. Cierre.** Recorrido por rol en `development`, estado `disponible` en `docs/product/`, despliegue:
   respaldo (`supabase db dump`), migraciones en producción y después la app.
+  - Hecho (2026-12-03): pruebas SQL de acceso en `development`, en verde.
+  - Falta: recorrido por rol, estado `disponible` y producción. A `main` le faltan las migraciones `20261203`–`20261223`
+    y los cambios de `admin-create-user` (redesplegar a mano); el deploy se aprueba después de migrar.
 
 Cada fase termina con `check` en verde, textos es/en y `docs/product/` al día. Migraciones solo hacia adelante.
 
