@@ -1,6 +1,6 @@
 # Skills de proyecto y postulaciones
 
-Estado: acordado. Disponibles los skills del proyecto y el interruptor de recepción; postular y revisar, aún no.
+Estado: acordado. Disponibles los skills del proyecto y el interruptor de recepción; postular y revisar, aún no (sus reglas ya están en la base de datos, sin pantallas).
 
 ## Para qué
 
@@ -49,7 +49,9 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - Una sola solicitud activa (pendiente o aprobada) por persona y proyecto.
 - Se puede retirar una pendiente o aprobada.
 - Tras denegada o retirada se puede volver a postular.
-- Una decisión se puede revertir (aprobada ↔ denegada); una retirada no se revisa.
+- Una decisión se puede revertir (aprobada ↔ denegada); una retirada no se revisa. No se puede aprobar una denegada
+  de quien ya volvió a postular.
+- Una cuenta bloqueada no postula, no retira y no revisa.
 - Denegar exige un motivo, visible para quien postuló. Aprobar admite una nota opcional.
 - Quien postuló ve estado y motivo en Mi Espacio, con indicador de novedad. Sin correo.
 
@@ -86,3 +88,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 
 - 2026-12-03: acuerdos iniciales.
 - 2026-12-03: construidos los skills del proyecto y «Recibe postulaciones» (fase 1).
+- 2026-12-03: reglas de postulación, privacidad, contacto y auditoría en la base de datos (fase 2).

@@ -967,6 +967,158 @@ select pg_temp.ok(
 );
 
 -- ---------------------------------------------------------------------------
+-- Project applications: 13 owner, 14 and 15 apply, 4 admin, 9 zone admin of Mexico, 10 of Spain
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data)
+select '00000000-0000-0000-0000-000000000000', pg_temp.u(n), 'authenticated', 'authenticated',
+       'qa-access-' || n || '@example.invalid', jsonb_build_object('first_name', 'QA' || n)
+from generate_series(13, 15) as n;
+insert into public.user_roles (user_id, role) values (pg_temp.u(13), 'creator');
+-- Outside Mexico: its zone admin has no other way into these sheets.
+update public.profile_details set home_country = 'España', testimony = 'Mi historia' where user_id in (pg_temp.u(14), pg_temp.u(15));
+insert into public.profile_backers (user_id, kind, name, phone) values (pg_temp.u(14), 'person', 'QA respaldo', '555');
+insert into public.projects (name, country, created_by) values ('QA postular', 'México', pg_temp.u(13));
+select pg_temp.keep('apply_to', id::text) from public.projects where name = 'QA postular';
+
+create function pg_temp.apply(consent boolean default true, message text default 'Quiero ayudar') returns uuid language sql
+as $$ select public.apply_to_project(pg_temp.kept('apply_to')::uuid, message, '555 1', 'qa@example.invalid', consent) $$;
+create function pg_temp.review(k text, approve boolean, note text, expected text) returns void language sql
+as $$ select public.review_application(pg_temp.kept(k)::uuid, approve, note, expected) $$;
+create function pg_temp.sheet(uid uuid) returns boolean language sql
+as $$ select exists (select 1 from public.profile_details where user_id = uid) $$;
+create function pg_temp.write_to(uid uuid) returns void language sql
+as $$ insert into public.messages (project_id, recipient_id, body) values (pg_temp.kept('apply_to')::uuid, uid, 'QA hola') $$;
+
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'not_accepting');
+select pg_temp.root();
+update public.projects set accepts_applications = true where name = 'QA postular';
+select pg_temp.act_as(null);
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'permission denied');
+select pg_temp.fails($q$ select * from public.project_applications $q$, 'permission denied');
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'own_project');
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select pg_temp.apply(false) $q$, 'consent_required');
+select pg_temp.fails($q$ select pg_temp.apply(true, '  ') $q$, 'invalid_message');
+select pg_temp.keep('first_application', pg_temp.apply()::text);
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'already_applied');
+select pg_temp.fails($q$ insert into public.project_applications (project_id, user_id, message) values (pg_temp.kept('apply_to')::uuid, pg_temp.u(14), 'x') $q$, 'permission denied');
+select pg_temp.ok(
+  (select count(*) from public.project_applications) = 1 and (select count(*) from public.project_application_contacts) = 1
+  and not exists (select 1 from public.project_application_events),
+  'applicants read their application and contact, not its history'
+);
+select pg_temp.fails($q$ select pg_temp.review('first_application', true, '', 'pending') $q$, 'forbidden');
+
+select pg_temp.act_as(pg_temp.u(15));
+select pg_temp.ok(
+  not exists (select 1 from public.project_applications) and not exists (select 1 from public.project_application_contacts)
+  and not exists (select 1 from public.project_application_events) and not pg_temp.sheet(pg_temp.u(14)),
+  'others see nothing of it'
+);
+select pg_temp.fails($q$ select pg_temp.review('first_application', true, '', 'pending') $q$, 'forbidden');
+select pg_temp.fails($q$ select public.withdraw_application(pg_temp.kept('first_application')::uuid) $q$, 'not_found');
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(not exists (select 1 from public.project_applications), 'nor the admin of another zone');
+select pg_temp.fails($q$ select pg_temp.write_to(pg_temp.u(14)) $q$, 'row-level security');
+
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.ok(
+  pg_temp.sheet(pg_temp.u(14))
+  and exists (select 1 from public.profile_backers where user_id = pg_temp.u(14))
+  and exists (select 1 from public.profiles where user_id = pg_temp.u(14))
+  and exists (select 1 from public.project_application_contacts)
+  and (select count(*) from public.project_application_events) = 1
+  and (select public.in_my_application_reach(a) from public.project_applications a),
+  'the creator reads the application, its history and the sheet'
+);
+select pg_temp.ok(not public.can_edit_profile(pg_temp.u(14)) and not public.can_read_profile_by_role(pg_temp.u(14)), 'without editing it');
+select pg_temp.fails($q$ select public.profile_pin_state(pg_temp.u(14)) $q$, 'forbidden');
+select pg_temp.ok(not exists (select 1 from public.pin_requests where profile_user_id = pg_temp.u(14)) and not pg_temp.sheet(pg_temp.u(15)), 'nor their pin, nor other sheets');
+select pg_temp.fails($q$ update public.project_applications set status = 'approved' $q$, 'permission denied');
+select pg_temp.fails($q$ delete from public.project_application_events $q$, 'permission denied');
+
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(pg_temp.sheet(pg_temp.u(14)), 'so does the admin of the project zone');
+select pg_temp.write_to(pg_temp.u(14));
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.write_to(pg_temp.u(9));
+select pg_temp.fails($q$ select pg_temp.write_to(pg_temp.u(15)) $q$, 'row-level security');
+
+-- Decisions.
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.fails($q$ select pg_temp.review('first_application', false, ' ', 'pending') $q$, 'note_required');
+select pg_temp.fails($q$ select pg_temp.review('first_application', true, '', 'rejected') $q$, 'stale');
+select pg_temp.review('first_application', false, 'Sin cupo', 'pending');
+select pg_temp.ok(
+  not pg_temp.sheet(pg_temp.u(14)) and not exists (select 1 from public.project_application_contacts)
+  and (select applicant_name = 'QA14' from public.project_applications)
+  and (select count(*) from public.project_application_events) = 2,
+  'rejected: the summary and history stay, the sheet and contact close'
+);
+select pg_temp.fails($q$ select pg_temp.review('first_application', false, 'otra vez', 'rejected') $q$, 'already_reviewed');
+select pg_temp.review('first_application', true, '', 'rejected');
+select pg_temp.ok(pg_temp.sheet(pg_temp.u(14)), 'reverting gives the access back');
+select pg_temp.review('first_application', false, 'Sin cupo', 'approved');
+
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.ok(
+  (select a.decision_note = 'Sin cupo' and a.decision_seen_at is null from public.project_applications a),
+  'the applicant reads why, as news'
+);
+select public.mark_applications_seen();
+select pg_temp.ok((select a.decision_seen_at is not null from public.project_applications a), 'and marks it seen');
+select pg_temp.keep('second_application', pg_temp.apply()::text);
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.fails($q$ select pg_temp.review('first_application', true, '', 'rejected') $q$, 'already_applied');
+-- A closed project takes no more, and what waits is still reviewed.
+select pg_temp.root();
+update public.projects set status = 'closed' where name = 'QA postular';
+select pg_temp.act_as(pg_temp.u(15));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'not_accepting');
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.review('second_application', true, 'Bienvenido', 'pending');
+select pg_temp.root();
+update public.projects set status = 'open' where name = 'QA postular';
+
+select pg_temp.act_as(pg_temp.u(14));
+select public.withdraw_application(pg_temp.kept('second_application')::uuid);
+select pg_temp.fails($q$ select public.withdraw_application(pg_temp.kept('second_application')::uuid) $q$, 'not_active');
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.ok(not pg_temp.sheet(pg_temp.u(14)) and not exists (select 1 from public.project_application_contacts), 'withdrawing closes the sheet and contact');
+select pg_temp.fails($q$ select pg_temp.review('second_application', false, 'no', 'withdrawn') $q$, 'already_reviewed');
+
+-- A reviewer who never exchanged messages cannot start once it is closed.
+select pg_temp.act_as(pg_temp.u(15));
+select pg_temp.keep('third_application', pg_temp.apply()::text);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.review('third_application', false, 'No', 'pending');
+select pg_temp.fails($q$ select pg_temp.write_to(pg_temp.u(15)) $q$, 'row-level security');
+select pg_temp.write_to(pg_temp.u(14));
+
+-- Nobody reviews their own, whatever they may edit.
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.keep('own_application', pg_temp.apply()::text);
+select pg_temp.fails($q$ select pg_temp.review('own_application', true, '', 'pending') $q$, 'forbidden');
+select pg_temp.ok(
+  (select count(distinct action) from public.audit_log where entity_type = 'project_application') = 4,
+  'account managers read the trail'
+);
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.ok(not exists (select 1 from public.audit_log where entity_type = 'project_application'), 'reviewers do not');
+
+-- A blocked account.
+select pg_temp.root();
+update auth.users set banned_until = now() + interval '1 day' where id in (pg_temp.u(13), pg_temp.u(15));
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.ok(not exists (select 1 from public.project_applications) and not pg_temp.sheet(pg_temp.u(4)), 'a blocked reviewer loses access');
+select pg_temp.act_as(pg_temp.u(15));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'forbidden');
+select pg_temp.root();
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));
