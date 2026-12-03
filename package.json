@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "check": "tsc -b && oxlint --quiet && vitest run --reporter=dot --silent",
     "preview": "vite preview",
     "test": "vitest run --reporter=default",
     "test:watch": "vitest",
@@ -14,6 +15,7 @@
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote",
     "db:status": "supabase migration list --remote",
+    "db:rehearse": "node supabase/scripts/rehearse.mjs",
     "db:setup": "[ -f supabase/config.toml ] || supabase init; supabase link --project-ref $SUPABASE_PROJECT_REF",
     "db:migrate": "npx supabase migration up --remote"
   },

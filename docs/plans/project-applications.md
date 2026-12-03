@@ -1,13 +1,13 @@
 # Plan: skills de proyecto y postulaciones
 
 Fuente de verdad técnica. Reglas de producto: `docs/product/project-applications.md` (no se repiten aquí).
-Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **sin implementar**.
+Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fase 0 hecha**.
 
 ## Para gastar menos
 
 - Sesión nueva por fase: «Lee `docs/plans/project-applications.md` y haz la fase N».
 - Leer solo los archivos de la fase. Grafo antes que búsquedas.
-- Comprobación completa, solo al cerrar fase (fase 0 crea el script):
+- Comprobación completa, solo al cerrar fase:
 
 ```bash
 npm run -s check > /tmp/check.log 2>&1 && echo OK || tail -40 /tmp/check.log
@@ -19,7 +19,8 @@ npm run -s check > /tmp/check.log 2>&1 && echo OK || tail -40 /tmp/check.log
 npx vitest run --reporter=dot --silent <archivos>
 ```
 
-- Ensayo SQL de migraciones pendientes (fase 0 crea el script; termina en `rollback`, contra `development`):
+- Ensayo SQL de migraciones pendientes (termina en `rollback`, contra `development`; en sesión de agente la CLI
+  exige `-- --yes`: pedir permiso antes):
 
 ```bash
 npm run -s db:rehearse > /tmp/db.log 2>&1 && echo OK || tail -20 /tmp/db.log
@@ -73,7 +74,7 @@ Reutilizar: `AreaSkills`, `MessageComposer`, `Pagination`, `Select`, `pages/admi
 
 ## Fases
 
-- [ ] **0. Herramientas.** Scripts `check` (`tsc -b`, `oxlint --quiet`, `vitest run --reporter=dot --silent`) y
+- [x] **0. Herramientas.** Scripts `check` (`tsc -b`, `oxlint --quiet`, `vitest run --reporter=dot --silent`) y
   `db:rehearse` (arma el ensayo del README con las migraciones pendientes; se le pasan o las detecta). Regla de
   `docs/product/` en `CLAUDE.md`. Listo: ambos en verde sobre el código actual.
 - [ ] **1. Skills del proyecto.** `20261222000000_project_skills.sql`. Servicio, sección en `ProjectForm`, guardado
