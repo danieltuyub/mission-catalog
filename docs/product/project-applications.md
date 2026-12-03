@@ -1,0 +1,85 @@
+# Skills de proyecto y postulaciones
+
+Estado: acordado
+
+## Para qué
+
+Cada proyecto dice qué oficios y skills espirituales busca; quien quiera participar envía una solicitud y quien
+administra el proyecto la revisa y se pone en contacto.
+
+## Quién puede qué
+
+| Quién | Puede |
+| --- | --- |
+| Visitante | Ver el proyecto como hoy; no ve los skills requeridos |
+| Con sesión | Ver los skills requeridos |
+| `projects.apply` (de entrada, `subscriber`) | Postular, retirar y ver sus solicitudes |
+| Quien puede editar el proyecto (creador con `projects.update_own`, o `projects.update_any` global o de la zona) | Definir skills y recepción; ver, contactar, aprobar y denegar |
+| `users.manage` | Ver además los eventos en Auditoría |
+
+Nadie postula a un proyecto propio ni revisa su propia solicitud.
+
+## Reglas
+
+### Skills del proyecto
+
+- Salen de los catálogos actuales: oficios (por área) y skills espirituales.
+- Son orientativos: no tenerlos nunca impide postular.
+- Un skill desactivado se conserva donde ya está, pero no se puede agregar.
+
+### Recepción
+
+- Solo proyectos `open` con «Recibe postulaciones» activado (apagado por defecto).
+- Un proyecto sin creador también puede recibirlas; las revisan administradores.
+- Pausar, cerrar o apagar la recepción no cierra las pendientes: se siguen pudiendo aprobar o denegar.
+
+### Solicitud
+
+- Mensaje de presentación obligatorio (máximo 1000 caracteres).
+- Teléfono y email opcionales.
+- Hay que aceptar que quienes administran el proyecto verán la ficha completa.
+- La sección de postulación muestra los skills requeridos y cuáles tiene quien postula, con enlace a su ficha.
+
+### Estados
+
+`pendiente` → `aprobada` | `denegada` | `retirada`
+
+- Una sola solicitud activa (pendiente o aprobada) por persona y proyecto.
+- Se puede retirar una pendiente o aprobada.
+- Tras denegada o retirada se puede volver a postular.
+- Una decisión se puede revertir (aprobada ↔ denegada); una retirada no se revisa.
+- Denegar exige un motivo, visible para quien postuló. Aprobar admite una nota opcional.
+- Quien postuló ve estado y motivo en Mi Espacio, con indicador de novedad. Sin correo.
+
+### Privacidad
+
+| Estado | Quien revisa ve |
+| --- | --- |
+| Pendiente, aprobada | Ficha completa (testimonio, skills, capacitaciones, respaldos, validaciones, residencia declarada), teléfono y email de la solicitud |
+| Denegada, retirada | Nombre, mensaje, fechas e historial |
+
+- De la ubicación solo se muestra la residencia declarada (país y descripción), no el pin ni su foto.
+- Revertir una denegada a aprobada devuelve el acceso a la ficha.
+- El email de la cuenta no se muestra.
+
+### Contacto
+
+- Mensajería interna ligada al proyecto, más el teléfono y email que se hayan dejado.
+- Quien revisa puede iniciar la conversación mientras la solicitud esté pendiente o aprobada; después solo
+  responder.
+
+### Auditoría
+
+- Cada solicitud muestra a quien revisa su historial: quién, cuándo, de qué estado a cuál y la nota.
+- Los eventos y los cambios de skills y de recepción quedan además en Auditoría.
+
+## Fuera de alcance
+
+- Cupos por proyecto o por skill.
+- Avisos por correo.
+- Buscar o filtrar proyectos por skill.
+- Lista pública de participantes.
+
+## Historial
+
+- 2026-12-03: acuerdos iniciales.
