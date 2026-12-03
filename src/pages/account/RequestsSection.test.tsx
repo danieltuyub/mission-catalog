@@ -120,7 +120,7 @@ describe('RequestsSection', () => {
     svc.listMyRequests.mockResolvedValue([request({ image_path: 'sub-1/a.webp' }), request({ id: 'r2' })])
     render(<RequestsSection />)
     await screen.findAllByText('Pozo nuevo')
-    expect(svc.requestImageUrl).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(svc.requestImageUrl).toHaveBeenCalledTimes(1))
     expect(svc.requestImageUrl).toHaveBeenCalledWith('sub-1/a.webp')
   })
 
