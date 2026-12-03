@@ -1,6 +1,6 @@
 # Skills de proyecto y postulaciones
 
-Estado: acordado
+Estado: acordado. Disponibles los skills del proyecto y el interruptor de recepción; postular y revisar, aún no.
 
 ## Para qué
 
@@ -24,6 +24,8 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 ### Skills del proyecto
 
 - Salen de los catálogos actuales: oficios (por área) y skills espirituales.
+- Se eligen en el formulario del proyecto, sección «A quién buscamos»; con sesión se ven en la página del proyecto.
+- Un skill que algún proyecto pide no se puede borrar del catálogo; se desactiva.
 - Son orientativos: no tenerlos nunca impide postular.
 - Un skill desactivado se conserva donde ya está, pero no se puede agregar.
 
@@ -83,3 +85,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 ## Historial
 
 - 2026-12-03: acuerdos iniciales.
+- 2026-12-03: construidos los skills del proyecto y «Recibe postulaciones» (fase 1).

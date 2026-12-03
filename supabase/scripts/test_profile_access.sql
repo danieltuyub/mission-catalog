@@ -922,6 +922,51 @@ select pg_temp.ok(public.my_permissions() -> 'zones' = '{}'::jsonb, 'nor is anno
 select pg_temp.root();
 
 -- ---------------------------------------------------------------------------
+-- Project skills
+-- ---------------------------------------------------------------------------
+-- Accounts: 4 admin, 9 zone admin of Mexico, 11 and 12 plain subscribers.
+-- Earlier sections leave catalog entries switched off.
+update public.skill_areas set active = true where name_en = 'Construction';
+update public.skills set active = true where name_en in ('Carpentry', 'Plumbing', 'Teaching');
+insert into public.user_roles (user_id, role) values (pg_temp.u(12), 'creator') on conflict do nothing;
+insert into public.projects (name, country, created_by) values ('QA skills MX', 'México', pg_temp.u(12)), ('QA skills ES', 'España', null);
+update public.projects set created_at = now() - interval '1 hour' where name like 'QA skills %';
+select pg_temp.keep('skills_mx', id::text) from public.projects where name = 'QA skills MX';
+select pg_temp.keep('skills_es', id::text) from public.projects where name = 'QA skills ES';
+select pg_temp.ok((select not accepts_applications from public.projects where name = 'QA skills MX'), 'applications start off');
+select public.admin_save_zone(pg_temp.kept('mx')::uuid, 'QA México', 'QA Mexico', true, array['MX']) from (select pg_temp.act_as(pg_temp.u(4))) as a;
+
+select pg_temp.act_as(pg_temp.u(12));
+select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, array[pg_temp.skill('Carpentry'), pg_temp.skill('Teaching')]);
+select pg_temp.ok((select count(*) from public.project_skills where project_id = pg_temp.kept('skills_mx')::uuid) = 2, 'the creator sets both kinds of skill');
+select pg_temp.fails($q$ select public.set_project_skills(pg_temp.kept('skills_es')::uuid, '{}') $q$, 'forbidden');
+select pg_temp.fails($q$ select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, array[gen_random_uuid()]) $q$, 'invalid_skill');
+select pg_temp.fails($q$ insert into public.project_skills values (pg_temp.kept('skills_mx')::uuid, pg_temp.skill('Preaching')) $q$, 'permission denied');
+
+select pg_temp.act_as(pg_temp.u(11));
+select pg_temp.ok((select count(*) from public.project_skills where project_id = pg_temp.kept('skills_mx')::uuid) = 2, 'any member reads them');
+select pg_temp.fails($q$ select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, '{}') $q$, 'forbidden');
+select pg_temp.act_as(null);
+select pg_temp.fails($q$ select * from public.project_skills $q$, 'permission denied');
+
+select pg_temp.act_as(pg_temp.u(9));
+select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, array[pg_temp.skill('Carpentry')]);
+select pg_temp.fails($q$ select public.set_project_skills(pg_temp.kept('skills_es')::uuid, '{}') $q$, 'forbidden');
+
+-- An inactive skill stays, but is not added; one in use is not deleted.
+select pg_temp.root();
+update public.skills set active = false where name_en in ('Carpentry', 'Plumbing');
+select pg_temp.act_as(pg_temp.u(12));
+select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, array[pg_temp.skill('Carpentry')]);
+select pg_temp.fails($q$ select public.set_project_skills(pg_temp.kept('skills_mx')::uuid, array[pg_temp.skill('Plumbing')]) $q$, 'invalid_skill');
+select pg_temp.root();
+select pg_temp.fails($q$ delete from public.skills where name_en = 'Carpentry' $q$, 'foreign key');
+select pg_temp.ok(
+  (select count(*) from public.audit_log where action = 'project.skills_changed' and entity_id = pg_temp.kept('skills_mx')) = 2,
+  'each change of skills is recorded once'
+);
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));

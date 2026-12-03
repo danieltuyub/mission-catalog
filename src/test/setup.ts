@@ -37,6 +37,12 @@ vi.mock('../services/savedProjects', () => ({
   unsaveProject: vi.fn(async () => {}),
 }))
 
+// No skill catalog and no project asking for any; individual tests override the mocks.
+vi.mock('../services/projectSkills', () => ({
+  getProjectSkillChoices: vi.fn(async () => ({ catalog: [], selected: [] })),
+  setProjectSkills: vi.fn(async () => {}),
+}))
+
 // jsdom does not implement scrolling.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
 

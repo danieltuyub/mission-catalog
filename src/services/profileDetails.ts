@@ -147,27 +147,32 @@ export async function updateProfileDetails(userId: string, changes: Partial<Prof
 
 // --- Skills and trainings ---------------------------------------------------------------------
 
+/** The whole skill catalog, inactive entries included, in catalog order. */
+export async function listSkills(): Promise<Skill[]> {
+  const { data, error } = await supabase
+    .from('skills')
+    .select('id, category, name_es, name_en, active, area:skill_areas(id, name_es, name_en, active, position)')
+    .order('position').order('name_es')
+  if (error) throw loadError()
+  // Without generated types the client takes the embedded area for a list.
+  return (data as unknown as SkillRow[]).map((s) => ({
+    id: s.id,
+    category: s.category,
+    nameEs: s.name_es,
+    nameEn: s.name_en,
+    active: s.active,
+    area: s.area && { id: s.area.id, nameEs: s.area.name_es, nameEn: s.area.name_en, active: s.area.active, position: s.area.position },
+  }))
+}
+
+/** An inactive skill, or one of an inactive area, can be kept, never added. */
+export const offeredSkills = (catalog: readonly Skill[], category: SkillCategory, kept: readonly string[]) =>
+  catalog.filter((s) => s.category === category && ((s.active && s.area?.active !== false) || kept.includes(s.id)))
+
 export async function getSkillChoices(userId: string): Promise<Choices<Skill>> {
-  const [catalog, held] = await Promise.all([
-    supabase
-      .from('skills')
-      .select('id, category, name_es, name_en, active, area:skill_areas(id, name_es, name_en, active, position)')
-      .order('position').order('name_es'),
-    supabase.from('user_skills').select('skill_id').eq('user_id', userId),
-  ])
-  if (catalog.error || held.error) throw loadError()
-  return {
-    // Without generated types the client takes the embedded area for a list.
-    catalog: (catalog.data as unknown as SkillRow[]).map((s) => ({
-      id: s.id,
-      category: s.category,
-      nameEs: s.name_es,
-      nameEn: s.name_en,
-      active: s.active,
-      area: s.area && { id: s.area.id, nameEs: s.area.name_es, nameEn: s.area.name_en, active: s.area.active, position: s.area.position },
-    })),
-    selected: (held.data as { skill_id: string }[]).map((r) => r.skill_id),
-  }
+  const [catalog, held] = await Promise.all([listSkills(), supabase.from('user_skills').select('skill_id').eq('user_id', userId)])
+  if (held.error) throw loadError()
+  return { catalog, selected: (held.data as { skill_id: string }[]).map((r) => r.skill_id) }
 }
 
 /** Replaces the user's skills of one category. */

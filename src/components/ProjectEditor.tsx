@@ -48,8 +48,8 @@ export default function ProjectEditor({ id, onSaved, onCancel }: Props) {
   )
   const showPlaceholder = useDelayed(loading, SKELETON_DELAY_MS)
 
-  async function save({ project: patch, images }: ProjectFormData) {
-    const saved = await updateProjectWithImages(id, patch, images)
+  async function save({ project: patch, images, skills }: ProjectFormData) {
+    const saved = await updateProjectWithImages(id, patch, images, skills)
     // Country, region or responsible may have changed: refetch the filter options.
     clearFilterOptionsCache()
     onSaved(saved)

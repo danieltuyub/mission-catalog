@@ -1,7 +1,7 @@
 # Plan: skills de proyecto y postulaciones
 
 Fuente de verdad técnica. Reglas de producto: `docs/product/project-applications.md` (no se repiten aquí).
-Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fase 0 hecha**.
+Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fases 0 y 1 hechas**; `20261222` aplicada en `development`.
 
 ## Para gastar menos
 
@@ -77,7 +77,7 @@ Reutilizar: `AreaSkills`, `MessageComposer`, `Pagination`, `Select`, `pages/admi
 - [x] **0. Herramientas.** Scripts `check` (`tsc -b`, `oxlint --quiet`, `vitest run --reporter=dot --silent`) y
   `db:rehearse` (arma el ensayo del README con las migraciones pendientes; se le pasan o las detecta). Regla de
   `docs/product/` en `CLAUDE.md`. Listo: ambos en verde sobre el código actual.
-- [ ] **1. Skills del proyecto.** `20261222000000_project_skills.sql`. Servicio, sección en `ProjectForm`, guardado
+- [x] **1. Skills del proyecto.** `20261222000000_project_skills.sql`. Servicio, sección en `ProjectForm`, guardado
   en `projectAdmin.ts` (alta y edición), lista en el detalle. Comprobar que borrar en Catálogos un skill usado por un
   proyecto sigue dando «en uso». Pruebas SQL y de componentes.
 - [ ] **2. Solicitudes en base de datos.** `20261223000000_project_applications.sql`: tablas, permiso, funciones,

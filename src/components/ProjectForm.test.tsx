@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getProjectSkillChoices } from '../services/projectSkills'
+import { SKILLS } from '../test/skills'
 import type { Project } from '../types'
 import ProjectForm from './ProjectForm'
 
@@ -259,5 +261,32 @@ describe('ProjectForm', () => {
       // Only the object URL of the new file is ever revoked; saved photos use public URLs.
       expect(URL.revokeObjectURL).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('ProjectForm: what the project looks for', () => {
+  const fill = () => userEvent.type(screen.getByLabelText('Nombre *'), 'Casa')
+
+  it('sends the applications switch and the skills only when changed', async () => {
+    vi.mocked(getProjectSkillChoices).mockResolvedValueOnce({ catalog: SKILLS, selected: [] })
+    const { onSubmit } = setup()
+    await fill()
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Carpintería' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Enseñar' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Recibe postulaciones' }))
+    expect(screen.queryByRole('checkbox', { name: 'Plomería' })).not.toBeInTheDocument()
+    await save()
+    expect(onSubmit.mock.calls[0][0].skills).toEqual(['carpentry', 'teaching'])
+    expect(onSubmit.mock.calls[0][0].project.accepts_applications).toBe(true)
+  })
+
+  it('leaves both out when untouched, and keeps a switched off skill the project has', async () => {
+    vi.mocked(getProjectSkillChoices).mockResolvedValueOnce({ catalog: SKILLS, selected: ['plumbing'] })
+    const { onSubmit } = setup()
+    await fill()
+    expect(await screen.findByRole('checkbox', { name: 'Plomería' })).toBeChecked()
+    await save()
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('skills')
+    expect(onSubmit.mock.calls[0][0].project).not.toHaveProperty('accepts_applications')
   })
 })

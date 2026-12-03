@@ -4,6 +4,7 @@ import EditProjectLink from '../components/EditProjectLink'
 import MessageComposer from '../components/MessageComposer'
 import PageHeader from '../components/PageHeader'
 import PhotoCarousel from '../components/PhotoCarousel'
+import ProjectSkillsList from '../components/ProjectSkillsList'
 import SaveProjectButton from '../components/SaveProjectButton'
 import SendMessageButton from '../components/SendMessageButton'
 import ShareProjectButton from '../components/ShareProjectButton'
@@ -233,6 +234,7 @@ export default function ProjectDetailPage({ id }: { id: string }) {
                   </a>
                 </section>
               )}
+              {auth.userId && <ProjectSkillsList projectId={project.id} />}
             </article>
           )}
         </div>

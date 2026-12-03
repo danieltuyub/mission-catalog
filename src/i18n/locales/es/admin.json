@@ -296,7 +296,8 @@
       "zone.updated": "Modificó una zona",
       "zone.countries_changed": "Cambió los países de una zona",
       "zone.deleted": "Eliminó una zona",
-      "user.role_zones_changed": "Cambió las zonas de un rol de un usuario"
+      "user.role_zones_changed": "Cambió las zonas de un rol de un usuario",
+      "project.skills_changed": "Cambió las habilidades de un proyecto"
     },
     "fields": {
       "name": "Nombre",
@@ -348,7 +349,9 @@
       "requires_zone": "Requiere zona",
       "countries": "Países",
       "zones": "Zonas",
-      "profile_user_id": "Usuario de la ficha"
+      "profile_user_id": "Usuario de la ficha",
+      "accepts_applications": "Recibe postulaciones",
+      "skills": "Habilidades"
     }
   },
   "requestKinds": {

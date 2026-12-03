@@ -84,5 +84,7 @@
   "profilePinDenied": "Your account cannot request this pin.",
   "profilePinChanged": "The request changed while you were reviewing it. Read it again.",
   "profilePinOwn": "You cannot authorize your own pin.",
-  "pinUnavailable": "This pin is no longer available."
+  "pinUnavailable": "This pin is no longer available.",
+  "loadProjectSkills": "The project's skills could not be loaded. Try again.",
+  "saveProjectSkills": "The project's skills could not be saved. Try again."
 }

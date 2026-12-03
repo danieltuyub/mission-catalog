@@ -73,7 +73,13 @@
     "saveChanges": "Guardar cambios",
     "saveNew": "Guardar proyecto",
     "zoneCountriesHint": "Solo países de tus zonas",
-    "countryOutsideZones": "Elige un país de tus zonas"
+    "countryOutsideZones": "Elige un país de tus zonas",
+    "skillsHint": "Orientativo: no tener un skill no impide postular.",
+    "accepts": "Recibe postulaciones",
+    "acceptsHint": "Solo mientras el proyecto esté abierto."
   },
-  "loadingLabel": "Cargando proyecto"
+  "loadingLabel": "Cargando proyecto",
+  "skills": {
+    "title": "A quién buscamos"
+  }
 }

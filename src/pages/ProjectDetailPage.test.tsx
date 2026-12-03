@@ -33,7 +33,9 @@ import {
 } from '../services/projectsViewStorage'
 import { getAuthSnapshot } from '../services/authService'
 import { listSavedProjectIds, saveProject, unsaveProject } from '../services/savedProjects'
+import { getProjectSkillChoices } from '../services/projectSkills'
 import { getToast } from '../services/toast'
+import { SKILLS } from '../test/skills'
 import ProjectDetailPage from './ProjectDetailPage'
 
 const project: Project = {
@@ -468,5 +470,33 @@ describe('ProjectDetailPage', () => {
       expect(loadSort()).toBe('created_at')
       expect(loadDirection()).toBeNull()
     })
+  })
+})
+
+describe('ProjectDetailPage: what the project looks for', () => {
+  beforeEach(() => {
+    getProjectById.mockResolvedValue(project)
+    vi.mocked(getProjectSkillChoices).mockClear()
+    vi.mocked(getProjectSkillChoices).mockResolvedValue({ catalog: SKILLS, selected: ['carpentry', 'teaching'] })
+  })
+
+  afterEach(() => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
+    vi.mocked(getProjectSkillChoices).mockResolvedValue({ catalog: [], selected: [] })
+  })
+
+  it('lists the wanted skills to members', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    render(<ProjectDetailPage id="abc" />)
+    const section = await screen.findByRole('region', { name: 'A quién buscamos' })
+    expect(within(section).getByText('Carpintería')).toBeInTheDocument()
+    expect(within(section).getByText('Enseñar')).toBeInTheDocument()
+    expect(within(section).queryByText('Plomería')).not.toBeInTheDocument()
+  })
+
+  it('does not ask for them for guests', async () => {
+    render(<ProjectDetailPage id="abc" />)
+    await screen.findByRole('heading', { name: 'Iglesia Norte' })
+    expect(getProjectSkillChoices).not.toHaveBeenCalled()
   })
 })

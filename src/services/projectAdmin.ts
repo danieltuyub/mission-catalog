@@ -9,13 +9,17 @@ import {
   saveImagePositions,
   uploadProjectImage,
 } from './projectImages'
+import { setProjectSkills } from './projectSkills'
 import { supabase } from './supabaseClient'
 
 const TABLE = 'projects'
 
 export type NewProject = Pick<Project, 'name'> &
   Partial<
-    Pick<Project, 'responsible' | 'description' | 'details' | 'started_at' | 'country' | 'region' | 'phone' | 'mail' | 'status' | 'created_by'>
+    Pick<
+      Project,
+      'responsible' | 'description' | 'details' | 'started_at' | 'country' | 'region' | 'phone' | 'mail' | 'status' | 'created_by' | 'accepts_applications'
+    >
   >
 
 /** A photo in the form: one already saved, or a file still to upload. */
@@ -33,15 +37,18 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 /**
- * Creates the project, then uploads its photos in order. Either everything is saved or
+ * Creates the project, then saves its skills and uploads its photos in order. Either everything is saved or
  * nothing is: on a failure the uploaded files and the project row are removed.
  */
-export async function createProjectWithImages(input: NewProject, files: File[]): Promise<Project> {
+export async function createProjectWithImages(input: NewProject, files: File[], skills: string[] = []): Promise<Project> {
   const project = await createProject(input)
-  if (files.length === 0) return project
+  if (files.length === 0 && skills.length === 0) return project
 
   const paths: string[] = []
   try {
+    // Before the photos: undoing the creation takes a project that has none.
+    if (skills.length > 0) await setProjectSkills(project.id, skills)
+    if (files.length === 0) return project
     for (const file of files) paths.push(await uploadProjectImage(project.id, file))
     await insertProjectImages(project.id, paths)
     return project
@@ -60,12 +67,12 @@ export async function updateProject(id: string, patch: NewProject): Promise<Proj
 }
 
 /**
- * Saves the project fields and syncs its photos to `images` (final order, first = cover):
+ * Saves the project fields, its skills when given, and syncs its photos to `images` (final order, first = cover):
  * new files are uploaded, kept ones are re-positioned, removed ones are deleted.
  * A failure before the photos are linked removes the new uploads and leaves the old
  * photos untouched. Files of removed photos are deleted last, only after everything worked.
  */
-export async function updateProjectWithImages(id: string, patch: NewProject, images: ImageInput[]): Promise<Project> {
+export async function updateProjectWithImages(id: string, patch: NewProject, images: ImageInput[], skills?: string[]): Promise<Project> {
   const uploaded: string[] = []
   let linked = false
   try {
@@ -81,6 +88,7 @@ export async function updateProjectWithImages(id: string, patch: NewProject, ima
     }
 
     const project = await updateProject(id, patch)
+    if (skills) await setProjectSkills(id, skills)
     const current = await listProjectImages(id)
     await saveImagePositions(id, kept)
     await addProjectImageRows(id, added)

@@ -73,7 +73,13 @@
     "saveChanges": "Save changes",
     "saveNew": "Save project",
     "zoneCountriesHint": "Only countries of your zones",
-    "countryOutsideZones": "Choose a country of your zones"
+    "countryOutsideZones": "Choose a country of your zones",
+    "skillsHint": "A guide only: lacking a skill does not stop anyone from applying.",
+    "accepts": "Takes applications",
+    "acceptsHint": "Only while the project is open."
   },
-  "loadingLabel": "Loading project"
+  "loadingLabel": "Loading project",
+  "skills": {
+    "title": "Who we are looking for"
+  }
 }

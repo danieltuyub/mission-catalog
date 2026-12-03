@@ -92,7 +92,7 @@ describe('ProjectEditPage navigation', () => {
   it('saves and returns to the list when opened from it', async () => {
     await open('#/proyectos/abc/editar?from=lista')
     await press('Guardar cambios')
-    expect(updateProjectWithImages).toHaveBeenCalledWith('abc', expect.objectContaining({ name: 'Casa Norte' }), [])
+    expect(updateProjectWithImages).toHaveBeenCalledWith('abc', expect.objectContaining({ name: 'Casa Norte' }), [], undefined)
     expect(window.location.hash).toBe('#/proyectos')
   })
 
