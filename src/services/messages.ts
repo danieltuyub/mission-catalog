@@ -148,6 +148,42 @@ export async function listDirectThreads(userId: string): Promise<Map<string, { i
   return threads
 }
 
+export interface ProjectThread {
+  id: string
+  last: { body: string; fromMe: boolean; createdAt: string } | null
+  unread: number
+}
+
+/** The user's conversation with one person about a project; null while neither has written. */
+export async function getProjectThread(userId: string, otherId: string, projectId: string): Promise<ProjectThread | null> {
+  const pair = [userId, otherId]
+  const { data, error } = await supabase
+    .from('conversations')
+    .select('id, messages(body, sender_id, created_at)')
+    .in('user_a', pair)
+    .in('user_b', pair)
+    .eq('project_id', projectId)
+    .order('created_at', { referencedTable: 'messages', ascending: false })
+    .limit(1, { referencedTable: 'messages' })
+    .maybeSingle()
+  if (error) throw new Error(LOAD_FAILED())
+  if (!data) return null
+  const row = data as { id: string; messages: { body: string; sender_id: string; created_at: string }[] }
+  const unread = await supabase
+    .from(TABLE)
+    .select('id', { count: 'exact', head: true })
+    .eq('conversation_id', row.id)
+    .eq('recipient_id', userId)
+    .is('read_at', null)
+  if (unread.error) throw new Error(LOAD_FAILED())
+  const last = row.messages[0]
+  return {
+    id: row.id,
+    last: last ? { body: last.body, fromMe: last.sender_id === userId, createdAt: last.created_at } : null,
+    unread: unread.count ?? 0,
+  }
+}
+
 /** A conversation's messages, oldest first (the latest ones when it is long). */
 export async function listThread(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase

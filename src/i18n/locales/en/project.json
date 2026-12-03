@@ -105,12 +105,14 @@
     "note": "Note: {{text}}",
     "status": {
       "pending": "Pending",
+      "in_review": "In review",
       "approved": "Approved",
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
     },
     "state": {
       "pending": "Your application is waiting for review.",
+      "in_review": "Your application is being reviewed.",
       "approved": "Your application was approved.",
       "rejected": "Your application was not approved.",
       "withdrawn": "You withdrew your application."
@@ -129,9 +131,12 @@
     "contact": "Contact",
     "noContact": "They left no phone or email.",
     "message": "Send message",
-    "messageSent": "Message sent",
+    "lastMessage": "Last message",
+    "unread": "{{count}} unread",
+    "openThread": "Open conversation",
     "note": "Note or reason",
     "noteHint": "The applicant will see it. A reason is required to reject.",
+    "start": "Mark as in review",
     "approve": "Approve",
     "reject": "Reject",
     "history": "History",

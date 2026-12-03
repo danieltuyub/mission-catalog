@@ -1,20 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useLoad } from '../hooks/useLoad'
 import { currentLanguage, tError } from '../i18n'
 import { card, dateFormat, ghostButton, inputClass, primaryButton } from '../pages/admin/styles'
 import { Empty, LoadError, Loading } from '../pages/admin/ui'
-import { getApplication, isActive, MAX_DECISION_NOTE, reviewApplication, type ApplicationDetails, type ApplicationStatus } from '../services/applications'
+import { getApplication, isActive, MAX_DECISION_NOTE, reviewApplication, startApplicationReview, type ApplicationDetails, type ApplicationStatus } from '../services/applications'
 import { projectUrl } from '../services/editOrigin'
-import { sendReply } from '../services/messages'
+import { getProjectThread, type ProjectThread } from '../services/messages'
 import { can } from '../services/permissions'
 import { getSkillChoices } from '../services/profileDetails'
 import { getProjectSkillChoices } from '../services/projectSkills'
-import { showToast } from '../services/toast'
+import { subscribeToMessages } from '../services/unreadMessages'
+import MessagePanel from '../pages/admin/MessagePanel'
 import { APPLICATION_CHIP } from './applicationStatus'
 import BackLink from './BackLink'
-import MessageComposer from './MessageComposer'
 import ProfileCards from './profile/ProfileCards'
 
 const heading = 'text-xs font-semibold uppercase tracking-wide text-stone-500'
@@ -51,19 +51,52 @@ function Match({ projectId, userId }: { projectId: string; userId: string }) {
   )
 }
 
+/**
+ * The conversation with the applicant about the project: its last message in sight, the whole of it in a panel
+ * beside the application. `open` and `onOpen` belong to the detail, which gives the panel its place.
+ */
+function useThread(application: ApplicationDetails | null | undefined) {
+  const { userId } = useAuth()
+  const [result, setResult] = useState<{ thread?: ProjectThread | null; error?: string } | null>(null)
+  const [version, setVersion] = useState(0)
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
+  const otherId = application?.userId
+  const projectId = application?.projectId
+
+  useEffect(() => {
+    if (!userId || !otherId || !projectId) return
+    let cancelled = false
+    getProjectThread(userId, otherId, projectId).then(
+      (thread) => !cancelled && setResult({ thread }),
+      (e: unknown) => !cancelled && setResult({ error: e instanceof Error ? e.message : tError('loadMessages') }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [userId, otherId, projectId, version])
+
+  // Answers that arrive while it is on screen.
+  useEffect(() => (userId ? subscribeToMessages(userId, reload) : undefined), [userId, reload])
+
+  return { thread: result?.thread, error: result?.error ?? null, reload }
+}
+
 /** How to reach the applicant: a message inside the app, and whatever they left. */
-function Contact({ application }: { application: ApplicationDetails }) {
+function Contact({
+  application,
+  conversation,
+  open,
+  onOpen,
+}: {
+  application: ApplicationDetails
+  conversation: ReturnType<typeof useThread>
+  open: boolean
+  onOpen: () => void
+}) {
   const { t } = useTranslation('project')
   const auth = useAuth()
-  const [writing, setWriting] = useState(false)
-  const close = useCallback(() => setWriting(false), [])
   const { phone, email } = application.contact ?? { phone: '', email: '' }
-
-  async function send(body: string) {
-    await sendReply({ otherId: application.userId, projectId: application.projectId, pinId: null }, body)
-    setWriting(false)
-    showToast(t('review.messageSent'))
-  }
+  const { thread, error, reload } = conversation
 
   return (
     <div className={`${card} space-y-3 text-sm`}>
@@ -83,17 +116,41 @@ function Contact({ application }: { application: ApplicationDetails }) {
         </p>
       )}
       {!phone && !email && <p className="text-stone-500">{t('review.noContact')}</p>}
+      {thread?.last && (
+        <div className="rounded-md bg-stone-50 p-3">
+          <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+            <span>
+              {t('review.lastMessage')} · {dateFormat.format(new Date(thread.last.createdAt))}
+            </span>
+            {thread.unread > 0 && (
+              <span className="rounded-full bg-rose-500 px-2 py-0.5 font-semibold text-white">{t('review.unread', { count: thread.unread })}</span>
+            )}
+          </p>
+          <p className="mt-1 line-clamp-2 break-words text-stone-800">
+            {thread.last.fromMe && t('messages.you', { ns: 'account' })}
+            {thread.last.body}
+          </p>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}{' '}
+          <button type="button" onClick={reload} className={link}>
+            {t('retry', { ns: 'profile' })}
+          </button>
+        </p>
+      )}
       {can(auth, 'messages.send') && (
-        <button type="button" onClick={() => setWriting(true)} className={ghostButton}>
-          {t('review.message')}
+        // Until it is known whether there is a conversation, there is nothing to open.
+        <button type="button" onClick={onOpen} disabled={thread === undefined} aria-expanded={open} className={ghostButton}>
+          {t(thread ? 'review.openThread' : 'review.message')}
         </button>
       )}
-      {writing && <MessageComposer projectName={application.projectName ?? ''} onSend={send} onCancel={close} />}
     </div>
   )
 }
 
-/** Approve or reject what waits; revert an earlier decision. */
+/** Take what is pending into review; approve or reject what waits; revert an earlier decision. */
 function Decision({ application, onDone }: { application: ApplicationDetails; onDone: (error: string | null) => void }) {
   const { t } = useTranslation('project')
   const [note, setNote] = useState('')
@@ -101,12 +158,16 @@ function Decision({ application, onDone }: { application: ApplicationDetails; on
   const [error, setError] = useState<string | null>(null)
   const { status } = application
 
-  async function decide(approve: boolean) {
+  const decide = (approve: boolean) => {
     if (!approve && !note.trim()) return setError(tError('noteRequired'))
+    void run(() => reviewApplication(application.id, approve, note, status))
+  }
+
+  async function run(write: () => Promise<void>) {
     setBusy(true)
     setError(null)
     try {
-      await reviewApplication(application.id, approve, note, status)
+      await write()
       setNote('')
       onDone(null)
     } catch (e) {
@@ -134,14 +195,19 @@ function Decision({ application, onDone }: { application: ApplicationDetails; on
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {status === 'pending' && (
+          <button type="button" disabled={busy} onClick={() => void run(() => startApplicationReview(application.id))} className={`${ghostButton} mr-auto`}>
+            {t('review.start')}
+          </button>
+        )}
         {status !== 'rejected' && (
-          <button type="button" disabled={busy} onClick={() => void decide(false)} className={`${ghostButton} text-red-700`}>
+          <button type="button" disabled={busy} onClick={() => decide(false)} className={`${ghostButton} text-red-700`}>
             {t('review.reject')}
           </button>
         )}
         {status !== 'approved' && (
-          <button type="button" disabled={busy} onClick={() => void decide(true)} className={primaryButton}>
+          <button type="button" disabled={busy} onClick={() => decide(true)} className={primaryButton}>
             {t('review.approve')}
           </button>
         )}
@@ -199,10 +265,16 @@ export default function ApplicationDetail({ applicationId, back }: { application
   }, [])
 
   const a = result?.data
+  const { userId } = useAuth()
+  const conversation = useThread(a && isActive(a.status) ? a : null)
+  const [chatting, setChatting] = useState(false)
+  const draft = useRef('')
+  const closeChat = useCallback(() => setChatting(false), [])
   const name = a?.applicantName || t('view.noName', { ns: 'profile' })
 
   return (
-    <section aria-label={a ? t('review.title', { name }) : t('review.loadingTitle')} className="flex flex-col items-start gap-4">
+    <section aria-label={a ? t('review.title', { name }) : t('review.loadingTitle')} className="flex items-start gap-4">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
       <BackLink href={back}>{t('review.back')}</BackLink>
       {!result ? (
         <Loading />
@@ -213,7 +285,7 @@ export default function ApplicationDetail({ applicationId, back }: { application
       ) : (
         <div className="w-full space-y-4">
           <div>
-            <h2 className="flex flex-wrap items-center gap-3 text-lg font-semibold text-brand-primary">
+            <h2 className="flex flex-wrap items-center gap-3 text-base font-semibold text-brand-primary">
               {t('review.title', { name })}
               <span className={`rounded-full px-3 py-1 text-xs font-medium ${APPLICATION_CHIP[a.status]}`}>{t(`apply.status.${a.status}`)}</span>
             </h2>
@@ -237,7 +309,7 @@ export default function ApplicationDetail({ applicationId, back }: { application
           {isActive(a.status) && (
             <>
               <Match projectId={a.projectId} userId={a.userId} />
-              <Contact application={a} />
+              <Contact application={a} conversation={conversation} open={chatting} onOpen={() => setChatting(true)} />
             </>
           )}
           {a.status !== 'withdrawn' && (
@@ -257,6 +329,22 @@ export default function ApplicationDetail({ applicationId, back }: { application
             <p className="text-sm text-stone-500">{t('review.sheetClosed')}</p>
           )}
         </div>
+      )}
+      </div>
+      {chatting && a && isActive(a.status) && userId && conversation.thread !== undefined && (
+        <MessagePanel
+          otherId={a.userId}
+          projectId={a.projectId}
+          name={name}
+          about={a.projectName ?? ''}
+          conversationId={conversation.thread?.id ?? null}
+          userId={userId}
+          initialDraft={draft.current}
+          onDraft={(next) => (draft.current = next)}
+          onChanged={conversation.reload}
+          onSent={conversation.reload}
+          onClose={closeChat}
+        />
       )}
     </section>
   )

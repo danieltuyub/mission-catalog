@@ -53,6 +53,7 @@ vi.mock('../services/applications', async (importOriginal) => ({
   countPendingApplications: vi.fn(async () => 0),
   getApplication: vi.fn(async () => null),
   reviewApplication: vi.fn(async () => {}),
+  startApplicationReview: vi.fn(async () => {}),
   applyToProject: vi.fn(async () => {}),
   withdrawApplication: vi.fn(async () => {}),
   markApplicationsSeen: vi.fn(async () => {}),

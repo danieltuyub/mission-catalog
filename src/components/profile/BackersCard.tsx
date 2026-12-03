@@ -20,7 +20,8 @@ import { useCardSave } from './useCardSave'
 
 const EMPTY: BackerInput = { kind: 'church', name: '', phone: '', email: '' }
 
-function BackerForm({
+/** The form of a contact: a reference, or the sender, who also has a contact person. */
+export function BackerForm<T extends BackerInput & { contactName?: string }>({
   label,
   initial,
   write,
@@ -28,15 +29,15 @@ function BackerForm({
   onCancel,
 }: {
   label: string
-  initial: BackerInput
-  write: (backer: BackerInput) => Promise<void>
+  initial: T
+  write: (backer: T) => Promise<void>
   onDone: () => void
   onCancel: () => void
 }) {
   const { t } = useTranslation('profile')
   const [backer, setBacker] = useState(initial)
   const status = useCardSave()
-  const set = (changes: Partial<BackerInput>) => setBacker({ ...backer, ...changes })
+  const set = (changes: Partial<BackerInput & { contactName: string }>) => setBacker({ ...backer, ...changes })
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -52,6 +53,7 @@ function BackerForm({
 
   const fields = [
     { key: 'name', type: 'text', max: 150 },
+    ...(initial.contactName === undefined ? [] : [{ key: 'contactName', type: 'text', max: 150 } as const]),
     { key: 'phone', type: 'tel', max: 40 },
     { key: 'email', type: 'email', max: 200 },
   ] as const

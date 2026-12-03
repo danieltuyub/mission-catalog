@@ -263,6 +263,9 @@
       "profile.backer_added": "Added a reference",
       "profile.backer_updated": "Changed a reference",
       "profile.backer_removed": "Removed a reference",
+      "profile.sender_added": "Added who sends them",
+      "profile.sender_updated": "Changed who sends them",
+      "profile.sender_removed": "Removed who sends them",
       "profile.verified": "Verified a profile",
       "profile.verification_removed": "Removed a verification",
       "profile_pin_request.created": "Requested a profile pin",
@@ -300,6 +303,7 @@
       "user.role_zones_changed": "Changed the zones of a user’s role",
       "project.skills_changed": "Changed a project's skills",
       "project_application.created": "Sent an application",
+      "project_application.in_review": "Started reviewing an application",
       "project_application.approved": "Approved an application",
       "project_application.rejected": "Rejected an application",
       "project_application.withdrawn": "Withdrew an application"

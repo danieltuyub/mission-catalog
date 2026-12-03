@@ -34,7 +34,7 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 
 - Solo proyectos `open` con «Recibe postulaciones» activado (apagado por defecto).
 - Un proyecto sin creador también puede recibirlas; las revisan administradores.
-- Pausar, cerrar o apagar la recepción no cierra las pendientes: se siguen pudiendo aprobar o denegar.
+- Pausar, cerrar o apagar la recepción no cierra las pendientes ni las que están en revisión: se siguen pudiendo aprobar o denegar.
 
 ### Solicitud
 
@@ -57,10 +57,15 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 
 ### Estados
 
-`pendiente` → `aprobada` | `denegada` | `retirada`
+`pendiente` → `en revisión` → `aprobada` | `denegada` | `retirada`
 
-- Una sola solicitud activa (pendiente o aprobada) por persona y proyecto.
-- Se puede retirar una pendiente o aprobada.
+- Quien revisa puede marcar una pendiente como «en revisión» (a mano, desde la solicitud, en Mi Espacio o en el
+  Panel); también puede aprobar o denegar sin marcarla. No se vuelve a pendiente.
+- «En revisión» da el mismo acceso y permite lo mismo que pendiente (ficha, contacto, mensajes, retirar). Quien
+  postuló ve el estado, sin indicador de novedad.
+- En las listas sigue entre las pendientes; los contadores del menú y del inicio solo cuentan las `pendiente`.
+- Una sola solicitud activa (pendiente, en revisión o aprobada) por persona y proyecto.
+- Se puede retirar una pendiente, en revisión o aprobada.
 - Tras denegada o retirada se puede volver a postular.
 - Una decisión se puede revertir (aprobada ↔ denegada); una retirada no se revisa. No se puede aprobar una denegada
   de quien ya volvió a postular.
@@ -72,17 +77,21 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 
 | Estado | Quien revisa ve |
 | --- | --- |
-| Pendiente, aprobada | Ficha completa (testimonio, skills, capacitaciones, respaldos, validaciones, residencia declarada), teléfono y email de la solicitud |
+| Pendiente, en revisión, aprobada | Ficha completa (testimonio, skills, capacitaciones, respaldos, validaciones, residencia declarada), teléfono y email de la solicitud |
 | Denegada, retirada | Nombre, mensaje, fechas e historial |
 
-- De la ubicación solo se muestra la residencia declarada (país y descripción), no el pin ni su foto.
+- La ficha dentro de una solicitud no lleva el aviso de solo lectura.
+- La ficha dentro de una solicitud no lleva tarjeta de ubicación, tampoco para administradores: el país de origen
+  ya se ve en «Tipo y testimonio»; el pin y su foto no se muestran.
 - Revertir una denegada a aprobada devuelve el acceso a la ficha.
 - El email de la cuenta no se muestra.
 
 ### Contacto
 
 - Mensajería interna ligada al proyecto, más el teléfono y email que se hayan dejado.
-- Quien revisa puede iniciar la conversación mientras la solicitud esté pendiente o aprobada; después solo
+- La solicitud muestra el último mensaje y cuántos hay sin leer; la conversación se abre en un panel junto a ella.
+  Cada quien ve solo sus propias conversaciones.
+- Quien revisa puede iniciar la conversación mientras la solicitud esté pendiente, en revisión o aprobada; después solo
   responder.
 
 ### Auditoría
@@ -107,3 +116,7 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: revisión desde el Panel, con contadores (fase 5).
 - 2026-12-03: el contacto se precarga desde la última solicitud.
 - 2026-12-03: en el Panel, estado y filtro por proyecto en una sola barra.
+- 2026-12-03: conversación visible en la solicitud, en un panel lateral.
+- 2026-12-03: la ficha de una solicitud ya no avisa que es de solo lectura.
+- 2026-12-03: estado «en revisión».
+- 2026-12-03: la ficha de una solicitud ya no repite la ubicación.

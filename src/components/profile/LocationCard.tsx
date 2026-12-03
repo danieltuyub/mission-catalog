@@ -27,6 +27,7 @@ function OptIn({ userId, readOnly, location, onChanged }: Props) {
   const { t } = useTranslation('profile')
   const [checked, setChecked] = useState(location.showOnMap)
   const status = useCardSave()
+  const own = useAuth().userId === userId
 
   function toggle(next: boolean) {
     void status.save({
@@ -50,7 +51,7 @@ function OptIn({ userId, readOnly, location, onChanged }: Props) {
         />
         {t('location.show')}
       </label>
-      <p className="text-xs text-stone-500">{t('location.showHint')}</p>
+      <p className="text-xs text-stone-500">{t(own ? 'location.showHint' : 'location.showHintOther')}</p>
       {status.error && <ErrorText>{status.error}</ErrorText>}
     </div>
   )
@@ -204,7 +205,7 @@ function PlaceForm({ userId, location, onChanged }: Props) {
   )
 }
 
-/** For who only reviews an application: where they say they live, nothing about the pin. */
+/** For who may not see the pin: where they say they live. */
 function Residence({ userId }: { userId: string }) {
   const { t } = useTranslation('profile')
   const state = useLoad(getProfileDetails, userId)
@@ -238,6 +239,7 @@ function PinCard({ userId, readOnly, version }: LocationProps) {
   const auth = useAuth()
   const state = useLoad(getProfileLocation, userId, version)
   const [editing, setEditing] = useState(false)
+  const own = auth.userId === userId
   // Asking also takes `pins.request`.
   const asks = editing && can(auth, 'pins.request')
 
@@ -252,12 +254,13 @@ function PinCard({ userId, readOnly, version }: LocationProps) {
           return (
             <div className="space-y-4">
               <div className="space-y-1 text-sm">
-                <p className="font-medium text-stone-700">{t(`location.${pin}`)}</p>
+                <p className="font-medium text-stone-700">{t(`location.${pin === 'visible' && !own ? 'visibleOther' : pin}`)}</p>
                 {location.request?.status === 'pending' && <p className="text-amber-800">{t('location.pending')}</p>}
                 {location.request?.status === 'rejected' && <p className="text-red-700">{t('location.rejected')}</p>}
               </div>
               {!editing && summary && <p className="text-[13px] text-stone-500">{summary}</p>}
-              <OptIn {...props} />
+              {/* Someone else's box says nothing to who cannot tick it. */}
+              {(own || !readOnly) && <OptIn {...props} />}
               {asks && <PlaceForm {...props} />}
               {editing && (
                 <div className="flex justify-end">

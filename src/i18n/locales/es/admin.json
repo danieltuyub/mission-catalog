@@ -263,6 +263,9 @@
       "profile.backer_added": "Agregó una referencia",
       "profile.backer_updated": "Modificó una referencia",
       "profile.backer_removed": "Quitó una referencia",
+      "profile.sender_added": "Agregó quién envía",
+      "profile.sender_updated": "Modificó quién envía",
+      "profile.sender_removed": "Quitó quién envía",
       "profile.verified": "Validó una ficha",
       "profile.verification_removed": "Retiró una validación",
       "profile_pin_request.created": "Solicitó un pin de ficha",
@@ -300,6 +303,7 @@
       "user.role_zones_changed": "Cambió las zonas de un rol de un usuario",
       "project.skills_changed": "Cambió las habilidades de un proyecto",
       "project_application.created": "Envió una postulación",
+      "project_application.in_review": "Puso en revisión una postulación",
       "project_application.approved": "Aprobó una postulación",
       "project_application.rejected": "Denegó una postulación",
       "project_application.withdrawn": "Retiró una postulación"

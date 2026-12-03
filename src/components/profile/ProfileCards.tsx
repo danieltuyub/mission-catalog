@@ -9,6 +9,7 @@ import { getProfileReview, type ProfileReview } from '../../services/profileRevi
 import BackersCard from './BackersCard'
 import ChangesCard from './ChangesCard'
 import LocationCard from './LocationCard'
+import SenderCard from './SenderCard'
 import SkillsCard from './SkillsCard'
 import TestimonyCard from './TestimonyCard'
 import TrainingsCard from './TrainingsCard'
@@ -58,7 +59,7 @@ function Sheet({ userId, viewOnly, onStale }: { userId: string; viewOnly: boolea
               const props = { userId, readOnly: !canEdit }
               return (
                 <>
-                  {!canEdit && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
+                  {!canEdit && !viewOnly && <p className="text-sm text-stone-500">{t('readOnly')}</p>}
                   {review.error && <Loaded state={review}>{() => null}</Loaded>}
                   {review.data && <ChangesCard review={review.data} />}
                   {/* Columns follow the room there is: the sheet also sits beside the admin menu. */}
@@ -67,13 +68,17 @@ function Sheet({ userId, viewOnly, onStale }: { userId: string; viewOnly: boolea
                       <TestimonyCard {...props} pending={pending?.testimony} onSaved={(changed) => saved('testimony', changed)} />
                       <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
                       <TrainingsCard {...props} />
+                      <SenderCard {...props} />
                       <BackersCard {...props} />
                     </div>
                     {/* On one column the status closes the sheet, as the place to verify from. */}
                     <div className="flex min-w-0 flex-col gap-4">
-                      <div className="@4xl:order-2">
-                        <LocationCard {...props} version={version} />
-                      </div>
+                      {/* In a sheet just to be read, the testimony card already says where they are from. */}
+                      {!viewOnly && (
+                        <div className="@4xl:order-2">
+                          <LocationCard {...props} version={version} />
+                        </div>
+                      )}
                       <div className="@4xl:order-1">
                         <VerificationCard
                           userId={userId}
