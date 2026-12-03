@@ -8,7 +8,8 @@
     "solicitudes": "Pins",
     "proyectos": "Projects",
     "perfil": "Account",
-    "ficha": "Profile"
+    "ficha": "Profile",
+    "postulaciones": "Applications"
   },
   "unreadBadge": "{{count}} unread",
   "messages": {
@@ -102,5 +103,15 @@
     "pending": "Your request for the role {{role}} is waiting for review.",
     "approved": "Your request for the role {{role}} was approved.",
     "rejected": "Your request for the role {{role}} was rejected."
+  },
+  "applications": {
+    "sent": "Sent applications",
+    "none": "You have not sent any application yet.",
+    "error": "Your applications could not be loaded",
+    "new": "New",
+    "project": "Project",
+    "sentOn": "Sent on {{date}}",
+    "newBadge_one": "{{count}} new answer",
+    "newBadge_other": "{{count}} new answers"
   }
 }

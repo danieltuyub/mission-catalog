@@ -86,5 +86,10 @@
   "profilePinOwn": "No puedes autorizar tu propio pin.",
   "pinUnavailable": "Este pin ya no está disponible.",
   "loadProjectSkills": "No se pudieron cargar las habilidades del proyecto. Inténtalo de nuevo.",
-  "saveProjectSkills": "No se pudieron guardar las habilidades del proyecto. Inténtalo de nuevo."
+  "saveProjectSkills": "No se pudieron guardar las habilidades del proyecto. Inténtalo de nuevo.",
+  "loadApplications": "No se pudieron cargar las postulaciones. Inténtalo de nuevo.",
+  "applicationFailed": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+  "alreadyApplied": "Ya tienes una solicitud activa en este proyecto.",
+  "notAccepting": "Este proyecto ya no recibe postulaciones.",
+  "applicationNotActive": "Esta solicitud ya no está activa."
 }

@@ -43,6 +43,16 @@ vi.mock('../services/projectSkills', () => ({
   setProjectSkills: vi.fn(async () => {}),
 }))
 
+// No applications and nothing new; individual tests override the mocks.
+vi.mock('../services/applications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/applications')>()),
+  listMyApplications: vi.fn(async () => []),
+  applyToProject: vi.fn(async () => {}),
+  withdrawApplication: vi.fn(async () => {}),
+  markApplicationsSeen: vi.fn(async () => {}),
+  countUnseenDecisions: vi.fn(async () => 0),
+}))
+
 // jsdom does not implement scrolling.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
 

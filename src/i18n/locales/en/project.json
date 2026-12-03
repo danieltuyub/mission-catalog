@@ -80,6 +80,40 @@
   },
   "loadingLabel": "Loading project",
   "skills": {
-    "title": "Who we are looking for"
+    "title": "Who we are looking for",
+    "have": "You have it",
+    "lack": "You don't have it",
+    "optional": "Not a requirement: you can apply even if you lack some.",
+    "updateProfile": "Update my profile"
+  },
+  "apply": {
+    "title": "Take part",
+    "start": "I want to take part",
+    "again": "Apply again",
+    "message": "Introduce yourself *",
+    "phone": "Phone (optional)",
+    "email": "Email (optional)",
+    "consent": "I agree that whoever manages this project sees my whole profile (testimony, skills, trainings, backers and residence) and the contact details I write here.",
+    "messageRequired": "Write your introduction",
+    "consentRequired": "To send it you have to agree to share your profile",
+    "send": "Send application",
+    "sending": "Sending…",
+    "failed": "The action could not be completed",
+    "withdraw": "Withdraw application",
+    "confirmWithdraw": "Yes, withdraw",
+    "reason": "Reason: {{text}}",
+    "note": "Note: {{text}}",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "state": {
+      "pending": "Your application is waiting for review.",
+      "approved": "Your application was approved.",
+      "rejected": "Your application was not approved.",
+      "withdrawn": "You withdrew your application."
+    }
   }
 }

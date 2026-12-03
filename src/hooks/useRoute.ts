@@ -64,7 +64,7 @@ export function useIsNewProject(): boolean {
 }
 
 /** Sections of the account area, `#/cuenta/<section>`. */
-export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil', 'ficha'] as const
+export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'postulaciones', 'perfil', 'ficha'] as const
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]
 
 /** Section of `#/cuenta/<section>`; null on `#/cuenta`, on an unknown section or on any other route. */

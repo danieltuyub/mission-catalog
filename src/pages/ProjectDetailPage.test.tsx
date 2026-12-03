@@ -10,6 +10,12 @@ vi.mock('../services/projectService', async (importOriginal) => ({
   getProjectById,
 }))
 
+const getSkillChoices = vi.hoisted(() => vi.fn())
+vi.mock('../services/profileDetails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/profileDetails')>()),
+  getSkillChoices,
+}))
+
 const sendProjectMessage = vi.hoisted(() => vi.fn())
 vi.mock('../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/messages')>()),
@@ -492,6 +498,18 @@ describe('ProjectDetailPage: what the project looks for', () => {
     expect(within(section).getByText('Carpintería')).toBeInTheDocument()
     expect(within(section).getByText('Enseñar')).toBeInTheDocument()
     expect(within(section).queryByText('Plomería')).not.toBeInTheDocument()
+  })
+
+  it('tells who could apply which they have, and offers to apply', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    getProjectById.mockResolvedValue({ ...project, status: 'open', accepts_applications: true })
+    getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: ['carpentry'] })
+    render(<ProjectDetailPage id="abc" />)
+    // The marks arrive after the names: the viewer's own skills are read apart.
+    expect((await screen.findByText('Lo tienes')).closest('li')).toHaveTextContent('Carpintería')
+    expect(screen.getByText('Enseñar').closest('li')).toHaveTextContent('No lo tienes')
+    expect(screen.getByRole('link', { name: 'Actualizar mi perfil' })).toHaveAttribute('href', '#/cuenta/ficha')
+    expect(await screen.findByRole('button', { name: 'Quiero participar' })).toBeInTheDocument()
   })
 
   it('does not ask for them for guests', async () => {

@@ -1,7 +1,7 @@
 # Plan: skills de proyecto y postulaciones
 
 Fuente de verdad técnica. Reglas de producto: `docs/product/project-applications.md` (no se repiten aquí).
-Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fases 0 a 2 hechas**; migraciones aplicadas en `development`.
+Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fases 0 a 3 hechas**; migraciones aplicadas en `development`.
 
 ## Para gastar menos
 
@@ -84,7 +84,7 @@ Reutilizar: `AreaSkills`, `MessageComposer`, `Pagination`, `Select`, `pages/admi
   políticas, perfil, mensajes, auditoría. Pruebas SQL en `supabase/scripts/test_profile_access.sql`: visitante,
   quien postula, otro suscriptor, creador, creador ajeno, administrador de zona dentro y fuera, bloqueado; pérdida de
   acceso a ficha y contacto al denegar o retirar; reversión; envío de mensajes; pins siguen cerrados.
-- [ ] **3. Postular.** Sección en el detalle y «Enviadas» con indicador de novedad.
+- [x] **3. Postular.** Sección en el detalle y «Enviadas» con indicador de novedad.
 - [ ] **4. Revisar.** `can_read_profile_by_role` distingue al que solo revisa postulaciones (`profile_pin_state` se lo
   niega). «Recibidas», detalle de solicitud, ficha y contacto. En `LocationCard`, para quien solo revisa
   postulaciones, mostrar la residencia declarada y ocultar el bloque del pin. Comprobar que ninguna otra tarjeta

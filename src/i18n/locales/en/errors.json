@@ -86,5 +86,10 @@
   "profilePinOwn": "You cannot authorize your own pin.",
   "pinUnavailable": "This pin is no longer available.",
   "loadProjectSkills": "The project's skills could not be loaded. Try again.",
-  "saveProjectSkills": "The project's skills could not be saved. Try again."
+  "saveProjectSkills": "The project's skills could not be saved. Try again.",
+  "loadApplications": "The applications could not be loaded. Try again.",
+  "applicationFailed": "The application could not be completed. Try again.",
+  "alreadyApplied": "You already have an active application for this project.",
+  "notAccepting": "This project no longer takes applications.",
+  "applicationNotActive": "This application is no longer active."
 }

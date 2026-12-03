@@ -80,6 +80,40 @@
   },
   "loadingLabel": "Cargando proyecto",
   "skills": {
-    "title": "A quién buscamos"
+    "title": "A quién buscamos",
+    "have": "Lo tienes",
+    "lack": "No lo tienes",
+    "optional": "No es requisito: puedes postular aunque te falte alguno.",
+    "updateProfile": "Actualizar mi perfil"
+  },
+  "apply": {
+    "title": "Participar",
+    "start": "Quiero participar",
+    "again": "Volver a postular",
+    "message": "Preséntate *",
+    "phone": "Teléfono (opcional)",
+    "email": "Email (opcional)",
+    "consent": "Acepto que quienes administran este proyecto vean mi perfil completo (testimonio, habilidades, capacitaciones, respaldos y residencia) y los datos de contacto que escriba aquí.",
+    "messageRequired": "Escribe tu presentación",
+    "consentRequired": "Para enviar tienes que aceptar compartir tu perfil",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "failed": "No se pudo completar la acción",
+    "withdraw": "Retirar solicitud",
+    "confirmWithdraw": "Sí, retirar",
+    "reason": "Motivo: {{text}}",
+    "note": "Nota: {{text}}",
+    "status": {
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Denegada",
+      "withdrawn": "Retirada"
+    },
+    "state": {
+      "pending": "Tu solicitud está esperando revisión.",
+      "approved": "Tu solicitud fue aprobada.",
+      "rejected": "Tu solicitud no fue aprobada.",
+      "withdrawn": "Retiraste tu solicitud."
+    }
   }
 }

@@ -13,6 +13,7 @@ export const SECTIONS: readonly SectionInfo[] = [
   { id: 'mensajes', allowed: (a) => can(a, 'messages.send') },
   { id: 'solicitudes', allowed: (a) => can(a, 'pins.request') },
   { id: 'proyectos', allowed: (a) => can(a, 'projects.save') || can(a, 'projects.create') },
+  { id: 'postulaciones', allowed: (a) => can(a, 'projects.apply') },
   { id: 'perfil', allowed: () => true },
   { id: 'ficha', allowed: () => true },
 ]

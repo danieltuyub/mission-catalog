@@ -1,6 +1,7 @@
 # Skills de proyecto y postulaciones
 
-Estado: acordado. Disponibles los skills del proyecto y el interruptor de recepción; postular y revisar, aún no (sus reglas ya están en la base de datos, sin pantallas).
+Estado: acordado. Disponibles los skills del proyecto, el interruptor de recepción y postular; revisar, aún no (sus reglas ya
+están en la base de datos, sin pantallas).
 
 ## Para qué
 
@@ -40,7 +41,11 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - Mensaje de presentación obligatorio (máximo 1000 caracteres).
 - Teléfono y email opcionales.
 - Hay que aceptar que quienes administran el proyecto verán la ficha completa.
-- La sección de postulación muestra los skills requeridos y cuáles tiene quien postula, con enlace a su ficha.
+- La página del proyecto muestra los skills requeridos y, a quien puede postular mientras se reciben solicitudes,
+  cuáles tiene, con enlace a su ficha.
+- Se postula y se retira desde «Participar» en la página del proyecto; las enviadas están en Mi Espacio →
+  Postulaciones, donde también se retiran.
+- El indicador de novedad aparece en la pestaña de Mi Espacio y se apaga al abrirla.
 
 ### Estados
 
@@ -89,3 +94,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: acuerdos iniciales.
 - 2026-12-03: construidos los skills del proyecto y «Recibe postulaciones» (fase 1).
 - 2026-12-03: reglas de postulación, privacidad, contacto y auditoría en la base de datos (fase 2).
+- 2026-12-03: postular, retirar y ver las enviadas (fase 3).
