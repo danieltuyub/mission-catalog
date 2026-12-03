@@ -78,10 +78,21 @@
   "verifyOwn": "No puedes validar tu propia ficha.",
   "verifyDenied": "No tienes permiso para validar fichas.",
   "loadCatalogs": "No se pudieron cargar los catálogos. Inténtalo de nuevo.",
+  "catalogInUse": "Está en uso: no se puede eliminar. Desactívala.",
   "duplicateName": "Ya existe una opción con ese nombre.",
   "profilePinName": "Para pedir el pin, la cuenta necesita un nombre.",
   "profilePinDenied": "Tu cuenta no puede solicitar este pin.",
   "profilePinChanged": "La solicitud cambió mientras la revisabas. Léela de nuevo.",
   "profilePinOwn": "No puedes autorizar tu propio pin.",
-  "pinUnavailable": "Este pin ya no está disponible."
+  "pinUnavailable": "Este pin ya no está disponible.",
+  "loadProjectSkills": "No se pudieron cargar las habilidades del proyecto. Inténtalo de nuevo.",
+  "saveProjectSkills": "No se pudieron guardar las habilidades del proyecto. Inténtalo de nuevo.",
+  "loadApplications": "No se pudieron cargar las postulaciones. Inténtalo de nuevo.",
+  "applicationFailed": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+  "alreadyApplied": "Ya tienes una solicitud activa en este proyecto.",
+  "notAccepting": "Este proyecto ya no recibe postulaciones.",
+  "applicationNotActive": "Esta solicitud ya no está activa.",
+  "applicationStale": "La solicitud cambió mientras la mirabas. Revisa su estado actual.",
+  "applicantReapplied": "Esta persona ya volvió a postular: revisa la solicitud nueva.",
+  "noteRequired": "Escribe el motivo para denegar."
 }

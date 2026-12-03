@@ -8,7 +8,8 @@
     "solicitudes": "Pines",
     "proyectos": "Proyectos",
     "perfil": "Cuenta",
-    "ficha": "Perfil"
+    "ficha": "Perfil",
+    "postulaciones": "Postulaciones"
   },
   "unreadBadge": "{{count}} sin leer",
   "messages": {
@@ -102,5 +103,22 @@
     "pending": "Tu solicitud del rol {{role}} está pendiente de revisión.",
     "approved": "Tu solicitud del rol {{role}} fue aprobada.",
     "rejected": "Tu solicitud del rol {{role}} fue rechazada."
+  },
+  "applications": {
+    "sent": "Postulaciones enviadas",
+    "none": "Aún no has enviado ninguna postulación.",
+    "error": "No se pudieron cargar tus postulaciones",
+    "new": "Nuevo",
+    "project": "Proyecto",
+    "sentOn": "Enviada el {{date}}",
+    "newBadge_one": "{{count}} respuesta nueva",
+    "newBadge_other": "{{count}} respuestas nuevas",
+    "tabs": {
+      "sent": "Enviadas",
+      "received": "Recibidas"
+    },
+    "received": "Postulaciones recibidas",
+    "noneReceived": "Aún no has recibido ninguna postulación.",
+    "receivedOn": "Recibida el {{date}}"
   }
 }

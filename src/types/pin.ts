@@ -34,6 +34,7 @@ export interface PinRequest {
   /** Path in the private `pin-request-images` bucket. */
   image_path: string | null
   country: string
+  country_code?: string | null
   region: string
   city: string
   languages: string[]

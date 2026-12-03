@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   savePos: vi.fn(),
   addRows: vi.fn(),
   delRows: vi.fn(),
+  setSkills: vi.fn(),
 }))
 
 vi.mock('./supabaseClient', () => {
@@ -27,6 +28,7 @@ vi.mock('./supabaseClient', () => {
     },
   }
 })
+vi.mock('./projectSkills', () => ({ setProjectSkills: m.setSkills }))
 vi.mock('./projectImages', () => ({
   uploadProjectImage: m.upload,
   removeProjectImageFiles: m.removeFiles,
@@ -161,5 +163,26 @@ describe('updateProjectWithImages', () => {
       updateProjectWithImages('p1', patch, [{ kind: 'new', file: file('n') }]),
     ).rejects.toThrow('del')
     expect(m.removeFiles).not.toHaveBeenCalled()
+  })
+})
+
+describe('project skills', () => {
+  it('saves them before the photos of a new project', async () => {
+    m.upload.mockResolvedValue('p1/a.png')
+    await createProjectWithImages({ name: 'Casa' }, [file('a.png')], ['s1'])
+    expect(m.setSkills).toHaveBeenCalledWith('p1', ['s1'])
+    expect(m.setSkills.mock.invocationCallOrder[0]).toBeLessThan(m.upload.mock.invocationCallOrder[0])
+  })
+
+  it('undoes the new project when they cannot be saved', async () => {
+    m.setSkills.mockRejectedValue(new Error('no skills'))
+    await expect(createProjectWithImages({ name: 'Casa' }, [], ['s1'])).rejects.toThrow('no skills')
+    expect(m.eq).toHaveBeenCalledWith('id', 'p1')
+  })
+
+  it('leaves them alone on an update that does not bring them', async () => {
+    m.list.mockResolvedValue([])
+    await updateProjectWithImages('p1', { name: 'Casa' }, [])
+    expect(m.setSkills).not.toHaveBeenCalled()
   })
 })

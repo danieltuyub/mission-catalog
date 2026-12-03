@@ -36,7 +36,10 @@
   "trainings": {
     "title": "Training",
     "noYear": "No year",
-    "yearOf": "Year of {{name}}"
+    "yearOf": "Year of {{name}}",
+    "place": "Place (optional)",
+    "placeOf": "Place of {{name}}",
+    "placeShown": "Place of {{name}}: {{place}}"
   },
   "backers": {
     "title": "References",

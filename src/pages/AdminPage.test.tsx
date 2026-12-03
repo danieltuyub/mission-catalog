@@ -18,6 +18,11 @@ const listPendingVerifications = vi.hoisted(() => vi.fn())
 const countPendingProfilePins = vi.hoisted(() => vi.fn())
 vi.mock('../services/profilePins', () => ({ countPendingProfilePins }))
 vi.mock('../services/verifications', () => ({ listPendingVerifications, getProfileNames: vi.fn() }))
+const listMyZones = vi.hoisted(() => vi.fn())
+vi.mock('../services/zones', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/zones')>()),
+  listMyZones,
+}))
 // The sections have their own tests: here only the shell.
 vi.mock('./admin/HomeSection', () => ({ default: () => <p>sección inicio</p> }))
 vi.mock('./admin/RequestsPanel', () => ({ default: () => <p>sección solicitudes</p> }))
@@ -52,13 +57,22 @@ describe('AdminPage', () => {
     expect(window.location.hash).toBe('#/admin/inicio')
   })
 
-  it('lists the twelve sections and marks the current one', () => {
+  it('lists the thirteen sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(12)
+    expect(nav.querySelectorAll('a')).toHaveLength(13)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
+  })
+
+  it('names beside the title the zones of who is limited to them', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: [], zones: { 'pins.write': ['MX'] } })
+    listMyZones.mockResolvedValue([{ id: 'z1', nameEs: 'México', nameEn: 'Mexico' }])
+    window.location.hash = '#/admin/inicio'
+    render(<AdminPage />)
+    expect(await screen.findByText('Tu zona: México')).toBeInTheDocument()
+    expect(listMyZones).toHaveBeenCalledWith('sub-1')
   })
 
   it('badges the unread contact messages on their tab', async () => {

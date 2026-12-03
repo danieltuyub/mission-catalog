@@ -181,7 +181,7 @@ function Attention({ kinds, seesPins }: { kinds: PendingKind[]; seesPins: boolea
               <ul className="divide-y divide-stone-100">
                 {data.pending.map((item) => (
                   <li key={item.id}>
-                    <a href={`#/admin/solicitudes?tipo=${item.kind}`} className={rowLink}>
+                    <a href={item.kind === 'applications' ? `#/admin/postulaciones/${item.id}` : `#/admin/solicitudes?tipo=${item.kind}`} className={rowLink}>
                       <span className="min-w-0">
                         <span className="block break-words font-medium text-brand-primary">{title(item)}</span>
                         <span className="block text-xs text-stone-500">{t(`requestKinds.${item.kind}`)}</span>
@@ -261,7 +261,9 @@ export default function HomeSection({
   pending,
   unverified,
   unreadContacts,
+  applications,
 }: {
+  applications: number | null
   pending: number | null
   unverified: number | null
   unreadContacts: number
@@ -270,21 +272,24 @@ export default function HomeSection({
   const auth = useAuth()
   const reviews = canAnywhere(auth, 'pins.approve') || canAnywhere(auth, 'profiles.authorize_pin') || isAdmin(auth)
   const verifies = canAnywhere(auth, 'profiles.verify')
+  const takes = canAnywhere(auth, 'projects.update_any')
   const inbox = can(auth, 'messages.moderate')
   const history = can(auth, 'users.manage') || can(auth, 'profiles.audit_read')
   const kinds: PendingKind[] = [
     ...(canAnywhere(auth, 'pins.approve') ? ['pins' as const] : []),
     ...(canAnywhere(auth, 'profiles.authorize_pin') ? ['profilePins' as const] : []),
     ...(isAdmin(auth) ? ['roles' as const] : []),
+    ...(takes ? ['applications' as const] : []),
   ]
   const seesPins = canAnywhere(auth, 'pins.write') || canAnywhere(auth, 'profiles.authorize_pin')
   const attends = kinds.length > 0 || seesPins
 
   return (
     <section aria-label={t('tabs.inicio')} className="@container flex flex-col gap-6">
-      {(reviews || verifies || inbox) && (
+      {(reviews || takes || verifies || inbox) && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {reviews && <CountCard href="#/admin/solicitudes" icon="solicitudes" label={t('home.pending')} count={pending} />}
+          {takes && <CountCard href="#/admin/postulaciones" icon="postulaciones" label={t('home.applications')} count={applications} />}
           {verifies && <CountCard href="#/admin/validaciones" icon="validaciones" label={t('home.validations')} count={unverified} />}
           {inbox && <CountCard href="#/admin/contacto" icon="contacto" label={t('home.contacts')} count={unreadContacts} />}
         </ul>
@@ -304,7 +309,7 @@ export default function HomeSection({
           )}
         </div>
       )}
-      {!reviews && !verifies && !inbox && !history && !attends && <Empty>{t('home.none')}</Empty>}
+      {!reviews && !takes && !verifies && !inbox && !history && !attends && <Empty>{t('home.none')}</Empty>}
     </section>
   )
 }

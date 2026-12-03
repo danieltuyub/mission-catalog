@@ -45,8 +45,14 @@ export interface Training {
 /** Year each training was taken, by training id. One without a year is absent. */
 export type TrainingYears = Record<string, number>
 
+/** Where each training was taken, by training id. One without a place is absent. */
+export type TrainingPlaces = Record<string, string>
+
+export const MAX_TRAINING_PLACE = 100
+
 export interface TrainingChoices extends Choices<Training> {
   years: TrainingYears
+  places: TrainingPlaces
 }
 
 /** A catalog and what the user holds of it. */
@@ -141,27 +147,32 @@ export async function updateProfileDetails(userId: string, changes: Partial<Prof
 
 // --- Skills and trainings ---------------------------------------------------------------------
 
+/** The whole skill catalog, inactive entries included, in catalog order. */
+export async function listSkills(): Promise<Skill[]> {
+  const { data, error } = await supabase
+    .from('skills')
+    .select('id, category, name_es, name_en, active, area:skill_areas(id, name_es, name_en, active, position)')
+    .order('position').order('name_es')
+  if (error) throw loadError()
+  // Without generated types the client takes the embedded area for a list.
+  return (data as unknown as SkillRow[]).map((s) => ({
+    id: s.id,
+    category: s.category,
+    nameEs: s.name_es,
+    nameEn: s.name_en,
+    active: s.active,
+    area: s.area && { id: s.area.id, nameEs: s.area.name_es, nameEn: s.area.name_en, active: s.area.active, position: s.area.position },
+  }))
+}
+
+/** An inactive skill, or one of an inactive area, can be kept, never added. */
+export const offeredSkills = (catalog: readonly Skill[], category: SkillCategory, kept: readonly string[]) =>
+  catalog.filter((s) => s.category === category && ((s.active && s.area?.active !== false) || kept.includes(s.id)))
+
 export async function getSkillChoices(userId: string): Promise<Choices<Skill>> {
-  const [catalog, held] = await Promise.all([
-    supabase
-      .from('skills')
-      .select('id, category, name_es, name_en, active, area:skill_areas(id, name_es, name_en, active, position)')
-      .order('position').order('name_es'),
-    supabase.from('user_skills').select('skill_id').eq('user_id', userId),
-  ])
-  if (catalog.error || held.error) throw loadError()
-  return {
-    // Without generated types the client takes the embedded area for a list.
-    catalog: (catalog.data as unknown as SkillRow[]).map((s) => ({
-      id: s.id,
-      category: s.category,
-      nameEs: s.name_es,
-      nameEn: s.name_en,
-      active: s.active,
-      area: s.area && { id: s.area.id, nameEs: s.area.name_es, nameEn: s.area.name_en, active: s.area.active, position: s.area.position },
-    })),
-    selected: (held.data as { skill_id: string }[]).map((r) => r.skill_id),
-  }
+  const [catalog, held] = await Promise.all([listSkills(), supabase.from('user_skills').select('skill_id').eq('user_id', userId)])
+  if (held.error) throw loadError()
+  return { catalog, selected: (held.data as { skill_id: string }[]).map((r) => r.skill_id) }
 }
 
 /** Replaces the user's skills of one category. */
@@ -173,19 +184,20 @@ export async function setUserSkills(userId: string, category: SkillCategory, ids
 export async function getTrainingChoices(userId: string): Promise<TrainingChoices> {
   const [catalog, held] = await Promise.all([
     supabase.from('trainings').select('id, name, active').order('position').order('name'),
-    supabase.from('user_trainings').select('training_id, year').eq('user_id', userId),
+    supabase.from('user_trainings').select('training_id, year, place').eq('user_id', userId),
   ])
   if (catalog.error || held.error) throw loadError()
-  const rows = held.data as { training_id: string; year: number | null }[]
+  const rows = held.data as { training_id: string; year: number | null; place: string | null }[]
   return {
     catalog: catalog.data as Training[],
     selected: rows.map((r) => r.training_id),
     years: Object.fromEntries(rows.flatMap((r) => (r.year === null ? [] : [[r.training_id, r.year]]))),
+    places: Object.fromEntries(rows.flatMap((r) => (r.place ? [[r.training_id, r.place]] : []))),
   }
 }
 
-export async function setUserTrainings(userId: string, ids: string[], years: TrainingYears): Promise<void> {
-  const { error } = await supabase.rpc('set_user_trainings', { target: userId, ids, years })
+export async function setUserTrainings(userId: string, ids: string[], years: TrainingYears, places: TrainingPlaces): Promise<void> {
+  const { error } = await supabase.rpc('set_user_trainings', { target: userId, ids, years, places })
   if (error) throw writeError(error)
 }
 

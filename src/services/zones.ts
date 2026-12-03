@@ -81,6 +81,15 @@ export async function deleteZone(id: string): Promise<void> {
   throw new Error(tError('actionFailed'))
 }
 
+/** The active zones this user holds a role in, once each. */
+export async function listMyZones(userId: string): Promise<Pick<Zone, 'id' | 'nameEs' | 'nameEn'>[]> {
+  const { data, error } = await supabase.from('user_role_zones').select('zones!inner(id, name_es, name_en, active)').eq('user_id', userId)
+  if (error) throw new Error(tError('loadZones'))
+  const rows = data as unknown as { zones: Omit<ZoneRow, 'zone_countries'> }[]
+  const zones = new Map(rows.filter((r) => r.zones.active).map((r) => [r.zones.id, r.zones]))
+  return [...zones.values()].map((z) => ({ id: z.id, nameEs: z.name_es, nameEn: z.name_en }))
+}
+
 /** Zone ids per role of one user. */
 export type RoleZones = Record<string, string[]>
 

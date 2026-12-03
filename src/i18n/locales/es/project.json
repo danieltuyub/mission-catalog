@@ -71,7 +71,69 @@
     "cancel": "Cancelar",
     "saving": "Guardando…",
     "saveChanges": "Guardar cambios",
-    "saveNew": "Guardar proyecto"
+    "saveNew": "Guardar proyecto",
+    "zoneCountriesHint": "Solo países de tus zonas",
+    "countryOutsideZones": "Elige un país de tus zonas",
+    "skillsHint": "Orientativo: no tener un skill no impide postular.",
+    "accepts": "Recibe postulaciones",
+    "acceptsHint": "Solo mientras el proyecto esté abierto."
   },
-  "loadingLabel": "Cargando proyecto"
+  "loadingLabel": "Cargando proyecto",
+  "skills": {
+    "title": "A quién buscamos",
+    "have": "Lo tienes",
+    "lack": "No lo tienes",
+    "optional": "No es requisito: puedes postular aunque te falte alguno.",
+    "updateProfile": "Actualizar mi perfil"
+  },
+  "apply": {
+    "title": "Participar",
+    "start": "Quiero participar",
+    "again": "Volver a postular",
+    "message": "Preséntate *",
+    "phone": "Teléfono (opcional)",
+    "email": "Email (opcional)",
+    "consent": "Acepto que quienes administran este proyecto vean mi perfil completo (testimonio, habilidades, capacitaciones, respaldos y residencia) y los datos de contacto que escriba aquí.",
+    "messageRequired": "Escribe tu presentación",
+    "consentRequired": "Para enviar tienes que aceptar compartir tu perfil",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "failed": "No se pudo completar la acción",
+    "withdraw": "Retirar solicitud",
+    "confirmWithdraw": "Sí, retirar",
+    "reason": "Motivo: {{text}}",
+    "note": "Nota: {{text}}",
+    "status": {
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Denegada",
+      "withdrawn": "Retirada"
+    },
+    "state": {
+      "pending": "Tu solicitud está esperando revisión.",
+      "approved": "Tu solicitud fue aprobada.",
+      "rejected": "Tu solicitud no fue aprobada.",
+      "withdrawn": "Retiraste tu solicitud."
+    }
+  },
+  "review": {
+    "title": "Solicitud de {{name}}",
+    "loadingTitle": "Solicitud",
+    "back": "Volver a las postulaciones",
+    "notFound": "No se encontró esta solicitud.",
+    "presentation": "Presentación",
+    "match": "Coincide en {{count}} de {{total}} habilidades",
+    "has": "la tiene",
+    "lacks": "no la tiene",
+    "contact": "Contacto",
+    "noContact": "No dejó teléfono ni email.",
+    "message": "Enviar mensaje",
+    "messageSent": "Mensaje enviado",
+    "note": "Nota o motivo",
+    "noteHint": "La verá quien postuló. Para denegar, el motivo es obligatorio.",
+    "approve": "Aprobar",
+    "reject": "Denegar",
+    "history": "Historial",
+    "sheetClosed": "La ficha y el contacto ya no están disponibles."
+  }
 }

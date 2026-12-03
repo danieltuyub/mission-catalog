@@ -77,7 +77,7 @@ If unset, the CLI prompts for it. Prefix the command with a space to keep it out
 npx supabase db query --remote --file supabase/scripts/test_profile_access.sql
 ```
 
-To rehearse migrations that are still pending, join them with the script in a single transaction that ends in `rollback` (the script's own `begin;` and `rollback;` lines removed):
+`npm run db:rehearse` rehearses whatever is pending (or the files given after `--`) and refuses any project not named `*-dev`; where nobody can answer the CLI's confirmation, add `-- --yes`. By hand: to rehearse migrations that are still pending, join them with the script in a single transaction that ends in `rollback` (the script's own `begin;` and `rollback;` lines removed):
 
 ```bash
 { echo 'begin;'; cat supabase/migrations/<pending files>; grep -vxE 'begin;|rollback;' supabase/scripts/test_profile_access.sql; echo 'rollback;'; } > /tmp/rehearsal.sql

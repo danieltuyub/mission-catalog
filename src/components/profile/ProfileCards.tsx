@@ -22,15 +22,15 @@ const noReview = async (): Promise<ProfileReview | null> => null
 const isVerifiable = async (userId: string) => (await verifiable([userId])).includes(userId)
 const never = async () => false
 
-function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
+function Sheet({ userId, viewOnly, onStale }: { userId: string; viewOnly: boolean; onStale: () => void }) {
   const { t } = useTranslation('profile')
   const auth = useAuth()
   // Nobody verifies themselves. In zones, only the database knows whether this sheet is in one.
-  const everywhere = can(auth, 'profiles.verify')
-  const asksZone = !everywhere && canAnywhere(auth, 'profiles.verify') && userId !== auth.userId
+  const everywhere = !viewOnly && can(auth, 'profiles.verify')
+  const asksZone = !viewOnly && !everywhere && canAnywhere(auth, 'profiles.verify') && userId !== auth.userId
   const inZone = useLoad(asksZone ? isVerifiable : never, userId)
   const verifies = (everywhere && userId !== auth.userId) || (asksZone && inZone.data === true)
-  const access = useLoad(canEditProfile, userId)
+  const access = useLoad(viewOnly ? never : canEditProfile, userId)
   // Read before the cards read the content, so a change in between is refused when verifying.
   const dates = useLoad<ContentDates | null>(verifies ? getContentDates : noDates, userId)
   /** The dates after the viewer's own saves. */
@@ -95,9 +95,9 @@ function Sheet({ userId, onStale }: { userId: string; onStale: () => void }) {
 
 /**
  * A user's whole profile, one card per block, each saving on its own. Read only for who may not edit it;
- * validators also get the verification buttons.
+ * validators also get the verification buttons. `viewOnly` shows it just to be read, whatever the viewer may do.
  */
-export default function ProfileCards({ userId }: { userId: string }) {
+export default function ProfileCards({ userId, viewOnly = false }: { userId: string; viewOnly?: boolean }) {
   const [round, setRound] = useState(0)
-  return <Sheet key={`${userId} ${round}`} userId={userId} onStale={() => setRound((r) => r + 1)} />
+  return <Sheet key={`${userId} ${round}`} userId={userId} viewOnly={viewOnly} onStale={() => setRound((r) => r + 1)} />
 }

@@ -75,6 +75,16 @@ export async function getProfileLocation(userId: string): Promise<ProfileLocatio
   }
 }
 
+/**
+ * Whether the profile is readable through a role or a pin review. False for who reads it only to review an
+ * application: the pin stays out of their reach.
+ */
+export async function canReadProfilePin(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('can_read_profile_by_role', { target: userId })
+  if (error) throw new Error(tError('loadProfileDetails'))
+  return data === true
+}
+
 export async function setShowOnMap(userId: string, show: boolean): Promise<void> {
   const { data, error } = await supabase.from('profile_details').update({ show_on_map: show }).eq('user_id', userId).select('user_id')
   if (error && error.code !== '42501') throw new Error(tError('actionFailed'))

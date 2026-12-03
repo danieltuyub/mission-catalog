@@ -20,7 +20,7 @@ const svc = vi.hoisted(() => ({
 }))
 const getProfileReview = vi.hoisted(() => vi.fn())
 vi.mock('../../services/profileReview', () => ({ getProfileReview }))
-const pinSvc = vi.hoisted(() => ({ getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
+const pinSvc = vi.hoisted(() => ({ canReadProfilePin: vi.fn(), getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
 vi.mock('../../services/profilePins', () => pinSvc)
 vi.mock('../../services/pinService', () => ({ getPins: vi.fn(async () => []) }))
 vi.mock('../../pages/account/RequestsSection', () => ({ RequestImage: ({ path }: { path: string }) => <p>foto {path}</p> }))
@@ -60,11 +60,12 @@ beforeEach(() => {
   svc.canEditProfile.mockResolvedValue(true)
   svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: '', homeDescription: '' })
   svc.getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: [] })
-  svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [], years: {} })
+  svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [], years: {}, places: {} })
   svc.listBackers.mockResolvedValue([])
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
   Object.values(pinSvc).forEach((f) => f.mockReset().mockResolvedValue(undefined))
+  pinSvc.canReadProfilePin.mockResolvedValue(true)
   pinSvc.getProfileLocation.mockResolvedValue(NO_PIN)
   getProfileReview.mockReset().mockResolvedValue({ pending: { testimony: false, spiritual_skills: false } })
 })
@@ -85,6 +86,17 @@ const edit = async (name: string) => {
 const save = (form: ReturnType<typeof within>) => userEvent.click(form.getByRole('button', { name: 'Guardar' }))
 
 describe('ProfileCards', () => {
+  it('shows only the declared residence to who reviews an application, in a sheet just to be read', async () => {
+    pinSvc.canReadProfilePin.mockResolvedValue(false)
+    svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: 'España', homeDescription: 'Cerca del mar' })
+    render(<ProfileCards userId="u1" viewOnly />)
+    expect(await screen.findByText('Cerca del mar')).toBeInTheDocument()
+    expect(screen.queryByText('Aún no hay un pin publicado.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Editar/ })).not.toBeInTheDocument()
+    expect(pinSvc.getProfileLocation).not.toHaveBeenCalled()
+    expect(svc.canEditProfile).not.toHaveBeenCalled()
+  })
+
   it('saves only what changed in the testimony card', async () => {
     render(<ProfileCards userId="u1" />)
     const form = await edit('Tipo y testimonio')
@@ -173,8 +185,23 @@ describe('ProfileCards', () => {
     expect(svc.setUserSkills).not.toHaveBeenCalled()
   })
 
+  it('keeps the place of a training behind a pin, and saves a changed one', async () => {
+    svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: ['t1'], years: {}, places: { t1: 'Puebla' } })
+    const user = userEvent.setup()
+    render(<ProfileCards userId="u1" />)
+    const card = within(await screen.findByRole('form', { name: 'Capacitación' }))
+    expect(card.queryByText('Puebla')).not.toBeInTheDocument()
+    await user.click(card.getByRole('button', { name: 'Lugar de CFTN: Puebla' }))
+    expect(card.getByText('Puebla')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Editar Capacitación' }))
+    await user.clear(card.getByRole('textbox', { name: 'Lugar de CFTN' }))
+    await user.type(card.getByRole('textbox', { name: 'Lugar de CFTN' }), ' Mérida ')
+    await user.click(card.getByRole('button', { name: 'Guardar' }))
+    expect(svc.setUserTrainings).toHaveBeenCalledWith('u1', ['t1'], {}, { t1: 'Mérida' })
+  })
+
   it('shows the year of a training, and saves a changed one', async () => {
-    svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: ['t1'], years: { t1: 2021 } })
+    svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: ['t1'], years: { t1: 2021 }, places: {} })
     const user = userEvent.setup()
     render(<ProfileCards userId="u1" />)
     const card = within(await screen.findByRole('form', { name: 'Capacitación' }))
@@ -182,7 +209,7 @@ describe('ProfileCards', () => {
     await user.click(screen.getByRole('button', { name: 'Editar Capacitación' }))
     await user.selectOptions(card.getByRole('combobox', { name: 'Año de CFTN' }), '2023')
     await user.click(card.getByRole('button', { name: 'Guardar' }))
-    expect(svc.setUserTrainings).toHaveBeenCalledWith('u1', ['t1'], { t1: 2023 })
+    expect(svc.setUserTrainings).toHaveBeenCalledWith('u1', ['t1'], { t1: 2023 }, {})
   })
 
   it('warns before changing verified spiritual skills', async () => {

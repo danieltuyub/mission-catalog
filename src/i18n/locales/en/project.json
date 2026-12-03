@@ -71,7 +71,69 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "saveChanges": "Save changes",
-    "saveNew": "Save project"
+    "saveNew": "Save project",
+    "zoneCountriesHint": "Only countries of your zones",
+    "countryOutsideZones": "Choose a country of your zones",
+    "skillsHint": "A guide only: lacking a skill does not stop anyone from applying.",
+    "accepts": "Takes applications",
+    "acceptsHint": "Only while the project is open."
   },
-  "loadingLabel": "Loading project"
+  "loadingLabel": "Loading project",
+  "skills": {
+    "title": "Who we are looking for",
+    "have": "You have it",
+    "lack": "You don't have it",
+    "optional": "Not a requirement: you can apply even if you lack some.",
+    "updateProfile": "Update my profile"
+  },
+  "apply": {
+    "title": "Take part",
+    "start": "I want to take part",
+    "again": "Apply again",
+    "message": "Introduce yourself *",
+    "phone": "Phone (optional)",
+    "email": "Email (optional)",
+    "consent": "I agree that whoever manages this project sees my whole profile (testimony, skills, trainings, backers and residence) and the contact details I write here.",
+    "messageRequired": "Write your introduction",
+    "consentRequired": "To send it you have to agree to share your profile",
+    "send": "Send application",
+    "sending": "Sending…",
+    "failed": "The action could not be completed",
+    "withdraw": "Withdraw application",
+    "confirmWithdraw": "Yes, withdraw",
+    "reason": "Reason: {{text}}",
+    "note": "Note: {{text}}",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "state": {
+      "pending": "Your application is waiting for review.",
+      "approved": "Your application was approved.",
+      "rejected": "Your application was not approved.",
+      "withdrawn": "You withdrew your application."
+    }
+  },
+  "review": {
+    "title": "Application from {{name}}",
+    "loadingTitle": "Application",
+    "back": "Back to applications",
+    "notFound": "This application was not found.",
+    "presentation": "Introduction",
+    "match": "Matches {{count}} of {{total}} skills",
+    "has": "has it",
+    "lacks": "does not have it",
+    "contact": "Contact",
+    "noContact": "They left no phone or email.",
+    "message": "Send message",
+    "messageSent": "Message sent",
+    "note": "Note or reason",
+    "noteHint": "The applicant will see it. A reason is required to reject.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "history": "History",
+    "sheetClosed": "The profile and contact are no longer available."
+  }
 }

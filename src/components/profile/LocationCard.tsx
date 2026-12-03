@@ -11,7 +11,8 @@ import { validateImage } from '../../services/imageUtils'
 import { can } from '../../services/permissions'
 import { canonicalPlace, EMPTY_PLACE, placeLabel } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
-import { getProfileLocation, setShowOnMap, submitProfilePin, type ProfileLocation } from '../../services/profilePins'
+import { getProfileDetails } from '../../services/profileDetails'
+import { canReadProfilePin, getProfileLocation, setShowOnMap, submitProfilePin, type ProfileLocation } from '../../services/profilePins'
 import type { Pin } from '../../types'
 import PinAttributeFields from '../PinAttributeFields'
 import PlaceFields from '../PlaceFields'
@@ -203,8 +204,36 @@ function PlaceForm({ userId, location, onChanged }: Props) {
   )
 }
 
+/** For who only reviews an application: where they say they live, nothing about the pin. */
+function Residence({ userId }: { userId: string }) {
+  const { t } = useTranslation('profile')
+  const state = useLoad(getProfileDetails, userId)
+  return (
+    <Card title={t('location.title')}>
+      <Loaded state={state}>
+        {({ homeCountry, homeDescription }) => (
+          <dl className="space-y-4 text-sm">
+            <div>
+              <dt className="text-[13px] text-stone-500">{t('origin.country')}</dt>
+              <dd className="mt-1 text-stone-800">{homeCountry || '—'}</dd>
+            </div>
+            {homeDescription && (
+              <div>
+                <dt className="text-[13px] text-stone-500">{t('origin.description')}</dt>
+                <dd className="mt-1 whitespace-pre-line break-words text-stone-800">{homeDescription}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </Loaded>
+    </Card>
+  )
+}
+
+type LocationProps = CardProps & { version: number }
+
 /** The pin of this profile: whether it shows, and where it is asked to be. `version` changes when the profile was saved. */
-export default function LocationCard({ userId, readOnly, version }: CardProps & { version: number }) {
+function PinCard({ userId, readOnly, version }: LocationProps) {
   const { t } = useTranslation('profile')
   const auth = useAuth()
   const state = useLoad(getProfileLocation, userId, version)
@@ -243,4 +272,17 @@ export default function LocationCard({ userId, readOnly, version }: CardProps & 
       </Loaded>
     </Card>
   )
+}
+
+/** One's own location is always the pin: nothing to ask. */
+const always = async () => true
+
+/** The location block: the pin, or only the declared residence for who may not see the pin. */
+export default function LocationCard(props: LocationProps) {
+  const own = useAuth().userId === props.userId
+  const pin = useLoad(own ? always : canReadProfilePin, props.userId)
+  if (pin.data === true) return <PinCard {...props} />
+  if (pin.data === false) return <Residence userId={props.userId} />
+  // No card until it is known which one: swapping one for another would lose the focus.
+  return <Loaded state={pin}>{() => null}</Loaded>
 }

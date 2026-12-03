@@ -1,0 +1,29 @@
+# Producto
+
+Acuerdos de funcionamiento: cómo se comporta la aplicación y por qué. El detalle técnico va en `docs/plans/`.
+
+## Reglas
+
+- Un archivo por funcionalidad. Todo lo que se agregue o modifique se anota aquí en el mismo cambio.
+- Estado de cada acuerdo: `acordado` (sin construir) o `disponible`.
+- Un acuerdo que cambia se reescribe, y el cambio se anota en «Historial» con su fecha.
+
+## Funcionalidades
+
+| Documento | Estado |
+| --- | --- |
+| [Skills de proyecto y postulaciones](project-applications.md) | acordado |
+
+## Plantilla
+
+```markdown
+# <Funcionalidad>
+
+Estado: acordado | disponible
+
+## Para qué
+## Quién puede qué
+## Reglas
+## Fuera de alcance
+## Historial
+```

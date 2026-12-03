@@ -23,6 +23,8 @@ export interface Project {
   phone?: string | null
   mail?: string | null
   status: ProjectStatus
+  /** Whether people may ask to take part (only while open). Not loaded for guests nor by the lists. */
+  accepts_applications?: boolean
   /** Owner: the creator of the project (null for projects created before roles existed). */
   created_by?: string | null
   created_at: string

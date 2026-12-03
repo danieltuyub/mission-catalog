@@ -12,7 +12,8 @@
     "catalogos": "Catálogos",
     "mensajes": "Mensajes",
     "contacto": "Contacto",
-    "auditoria": "Auditoría"
+    "auditoria": "Auditoría",
+    "postulaciones": "Postulaciones"
   },
   "pending_one": "{{count}} pendiente",
   "pending_other": "{{count}} pendientes",
@@ -57,7 +58,12 @@
     "saveFailed": "No se pudo guardar",
     "updated": "Usuario actualizado",
     "language": "Idioma",
-    "languageNone": "Sin definir"
+    "languageNone": "Sin definir",
+    "saveAnyway": "Guardar de todos modos",
+    "warnAdminGiven": "{{name}} tendrá control total del sitio.",
+    "warnAdminRemoved": "{{name}} dejará de ser administrador.",
+    "warnZonesLost": "{{name}} perderá el rol {{role}} y sus zonas asignadas.",
+    "warnBlocked": "{{name}} no podrá entrar hasta que alguien reactive la cuenta."
   },
   "newUser": {
     "completeProfile": "Completar ficha",
@@ -82,7 +88,9 @@
     "done": "Listo",
     "another": "Crear otro",
     "copied": "Copiado",
-    "copyFailed": "No se pudo copiar: selecciónalo y cópialo a mano"
+    "copyFailed": "No se pudo copiar: selecciónalo y cópialo a mano",
+    "warnAdmin": "La cuenta nueva tendrá control total del sitio.",
+    "createAnyway": "Crear de todos modos"
   },
   "moderation": {
     "direct": "Conversación directa",
@@ -130,7 +138,9 @@
     "photoNew": "Foto nueva (a la izquierda)",
     "photoRemoved": "Se quita la foto",
     "empty": "—",
-    "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins»."
+    "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins».",
+    "outsideZones": "{{country}} está fuera de tus zonas: lo aprueba un administrador de esa zona.",
+    "noCountryZone": "El pin actual no tiene país: lo aprueba un administrador global."
   },
   "pins": {
     "label": "Pines",
@@ -287,7 +297,12 @@
       "zone.updated": "Modificó una zona",
       "zone.countries_changed": "Cambió los países de una zona",
       "zone.deleted": "Eliminó una zona",
-      "user.role_zones_changed": "Cambió las zonas de un rol de un usuario"
+      "user.role_zones_changed": "Cambió las zonas de un rol de un usuario",
+      "project.skills_changed": "Cambió las habilidades de un proyecto",
+      "project_application.created": "Envió una postulación",
+      "project_application.approved": "Aprobó una postulación",
+      "project_application.rejected": "Denegó una postulación",
+      "project_application.withdrawn": "Retiró una postulación"
     },
     "fields": {
       "name": "Nombre",
@@ -315,6 +330,7 @@
       "contact": "Contacto",
       "requested_by": "Solicitado por",
       "year": "Año",
+      "place": "Lugar",
       "added": "Añadida",
       "removed": "Quitada",
       "email": "Correo",
@@ -338,7 +354,10 @@
       "requires_zone": "Requiere zona",
       "countries": "Países",
       "zones": "Zonas",
-      "profile_user_id": "Usuario de la ficha"
+      "profile_user_id": "Usuario de la ficha",
+      "accepts_applications": "Recibe postulaciones",
+      "skills": "Habilidades",
+      "note": "Nota"
     }
   },
   "requestKinds": {
@@ -346,7 +365,8 @@
     "pins": "Pines",
     "profilePins": "Pines de ficha",
     "roles": "Roles",
-    "back": "Volver a solicitudes"
+    "back": "Volver a solicitudes",
+    "applications": "Postulaciones"
   },
   "zones": {
     "new": "Nueva zona",
@@ -377,7 +397,15 @@
       "oceania": "Oceanía",
       "south_america": "Sudamérica",
       "antarctica": "Antártida"
-    }
+    },
+    "yours": "Tu zona: {{zones}}",
+    "noAdmins": "Sin administradores",
+    "adminCount_one": "{{count}} administrador",
+    "adminCount_other": "{{count}} administradores",
+    "warnOff_one": "Su administrador dejará de tener acceso por esta zona.",
+    "warnOff_other": "Sus {{count}} administradores dejarán de tener acceso por esta zona.",
+    "warnRemoved_one": "Se quita {{count}} país: quienes administran esta zona dejan de administrarlo.",
+    "warnRemoved_other": "Se quitan {{count}} países: quienes administran esta zona dejan de administrarlos."
   },
   "rolesAdmin": {
     "requiresZone": "Requiere zona (sin zonas no concede nada)",
@@ -455,7 +483,8 @@
     "columnEs": "Español",
     "columnEn": "Inglés",
     "columnActive": "Activo",
-    "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo"
+    "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo",
+    "deleted": "Opción eliminada"
   },
   "menu": {
     "collapse": "Contraer menú",
@@ -483,7 +512,8 @@
     "attentionNone": "Nada requiere atención.",
     "oldest": "Solicitudes más antiguas",
     "hidden": "Pines de ficha ocultos",
-    "more": "y {{count}} más"
+    "more": "y {{count}} más",
+    "applications": "Postulaciones pendientes"
   },
   "validations": {
     "none": "No hay fichas por validar.",
@@ -491,13 +521,26 @@
     "reviewAria": "Revisar la ficha de {{name}}",
     "back": "Volver a validaciones",
     "first": "Nueva",
-    "again": "Revalidar"
+    "again": "Revalidar",
+    "byPin": "Te toca por su pin en {{country}}",
+    "byHome": "Te toca por su país de origen: {{country}}"
   },
   "profilePins": {
     "label": "Solicitudes de pines de ficha",
     "unverified": "Sin testimonio validado: si apruebas, el pin queda oculto hasta que se valide.",
     "seeProfile": "Revisar la ficha",
-    "own": "Es tu propia solicitud: debe revisarla otra persona.",
-    "approvedToast": "Pin autorizado"
+    "own": "La revisa otro administrador.",
+    "approvedToast": "Pin autorizado",
+    "yours": "Tu solicitud"
+  },
+  "pendingApplications_one": "{{count}} postulación pendiente",
+  "pendingApplications_other": "{{count}} postulaciones pendientes",
+  "applications": {
+    "history": "Historial",
+    "filter": "Proyecto",
+    "allProjects": "Todos los proyectos",
+    "project": "Proyecto",
+    "nonePending": "No hay postulaciones pendientes.",
+    "noHistory": "Aún no hay postulaciones respondidas."
   }
 }

@@ -4,6 +4,8 @@ import EditProjectLink from '../components/EditProjectLink'
 import MessageComposer from '../components/MessageComposer'
 import PageHeader from '../components/PageHeader'
 import PhotoCarousel from '../components/PhotoCarousel'
+import ProjectApplication from '../components/ProjectApplication'
+import ProjectSkillsList from '../components/ProjectSkillsList'
 import SaveProjectButton from '../components/SaveProjectButton'
 import SendMessageButton from '../components/SendMessageButton'
 import ShareProjectButton from '../components/ShareProjectButton'
@@ -71,6 +73,9 @@ export default function ProjectDetailPage({ id }: { id: string }) {
   }, [fromList])
 
   const status = project ? STATUS_META[project.status] : null
+  /** Who could apply: with the permission, and not to their own project. */
+  const applicant = project && auth.userId && can(auth, 'projects.apply') && project.created_by !== auth.userId ? auth.userId : undefined
+  const accepting = project?.status === 'open' && !!project.accepts_applications
   // Back to the list it was opened from (a list in "Mi espacio", or the public one by default).
   const back = originBack(readEditOrigin() ?? 'lista')
 
@@ -233,6 +238,8 @@ export default function ProjectDetailPage({ id }: { id: string }) {
                   </a>
                 </section>
               )}
+              {auth.userId && <ProjectSkillsList projectId={project.id} compareWith={accepting ? applicant : undefined} />}
+              {applicant && <ProjectApplication projectId={project.id} userId={applicant} accepting={accepting} />}
             </article>
           )}
         </div>

@@ -36,7 +36,10 @@
   "trainings": {
     "title": "Capacitación",
     "noYear": "Sin año",
-    "yearOf": "Año de {{name}}"
+    "yearOf": "Año de {{name}}",
+    "place": "Lugar (opcional)",
+    "placeOf": "Lugar de {{name}}",
+    "placeShown": "Lugar de {{name}}: {{place}}"
   },
   "backers": {
     "title": "Referencias",

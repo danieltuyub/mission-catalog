@@ -6,6 +6,7 @@ import {
   SKILL_CATEGORIES,
   getSkillChoices,
   getVerificationStates,
+  offeredSkills,
   setUserSkills,
   type Choices,
   type Skill,
@@ -34,9 +35,7 @@ function SkillsForm({ userId, onSaved, initial, editing, onClose }: FormProps) {
     return before.length !== after.length || after.some((id) => !before.includes(id))
   }
 
-  // An inactive skill, or one of an inactive area, can be kept, never added.
-  const offered = (category: SkillCategory) =>
-    initial.catalog.filter((s) => s.category === category && ((s.active && s.area?.active !== false) || saved.includes(s.id)))
+  const offered = (category: SkillCategory) => offeredSkills(initial.catalog, category, saved)
 
   function submit(confirmed: boolean) {
     void status.save({

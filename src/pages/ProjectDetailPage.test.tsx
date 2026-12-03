@@ -10,6 +10,12 @@ vi.mock('../services/projectService', async (importOriginal) => ({
   getProjectById,
 }))
 
+const getSkillChoices = vi.hoisted(() => vi.fn())
+vi.mock('../services/profileDetails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/profileDetails')>()),
+  getSkillChoices,
+}))
+
 const sendProjectMessage = vi.hoisted(() => vi.fn())
 vi.mock('../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/messages')>()),
@@ -33,7 +39,9 @@ import {
 } from '../services/projectsViewStorage'
 import { getAuthSnapshot } from '../services/authService'
 import { listSavedProjectIds, saveProject, unsaveProject } from '../services/savedProjects'
+import { getProjectSkillChoices } from '../services/projectSkills'
 import { getToast } from '../services/toast'
+import { SKILLS } from '../test/skills'
 import ProjectDetailPage from './ProjectDetailPage'
 
 const project: Project = {
@@ -468,5 +476,45 @@ describe('ProjectDetailPage', () => {
       expect(loadSort()).toBe('created_at')
       expect(loadDirection()).toBeNull()
     })
+  })
+})
+
+describe('ProjectDetailPage: what the project looks for', () => {
+  beforeEach(() => {
+    getProjectById.mockResolvedValue(project)
+    vi.mocked(getProjectSkillChoices).mockClear()
+    vi.mocked(getProjectSkillChoices).mockResolvedValue({ catalog: SKILLS, selected: ['carpentry', 'teaching'] })
+  })
+
+  afterEach(() => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
+    vi.mocked(getProjectSkillChoices).mockResolvedValue({ catalog: [], selected: [] })
+  })
+
+  it('lists the wanted skills to members', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    render(<ProjectDetailPage id="abc" />)
+    const section = await screen.findByRole('region', { name: 'A quién buscamos' })
+    expect(within(section).getByText('Carpintería')).toBeInTheDocument()
+    expect(within(section).getByText('Enseñar')).toBeInTheDocument()
+    expect(within(section).queryByText('Plomería')).not.toBeInTheDocument()
+  })
+
+  it('tells who could apply which they have, and offers to apply', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    getProjectById.mockResolvedValue({ ...project, status: 'open', accepts_applications: true })
+    getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: ['carpentry'] })
+    render(<ProjectDetailPage id="abc" />)
+    // The marks arrive after the names: the viewer's own skills are read apart.
+    expect((await screen.findByText('Lo tienes')).closest('li')).toHaveTextContent('Carpintería')
+    expect(screen.getByText('Enseñar').closest('li')).toHaveTextContent('No lo tienes')
+    expect(screen.getByRole('link', { name: 'Actualizar mi perfil' })).toHaveAttribute('href', '#/cuenta/ficha')
+    expect(await screen.findByRole('button', { name: 'Quiero participar' })).toBeInTheDocument()
+  })
+
+  it('does not ask for them for guests', async () => {
+    render(<ProjectDetailPage id="abc" />)
+    await screen.findByRole('heading', { name: 'Iglesia Norte' })
+    expect(getProjectSkillChoices).not.toHaveBeenCalled()
   })
 })

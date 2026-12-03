@@ -76,7 +76,8 @@
   "user": {
     "deleted": "Deleted user",
     "unassigned": "Unassigned",
-    "unnamed": "Unnamed user"
+    "unnamed": "Unnamed user",
+    "unavailable": "Name not available"
   },
   "noResults": "No results"
 }

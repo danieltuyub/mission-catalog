@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLoad } from '../../hooks/useLoad'
 import FormSelect from '../FormSelect'
 import { inputClass } from '../../pages/admin/styles'
-import { getTrainingChoices, setUserTrainings, type TrainingChoices } from '../../services/profileDetails'
+import { getTrainingChoices, MAX_TRAINING_PLACE, setUserTrainings, type TrainingChoices } from '../../services/profileDetails'
 import { Card, CheckList, Loaded, SaveBar, type CardProps } from './ui'
 import { useCardSave } from './useCardSave'
 
@@ -17,9 +17,12 @@ function TrainingsForm({ userId, initial, editing, onClose }: FormProps) {
   const [selected, setSelected] = useState(initial.selected)
   const [savedYears, setSavedYears] = useState(initial.years)
   const [years, setYears] = useState(initial.years)
+  const [savedPlaces, setSavedPlaces] = useState(initial.places)
+  const [places, setPlaces] = useState(initial.places)
   const status = useCardSave()
   const dirty =
-    selected.length !== saved.length || selected.some((id) => !saved.includes(id) || years[id] !== savedYears[id])
+    selected.length !== saved.length ||
+    selected.some((id) => !saved.includes(id) || years[id] !== savedYears[id] || (places[id] ?? '').trim() !== (savedPlaces[id] ?? ''))
   // An inactive training can be kept, never added.
   const options = initial.catalog.filter((c) => c.active || saved.includes(c.id)).map((c) => ({ id: c.id, label: c.name }))
   const [thisYear] = useState(() => new Date().getFullYear())
@@ -37,7 +40,12 @@ function TrainingsForm({ userId, initial, editing, onClose }: FormProps) {
     void status.save({
       write: async () => {
         const kept = Object.fromEntries(Object.entries(years).filter(([id]) => selected.includes(id)))
-        await setUserTrainings(userId, selected, kept)
+        const keptPlaces = Object.fromEntries(
+          Object.entries(places).flatMap(([id, place]) => (selected.includes(id) && place.trim() ? [[id, place.trim()]] : [])),
+        )
+        await setUserTrainings(userId, selected, kept, keptPlaces)
+        setSavedPlaces(keptPlaces)
+        setPlaces(keptPlaces)
         setSaved(selected)
         setSavedYears(kept)
         setYears(kept)
@@ -49,6 +57,7 @@ function TrainingsForm({ userId, initial, editing, onClose }: FormProps) {
   function cancel() {
     setSelected(saved)
     setYears(savedYears)
+    setPlaces(savedPlaces)
     status.cancel()
     onClose()
   }
@@ -63,14 +72,23 @@ function TrainingsForm({ userId, initial, editing, onClose }: FormProps) {
           selected={selected}
           onChange={setSelected}
           notes={years}
+          places={places}
         />
         {editing && selected.length > 0 && (
           <ul className="mt-4 divide-y divide-stone-100">
             {options
               .filter((o) => selected.includes(o.id))
               .map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0 text-sm text-stone-700">{o.label}</span>
+                <li key={o.id} className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 py-2">
+                  <span className="min-w-40 flex-1 text-sm text-stone-700">{o.label}</span>
+                  <input
+                    aria-label={t('trainings.placeOf', { name: o.label })}
+                    placeholder={t('trainings.place')}
+                    value={places[o.id] ?? ''}
+                    maxLength={MAX_TRAINING_PLACE}
+                    onChange={(e) => setPlaces({ ...places, [o.id]: e.target.value })}
+                    className={`${inputClass} w-full sm:w-64`}
+                  />
                   <FormSelect
                     aria-label={t('trainings.yearOf', { name: o.label })}
                     value={years[o.id] ?? ''}

@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyToProject, listMyApplications, withdrawApplication, type MyApplication } from '../services/applications'
+import ProjectApplication from './ProjectApplication'
+
+const application = (over: Partial<MyApplication> = {}): MyApplication => ({
+  id: 'a1', projectId: 'p1', projectName: 'Casa', status: 'pending', message: 'Hola', note: '', createdAt: '2026-12-01T00:00:00Z', unseen: false, ...over,
+})
+
+const show = (accepting = true) => render(<ProjectApplication projectId="p1" userId="sub-1" accepting={accepting} />)
+const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+
+beforeEach(() => {
+  vi.mocked(listMyApplications).mockReset().mockResolvedValue([])
+  vi.mocked(applyToProject).mockClear()
+  vi.mocked(withdrawApplication).mockClear()
+})
+
+describe('ProjectApplication', () => {
+  it('asks for a message and the consent before sending; phone and email are optional', async () => {
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Quiero participar' }))
+    await press('Enviar solicitud')
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu presentación')
+    await userEvent.type(screen.getByLabelText('Preséntate *'), 'Quiero ayudar')
+    await press('Enviar solicitud')
+    expect(screen.getByRole('alert')).toHaveTextContent('aceptar compartir tu perfil')
+    expect(applyToProject).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('checkbox'))
+    await press('Enviar solicitud')
+    expect(applyToProject).toHaveBeenCalledWith('p1', { message: 'Quiero ayudar', phone: '', email: '' })
+  })
+
+  it('shows a waiting application and withdraws it after confirming', async () => {
+    vi.mocked(listMyApplications).mockResolvedValue([application()])
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirar solicitud' }))
+    expect(screen.queryByRole('button', { name: 'Quiero participar' })).not.toBeInTheDocument()
+    await press('Sí, retirar')
+    expect(withdrawApplication).toHaveBeenCalledWith('a1')
+  })
+
+  it('shows the reason of a rejection and offers to apply again', async () => {
+    vi.mocked(listMyApplications).mockResolvedValue([application({ status: 'rejected', note: 'Sin cupo' })])
+    show()
+    expect(await screen.findByText('Motivo: Sin cupo')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Volver a postular' })).toBeInTheDocument()
+  })
+
+  it('shows nothing when the project takes none and none was sent', async () => {
+    const { container } = show(false)
+    await vi.waitFor(() => expect(listMyApplications).toHaveBeenCalled())
+    expect(container).toBeEmptyDOMElement()
+  })
+})

@@ -12,7 +12,8 @@
     "catalogos": "Catalogs",
     "mensajes": "Messages",
     "contacto": "Contact",
-    "auditoria": "Audit"
+    "auditoria": "Audit",
+    "postulaciones": "Applications"
   },
   "pending_one": "{{count}} pending",
   "pending_other": "{{count}} pending",
@@ -57,7 +58,12 @@
     "saveFailed": "Could not save",
     "updated": "User updated",
     "language": "Language",
-    "languageNone": "Not set"
+    "languageNone": "Not set",
+    "saveAnyway": "Save anyway",
+    "warnAdminGiven": "{{name}} will have full control of the site.",
+    "warnAdminRemoved": "{{name}} will no longer be an administrator.",
+    "warnZonesLost": "{{name}} will lose the role {{role}} and its zones.",
+    "warnBlocked": "{{name}} will not be able to sign in until someone reactivates the account."
   },
   "newUser": {
     "completeProfile": "Complete profile",
@@ -82,7 +88,9 @@
     "done": "Done",
     "another": "Create another",
     "copied": "Copied",
-    "copyFailed": "Could not copy: select it and copy it by hand"
+    "copyFailed": "Could not copy: select it and copy it by hand",
+    "warnAdmin": "The new account will have full control of the site.",
+    "createAnyway": "Create anyway"
   },
   "moderation": {
     "direct": "Direct conversation",
@@ -130,7 +138,9 @@
     "photoNew": "New photo (on the left)",
     "photoRemoved": "The photo is removed",
     "empty": "—",
-    "needsWrite": "To approve you also need the \"Manage pins\" permission."
+    "needsWrite": "To approve you also need the \"Manage pins\" permission.",
+    "outsideZones": "{{country}} is outside your zones: an administrator of that zone approves it.",
+    "noCountryZone": "The current pin has no country: a global administrator approves it."
   },
   "pins": {
     "label": "Pins",
@@ -287,7 +297,12 @@
       "zone.updated": "Changed a zone",
       "zone.countries_changed": "Changed the countries of a zone",
       "zone.deleted": "Deleted a zone",
-      "user.role_zones_changed": "Changed the zones of a user’s role"
+      "user.role_zones_changed": "Changed the zones of a user’s role",
+      "project.skills_changed": "Changed a project's skills",
+      "project_application.created": "Sent an application",
+      "project_application.approved": "Approved an application",
+      "project_application.rejected": "Rejected an application",
+      "project_application.withdrawn": "Withdrew an application"
     },
     "fields": {
       "name": "Name",
@@ -315,6 +330,7 @@
       "contact": "Contact",
       "requested_by": "Requested by",
       "year": "Year",
+      "place": "Place",
       "added": "Added",
       "removed": "Removed",
       "email": "Email",
@@ -338,7 +354,10 @@
       "requires_zone": "Requires a zone",
       "countries": "Countries",
       "zones": "Zones",
-      "profile_user_id": "Profile user"
+      "profile_user_id": "Profile user",
+      "accepts_applications": "Takes applications",
+      "skills": "Skills",
+      "note": "Note"
     }
   },
   "requestKinds": {
@@ -346,7 +365,8 @@
     "pins": "Pins",
     "profilePins": "Profile pins",
     "roles": "Roles",
-    "back": "Back to requests"
+    "back": "Back to requests",
+    "applications": "Applications"
   },
   "zones": {
     "new": "New zone",
@@ -377,7 +397,15 @@
       "oceania": "Oceania",
       "south_america": "South America",
       "antarctica": "Antarctica"
-    }
+    },
+    "yours": "Your zone: {{zones}}",
+    "noAdmins": "No administrators",
+    "adminCount_one": "{{count}} administrator",
+    "adminCount_other": "{{count}} administrators",
+    "warnOff_one": "Its administrator will lose the access given by this zone.",
+    "warnOff_other": "Its {{count}} administrators will lose the access given by this zone.",
+    "warnRemoved_one": "{{count}} country is removed: whoever administers this zone stops administering it.",
+    "warnRemoved_other": "{{count}} countries are removed: whoever administers this zone stops administering them."
   },
   "rolesAdmin": {
     "requiresZone": "Requires a zone (without zones it grants nothing)",
@@ -455,7 +483,8 @@
     "columnEs": "Spanish",
     "columnEn": "English",
     "columnActive": "Active",
-    "moveAria": "Move {{name}}: drag it or use the up and down arrows"
+    "moveAria": "Move {{name}}: drag it or use the up and down arrows",
+    "deleted": "Option deleted"
   },
   "menu": {
     "collapse": "Collapse menu",
@@ -483,7 +512,8 @@
     "attentionNone": "Nothing needs attention.",
     "oldest": "Oldest requests",
     "hidden": "Hidden profile pins",
-    "more": "and {{count}} more"
+    "more": "and {{count}} more",
+    "applications": "Pending applications"
   },
   "validations": {
     "none": "No profiles are waiting for verification.",
@@ -491,13 +521,26 @@
     "reviewAria": "Review the profile of {{name}}",
     "back": "Back to verifications",
     "first": "New",
-    "again": "Verify again"
+    "again": "Verify again",
+    "byPin": "Yours by their pin in {{country}}",
+    "byHome": "Yours by their home country: {{country}}"
   },
   "profilePins": {
     "label": "Profile pin requests",
     "unverified": "The testimony is not verified: if you approve, the pin stays hidden until it is.",
     "seeProfile": "Review the profile",
-    "own": "This is your own request: someone else has to review it.",
-    "approvedToast": "Pin authorized"
+    "own": "Another administrator reviews it.",
+    "approvedToast": "Pin authorized",
+    "yours": "Your request"
+  },
+  "pendingApplications_one": "{{count}} pending application",
+  "pendingApplications_other": "{{count}} pending applications",
+  "applications": {
+    "history": "History",
+    "filter": "Project",
+    "allProjects": "All projects",
+    "project": "Project",
+    "nonePending": "There are no pending applications.",
+    "noHistory": "There are no answered applications yet."
   }
 }

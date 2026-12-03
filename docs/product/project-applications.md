@@ -1,0 +1,105 @@
+# Skills de proyecto y postulaciones
+
+Estado: acordado. Disponibles los skills del proyecto, el interruptor de recepción, postular y revisar, tanto quien
+creó el proyecto (Mi Espacio) como los administradores (Panel).
+
+## Para qué
+
+Cada proyecto dice qué oficios y skills espirituales busca; quien quiera participar envía una solicitud y quien
+administra el proyecto la revisa y se pone en contacto.
+
+## Quién puede qué
+
+| Quién | Puede |
+| --- | --- |
+| Visitante | Ver el proyecto como hoy; no ve los skills requeridos |
+| Con sesión | Ver los skills requeridos |
+| `projects.apply` (de entrada, `subscriber`) | Postular, retirar y ver sus solicitudes |
+| Quien puede editar el proyecto (creador con `projects.update_own`, o `projects.update_any` global o de la zona) | Definir skills y recepción; ver, contactar, aprobar y denegar |
+| `users.manage` | Ver además los eventos en Auditoría |
+
+Nadie postula a un proyecto propio ni revisa su propia solicitud.
+
+## Reglas
+
+### Skills del proyecto
+
+- Salen de los catálogos actuales: oficios (por área) y skills espirituales.
+- Se eligen en el formulario del proyecto, sección «A quién buscamos»; con sesión se ven en la página del proyecto.
+- Un skill que algún proyecto pide no se puede borrar del catálogo; se desactiva.
+- Son orientativos: no tenerlos nunca impide postular.
+- Un skill desactivado se conserva donde ya está, pero no se puede agregar.
+
+### Recepción
+
+- Solo proyectos `open` con «Recibe postulaciones» activado (apagado por defecto).
+- Un proyecto sin creador también puede recibirlas; las revisan administradores.
+- Pausar, cerrar o apagar la recepción no cierra las pendientes: se siguen pudiendo aprobar o denegar.
+
+### Solicitud
+
+- Mensaje de presentación obligatorio (máximo 1000 caracteres).
+- Teléfono y email opcionales.
+- Hay que aceptar que quienes administran el proyecto verán la ficha completa.
+- La página del proyecto muestra los skills requeridos y, a quien puede postular mientras se reciben solicitudes,
+  cuáles tiene, con enlace a su ficha.
+- Se postula y se retira desde «Participar» en la página del proyecto; las enviadas están en Mi Espacio →
+  Postulaciones, donde también se retiran.
+- Quien creó el proyecto revisa lo recibido en Mi Espacio → Postulaciones → Recibidas: primero las pendientes. Cada
+  solicitud muestra el mensaje, la coincidencia «N de M» con los skills pedidos, el contacto, la decisión, el historial
+  y la ficha en solo lectura.
+- Quien tiene `projects.update_any` revisa en Panel → Revisión → Postulaciones: pendientes (primero lo que más espera)
+  e historial, agrupadas por proyecto y con filtro por proyecto. El menú y el inicio cuentan las pendientes, y el
+  inicio lista las más antiguas.
+- El indicador de novedad aparece en la pestaña de Mi Espacio y se apaga al abrirla.
+
+### Estados
+
+`pendiente` → `aprobada` | `denegada` | `retirada`
+
+- Una sola solicitud activa (pendiente o aprobada) por persona y proyecto.
+- Se puede retirar una pendiente o aprobada.
+- Tras denegada o retirada se puede volver a postular.
+- Una decisión se puede revertir (aprobada ↔ denegada); una retirada no se revisa. No se puede aprobar una denegada
+  de quien ya volvió a postular.
+- Una cuenta bloqueada no postula, no retira y no revisa.
+- Denegar exige un motivo, visible para quien postuló. Aprobar admite una nota opcional.
+- Quien postuló ve estado y motivo en Mi Espacio, con indicador de novedad. Sin correo.
+
+### Privacidad
+
+| Estado | Quien revisa ve |
+| --- | --- |
+| Pendiente, aprobada | Ficha completa (testimonio, skills, capacitaciones, respaldos, validaciones, residencia declarada), teléfono y email de la solicitud |
+| Denegada, retirada | Nombre, mensaje, fechas e historial |
+
+- De la ubicación solo se muestra la residencia declarada (país y descripción), no el pin ni su foto.
+- Revertir una denegada a aprobada devuelve el acceso a la ficha.
+- El email de la cuenta no se muestra.
+
+### Contacto
+
+- Mensajería interna ligada al proyecto, más el teléfono y email que se hayan dejado.
+- Quien revisa puede iniciar la conversación mientras la solicitud esté pendiente o aprobada; después solo
+  responder.
+
+### Auditoría
+
+- Cada solicitud muestra a quien revisa su historial: quién, cuándo, de qué estado a cuál y la nota.
+- Los eventos y los cambios de skills y de recepción quedan además en Auditoría.
+
+## Fuera de alcance
+
+- Cupos por proyecto o por skill.
+- Avisos por correo.
+- Buscar o filtrar proyectos por skill.
+- Lista pública de participantes.
+
+## Historial
+
+- 2026-12-03: acuerdos iniciales.
+- 2026-12-03: construidos los skills del proyecto y «Recibe postulaciones» (fase 1).
+- 2026-12-03: reglas de postulación, privacidad, contacto y auditoría en la base de datos (fase 2).
+- 2026-12-03: postular, retirar y ver las enviadas (fase 3).
+- 2026-12-03: revisar las recibidas desde Mi Espacio, con ficha y contacto (fase 4).
+- 2026-12-03: revisión desde el Panel, con contadores (fase 5).

@@ -64,7 +64,7 @@ export function useIsNewProject(): boolean {
 }
 
 /** Sections of the account area, `#/cuenta/<section>`. */
-export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'perfil', 'ficha'] as const
+export const ACCOUNT_SECTIONS = ['mensajes', 'solicitudes', 'proyectos', 'postulaciones', 'perfil', 'ficha'] as const
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]
 
 /** Section of `#/cuenta/<section>`; null on `#/cuenta`, on an unknown section or on any other route. */
@@ -84,6 +84,31 @@ export function useProjectTab(): ProjectTab | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section, tab] = segments()
     return name === 'cuenta' && section === 'proyectos' ? (PROJECT_TABS.find((t) => t === tab) ?? null) : null
+  })
+}
+
+/** Lists inside the account's Postulaciones section, `#/cuenta/postulaciones/<tab>`. */
+export const APPLICATION_TABS = ['enviadas', 'recibidas'] as const
+export type ApplicationTab = (typeof APPLICATION_TABS)[number]
+
+/** Tab of `#/cuenta/postulaciones/<tab>`; null when absent or unknown (the section then picks its default). */
+export function useApplicationTab(): ApplicationTab | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, tab] = segments()
+    return name === 'cuenta' && section === 'postulaciones' ? (APPLICATION_TABS.find((t) => t === tab) ?? null) : null
+  })
+}
+
+/** `#/cuenta/postulaciones/recibidas/<id>` -> the application being reviewed; null otherwise. */
+export function useReceivedApplicationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, tab, id] = segments()
+    if (name !== 'cuenta' || section !== 'postulaciones' || tab !== 'recibidas' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
   })
 }
 
@@ -114,7 +139,7 @@ export function useEditProjectId(): string | null {
 }
 
 /** Sections of the admin area, `#/admin/<section>`. */
-export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
+export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'postulaciones', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
 /** Section of `#/admin/<section>`; null on `#/admin`, on an unknown section or on any other route. */
@@ -164,6 +189,19 @@ export function useAdminRequestUserId(): string | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section, id] = segments()
     if (name !== 'admin' || section !== 'solicitudes' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/postulaciones/<id>` -> the application being reviewed; null otherwise. */
+export function useAdminApplicationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'postulaciones' || !id) return null
     try {
       return decodeURIComponent(id)
     } catch {

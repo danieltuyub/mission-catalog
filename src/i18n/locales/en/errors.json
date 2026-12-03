@@ -78,10 +78,21 @@
   "verifyOwn": "You cannot verify your own profile.",
   "verifyDenied": "You are not allowed to verify profiles.",
   "loadCatalogs": "Catalogs could not be loaded. Try again.",
+  "catalogInUse": "It is in use and cannot be deleted. Deactivate it.",
   "duplicateName": "There is already an option with that name.",
   "profilePinName": "The account needs a name to request the pin.",
   "profilePinDenied": "Your account cannot request this pin.",
   "profilePinChanged": "The request changed while you were reviewing it. Read it again.",
   "profilePinOwn": "You cannot authorize your own pin.",
-  "pinUnavailable": "This pin is no longer available."
+  "pinUnavailable": "This pin is no longer available.",
+  "loadProjectSkills": "The project's skills could not be loaded. Try again.",
+  "saveProjectSkills": "The project's skills could not be saved. Try again.",
+  "loadApplications": "The applications could not be loaded. Try again.",
+  "applicationFailed": "The application could not be completed. Try again.",
+  "alreadyApplied": "You already have an active application for this project.",
+  "notAccepting": "This project no longer takes applications.",
+  "applicationNotActive": "This application is no longer active.",
+  "applicationStale": "The application changed while you were looking at it. Check its current status.",
+  "applicantReapplied": "This person has applied again: review the new application.",
+  "noteRequired": "Write the reason to reject."
 }

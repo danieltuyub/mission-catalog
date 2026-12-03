@@ -11,9 +11,9 @@ interface Props {
 
 /** The new-project form with its saving: the same body for the page and for the admin's modal. */
 export default function ProjectCreator({ onCreated, onCancel }: Props) {
-  async function save({ project, images }: ProjectFormData) {
+  async function save({ project, images, skills }: ProjectFormData) {
     const files = images.flatMap((image) => (image.kind === 'new' ? [image.file] : []))
-    const created = await createProjectWithImages(project, files)
+    const created = await createProjectWithImages(project, files, skills)
     // A new country/region/responsible may now exist: refetch the filter options.
     clearFilterOptionsCache()
     onCreated(created)

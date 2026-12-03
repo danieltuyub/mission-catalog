@@ -1,10 +1,15 @@
+import Combobox from './Combobox'
 import FormSelect from './FormSelect'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLoad } from '../hooks/useLoad'
+import { COUNTRIES, isValidCountry, matchCountry } from '../services/countries'
 import { validateImage } from '../services/imageUtils'
 import type { ImageInput, NewProject } from '../services/projectAdmin'
 import { projectImageUrl } from '../services/projectImages'
+import { getProjectSkillChoices } from '../services/projectSkills'
 import type { Project, ProjectStatus } from '../types'
+import ProjectSkillsFields from './ProjectSkillsFields'
 import { STATUS_ORDER, useStatusLabel } from './projectStatus'
 
 export const MAX_IMAGES = 10
@@ -14,6 +19,8 @@ export interface ProjectFormData {
   project: NewProject
   /** In display order: the first one is the cover. */
   images: ImageInput[]
+  /** The skills the project looks for; absent when they were not changed. */
+  skills?: string[]
 }
 
 interface Props {
@@ -21,6 +28,8 @@ interface Props {
   project?: Project
   /** Admins editing: who owns the project. A new project always belongs to whoever creates it. */
   creator?: { options: { id: string; name: string }[] }
+  /** For who edits through their zones: the only countries the project may be in. */
+  zoneCountries?: readonly string[]
   onSubmit: (data: ProjectFormData) => Promise<void>
   onCancel: () => void
 }
@@ -86,8 +95,8 @@ const Icon = ({ d }: { d: string }) => (
   </svg>
 )
 
-export default function ProjectForm({ project, creator, onSubmit, onCancel }: Props) {
-  const { t } = useTranslation('project')
+export default function ProjectForm({ project, creator, zoneCountries, onSubmit, onCancel }: Props) {
+  const { t } = useTranslation(['project', 'map'])
   const statusLabel = useStatusLabel()
   const [values, setValues] = useState({
     name: project?.name ?? '',
@@ -102,7 +111,15 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
     status: (project?.status ?? 'open') as ProjectStatus,
   })
   const [creatorId, setCreatorId] = useState(project?.created_by ?? '')
-  const [errors, setErrors] = useState<{ name?: string; mail?: string }>({})
+  const [accepts, setAccepts] = useState(project?.accepts_applications ?? false)
+  const skills = useLoad(getProjectSkillChoices, project?.id ?? '')
+  /** Null while untouched. */
+  const [pickedSkills, setPickedSkills] = useState<string[] | null>(null)
+  const savedSkills = skills.data?.selected ?? []
+  const selectedSkills = pickedSkills ?? savedSkills
+  const skillsChanged =
+    pickedSkills !== null && (pickedSkills.length !== savedSkills.length || pickedSkills.some((id) => !savedSkills.includes(id)))
+  const [errors, setErrors] = useState<{ name?: string; mail?: string; country?: string }>({})
   const [images, setImages] = useState<Image[]>(() => initialImages(project))
   const [imageError, setImageError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -153,12 +170,24 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
     e.preventDefault()
     const name = values.name.trim()
     const mail = values.mail.trim()
+    const country = values.country.trim()
+    // The country the project already had stays valid, however it was spelled.
+    const kept = !!country && country === project?.country
+    const listed = matchCountry(country)
+    const countryError = zoneCountries
+      ? kept || (listed && zoneCountries.includes(listed))
+        ? undefined
+        : t('form.countryOutsideZones')
+      : !country || isValidCountry(country, project?.country ?? '')
+        ? undefined
+        : t('map:fields.chooseCountry')
     const found = {
+      country: countryError,
       name: name ? undefined : t('form.nameRequired'),
       mail: mail && !EMAIL.test(mail) ? t('form.mailInvalid') : undefined,
     }
     setErrors(found)
-    if (found.name || found.mail) return
+    if (found.name || found.mail || found.country) return
 
     const text = (v: string) => v.trim() || null
     setSaving(true)
@@ -171,15 +200,17 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
           description: text(values.description),
           details: text(values.details),
           started_at: values.started_at || null,
-          country: text(values.country),
+          country: kept ? country : (listed ?? text(country)),
           region: text(values.region),
           phone: text(values.phone),
           mail: text(mail),
           status: values.status,
           // Only sent when an admin changed it.
           ...(project && creator && creatorId !== (project.created_by ?? '') ? { created_by: creatorId || null } : {}),
+          ...(accepts !== (project?.accepts_applications ?? false) ? { accepts_applications: accepts } : {}),
         },
         images: images.map((i) => i.input),
+        ...(skillsChanged ? { skills: selectedSkills } : {}),
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('form.saveFailed'))
@@ -265,8 +296,16 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
           {t('form.place')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="project-country" label={t('form.country')}>
-            <input id="project-country" value={values.country} onChange={set('country')} className={control} />
+          <Field id="project-country" label={t('form.country')} hint={zoneCountries && t('form.zoneCountriesHint')} error={errors.country}>
+            <Combobox
+              id="project-country"
+              text={values.country}
+              onText={(country) => setValues((v) => ({ ...v, country }))}
+              onPick={(country) => setValues((v) => ({ ...v, country }))}
+              options={(zoneCountries ?? COUNTRIES).map((c) => ({ value: c, label: c }))}
+              listLabel={t('map:fields.countries')}
+              inputClassName={control}
+            />
           </Field>
 
           <Field id="project-region" label={t('form.region')}>
@@ -289,6 +328,31 @@ export default function ProjectForm({ project, creator, onSubmit, onCancel }: Pr
             />
           </Field>
         </div>
+      </section>
+
+      <section aria-labelledby="section-wanted" className="space-y-4 border-t border-stone-200 pt-5">
+        <div>
+          <h2 id="section-wanted" className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {t('skills.title')}
+          </h2>
+          <p className="text-xs text-stone-500">{t('form.skillsHint')}</p>
+        </div>
+        <div className="text-sm text-gray-700">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={accepts}
+              onChange={(e) => setAccepts(e.target.checked)}
+              aria-describedby="project-accepts-hint"
+              className="size-4 accent-brand-primary"
+            />
+            {t('form.accepts')}
+          </label>
+          <p id="project-accepts-hint" className="mt-1 text-xs text-stone-500">
+            {t('form.acceptsHint')}
+          </p>
+        </div>
+        <ProjectSkillsFields state={skills} selected={selectedSkills} onChange={setPickedSkills} />
       </section>
 
       <fieldset className="border-t border-stone-200 pt-5">

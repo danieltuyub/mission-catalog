@@ -4,7 +4,7 @@ import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
 import { can } from '../../services/permissions'
 import { useAdminValidationId } from '../../hooks/useRoute'
-import { getProfileNames, listPendingVerifications, type PendingVerification } from '../../services/verifications'
+import { getProfileNames, getZoneReasons, listPendingVerifications, type PendingVerification, type ZoneReason } from '../../services/verifications'
 import UserProfileView from './UserProfileView'
 import { Empty, LoadError, Loading } from './ui'
 import { card, ghostButton } from './styles'
@@ -16,7 +16,7 @@ function PendingList() {
   const auth = useAuth()
   const { userId } = auth
   const inZones = !can(auth, 'profiles.verify')
-  const [rows, setRows] = useState<(PendingVerification & { name: string })[] | null>(null)
+  const [rows, setRows] = useState<(PendingVerification & { name: string; reason?: ZoneReason })[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
@@ -27,8 +27,9 @@ function PendingList() {
     let cancelled = false
     async function load(self: string) {
       const pending = await listPendingVerifications(self, inZones)
-      const names = await getProfileNames(pending.map((p) => p.userId))
-      return pending.map((p) => ({ ...p, name: names.get(p.userId) ?? '' }))
+      const ids = pending.map((p) => p.userId)
+      const [names, reasons] = await Promise.all([getProfileNames(ids), inZones ? getZoneReasons(ids) : undefined])
+      return pending.map((p) => ({ ...p, name: names.get(p.userId) ?? '', reason: reasons?.get(p.userId) }))
     }
     load(userId).then(
       (r) => {
@@ -46,6 +47,7 @@ function PendingList() {
   if (error && !rows) return <LoadError message={error} onRetry={reload} />
   if (!rows) return <Loading />
 
+  const regions = new Intl.DisplayNames([i18n.language], { type: 'region' })
   const sorted = [...rows].sort((a, b) => a.name.localeCompare(b.name, i18n.language))
   const totalPages = Math.max(Math.ceil(sorted.length / PAGE_SIZE), 1)
   const current = Math.min(page, totalPages)
@@ -63,6 +65,11 @@ function PendingList() {
               <li key={row.userId} className={`${card} flex flex-wrap items-center gap-3`}>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-semibold text-brand-primary">{name}</h3>
+                  {row.reason && (
+                    <p className="mt-0.5 text-xs text-stone-500">
+                      {t(row.reason.byPin ? 'validations.byPin' : 'validations.byHome', { country: regions.of(row.reason.countryCode) })}
+                    </p>
+                  )}
                   <p className="mt-1 flex flex-wrap gap-2">
                     {row.subjects.map((subject) => (
                       <span key={subject} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
