@@ -50,7 +50,8 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
   solicitud muestra el mensaje, la coincidencia «N de M» con los skills pedidos, el contacto, la decisión, el historial
   y la ficha en solo lectura.
 - Quien tiene `projects.update_any` revisa en Panel → Revisión → Postulaciones: pendientes (primero lo que más espera)
-  e historial, agrupadas por proyecto y con filtro por proyecto. El menú y el inicio cuentan las pendientes, y el
+  e historial, cada uno con su total, agrupadas por proyecto; el filtro por proyecto (con totales) aparece cuando hay más
+  de uno. El menú y el inicio cuentan las pendientes, y el
   inicio lista las más antiguas.
 - El indicador de novedad aparece en la pestaña de Mi Espacio y se apaga al abrirla.
 
@@ -105,3 +106,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: revisar las recibidas desde Mi Espacio, con ficha y contacto (fase 4).
 - 2026-12-03: revisión desde el Panel, con contadores (fase 5).
 - 2026-12-03: el contacto se precarga desde la última solicitud.
+- 2026-12-03: en el Panel, estado y filtro por proyecto en una sola barra.
