@@ -98,6 +98,13 @@ export const editCatalogItem = (kind: CatalogKind, id: string, values: CatalogVa
 
 export const setCatalogItemActive = (kind: CatalogKind, id: string, active: boolean) => update(kind, id, { active })
 
+/** Only an entry nobody holds (nor, for an area, any skill): the database keeps the rest. */
+export async function deleteCatalogItem(kind: CatalogKind, id: string): Promise<void> {
+  const { data, error } = await supabase.from(TABLES[kind]).delete().eq('id', id).select('id')
+  if (error) throw new Error(tError(error.code === '23503' ? 'catalogInUse' : 'actionFailed'))
+  if (!data || data.length === 0) throw new Error(tError('actionFailed'))
+}
+
 /** Numbers the entries (a whole catalog, or one area of it) 1..n as given, writing only the ones that moved. */
 export async function saveCatalogOrder(kind: CatalogKind, ordered: readonly CatalogItem[]): Promise<void> {
   const moved = ordered.map((item, i) => ({ item, position: i + 1 })).filter((m) => m.item.position !== m.position)

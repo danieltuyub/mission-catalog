@@ -30,6 +30,18 @@ describe('ZonesSection', () => {
     expect(screen.getByText('1 administrador')).toBeInTheDocument()
   })
 
+  it('warns before switching off a zone that has administrators', async () => {
+    render(<ZonesSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar la zona Norte' }))
+    const form = screen.getByRole('form', { name: 'Editar la zona Norte' })
+    await userEvent.click(screen.getByRole('checkbox', { name: /Activa/ }))
+    await userEvent.click(form.querySelector('button[type="submit"]')!)
+    expect(screen.getByRole('alert')).toHaveTextContent('Su administrador dejará de tener acceso')
+    expect(svc.saveZone).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar de todos modos' }))
+    expect(svc.saveZone).toHaveBeenCalled()
+  })
+
   it('saves a zone with its countries as a whole, adding by continent', async () => {
     render(<ZonesSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Editar la zona Norte' }))
@@ -37,6 +49,7 @@ describe('ZonesSection', () => {
     await userEvent.selectOptions(screen.getByLabelText('Añadir continente'), 'europe')
     await userEvent.click(screen.getByRole('button', { name: 'Quitar México' }))
     await userEvent.click(form.querySelector('button[type="submit"]')!)
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar de todos modos' }))
     await waitFor(() => expect(svc.saveZone).toHaveBeenCalledWith({ id: 'z1', nameEs: 'Norte', nameEn: 'North', active: true, countries: ['ES'] }))
   })
 })

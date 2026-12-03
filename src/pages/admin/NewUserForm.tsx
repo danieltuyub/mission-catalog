@@ -6,12 +6,13 @@ import { createUser } from '../../services/adminUsers'
 import { MIN_PASSWORD_LENGTH } from '../../services/accountService'
 import { generatePassword } from '../../services/passwords'
 import { can, isAdmin } from '../../services/permissions'
-import { BASE_ROLE } from '../../services/roles'
+import { ADMIN_ROLE, BASE_ROLE } from '../../services/roles'
 import { showToast } from '../../services/toast'
 import RoleZonesFields from './RoleZonesFields'
 import type { Zoning } from '../../hooks/useZoning'
 import { setRoleZones, type RoleZones } from '../../services/zones'
 import RoleCheckboxes from './RoleCheckboxes'
+import { SaveWarning } from './ui'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 
 interface Props {
@@ -43,10 +44,19 @@ export default function NewUserForm({ onCreated, onClose, zoning = null }: Props
   // After creating: what to hand over. The password is not stored anywhere else.
   const [created, setCreated] = useState<{ id: string; email: string; password: string } | null>(null)
 
-  async function submit(e: FormEvent) {
+  const [asking, setAsking] = useState(false)
+  const givesAdmin = selected.includes(ADMIN_ROLE)
+
+  function submit(e: FormEvent) {
     e.preventDefault()
     if (saving) return
     if (password.length < MIN_PASSWORD_LENGTH) return setError(t('newUser.tooShort', { count: MIN_PASSWORD_LENGTH }))
+    if (givesAdmin) setAsking(true)
+    else void create()
+  }
+
+  async function create() {
+    setAsking(false)
     setSaving(true)
     setError(null)
     try {
@@ -184,14 +194,23 @@ export default function NewUserForm({ onCreated, onClose, zoning = null }: Props
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        <button type="submit" disabled={saving} className={primaryButton}>
-          {saving ? t('newUser.creating') : t('newUser.create')}
-        </button>
-        <button type="button" onClick={onClose} disabled={saving} className={ghostButton}>
-          {t('cancel')}
-        </button>
-      </div>
+      {asking && givesAdmin ? (
+        <SaveWarning
+          warnings={[t('newUser.warnAdmin')]}
+          confirmLabel={t('newUser.createAnyway')}
+          onConfirm={() => void create()}
+          onCancel={() => setAsking(false)}
+        />
+      ) : (
+        <div className="flex gap-2">
+          <button type="submit" disabled={saving} className={primaryButton}>
+            {saving ? t('newUser.creating') : t('newUser.create')}
+          </button>
+          <button type="button" onClick={onClose} disabled={saving} className={ghostButton}>
+            {t('cancel')}
+          </button>
+        </div>
+      )}
     </form>
   )
 }

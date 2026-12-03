@@ -57,7 +57,12 @@
     "saveFailed": "Could not save",
     "updated": "User updated",
     "language": "Language",
-    "languageNone": "Not set"
+    "languageNone": "Not set",
+    "saveAnyway": "Save anyway",
+    "warnAdminGiven": "{{name}} will have full control of the site.",
+    "warnAdminRemoved": "{{name}} will no longer be an administrator.",
+    "warnZonesLost": "{{name}} will lose the role {{role}} and its zones.",
+    "warnBlocked": "{{name}} will not be able to sign in until someone reactivates the account."
   },
   "newUser": {
     "completeProfile": "Complete profile",
@@ -82,7 +87,9 @@
     "done": "Done",
     "another": "Create another",
     "copied": "Copied",
-    "copyFailed": "Could not copy: select it and copy it by hand"
+    "copyFailed": "Could not copy: select it and copy it by hand",
+    "warnAdmin": "The new account will have full control of the site.",
+    "createAnyway": "Create anyway"
   },
   "moderation": {
     "direct": "Direct conversation",
@@ -384,7 +391,11 @@
     "yours": "Your zone: {{zones}}",
     "noAdmins": "No administrators",
     "adminCount_one": "{{count}} administrator",
-    "adminCount_other": "{{count}} administrators"
+    "adminCount_other": "{{count}} administrators",
+    "warnOff_one": "Its administrator will lose the access given by this zone.",
+    "warnOff_other": "Its {{count}} administrators will lose the access given by this zone.",
+    "warnRemoved_one": "{{count}} country is removed: whoever administers this zone stops administering it.",
+    "warnRemoved_other": "{{count}} countries are removed: whoever administers this zone stops administering them."
   },
   "rolesAdmin": {
     "requiresZone": "Requires a zone (without zones it grants nothing)",
@@ -462,7 +473,8 @@
     "columnEs": "Spanish",
     "columnEn": "English",
     "columnActive": "Active",
-    "moveAria": "Move {{name}}: drag it or use the up and down arrows"
+    "moveAria": "Move {{name}}: drag it or use the up and down arrows",
+    "deleted": "Option deleted"
   },
   "menu": {
     "collapse": "Collapse menu",

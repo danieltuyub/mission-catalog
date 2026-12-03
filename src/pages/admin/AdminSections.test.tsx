@@ -212,6 +212,18 @@ describe('UsersSection', () => {
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Editar a ana@x.com' })).not.toBeInTheDocument())
   })
 
+  it('asks before giving the admin role, and cancelling writes nothing', async () => {
+    render(<UsersSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar a Ana Paz' }))
+    const form = await screen.findByRole('form', { name: 'Editar a ana@x.com' })
+    await userEvent.click(await within(form).findByRole('checkbox', { name: /^Admin/ }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
+    expect(within(form).getByRole('alert')).toHaveTextContent('Ana Paz tendrá control total del sitio.')
+    await userEvent.click(within(within(form).getByRole('alert').parentElement!).getByRole('button', { name: 'Cancelar' }))
+    expect(within(form).queryByRole('alert')).not.toBeInTheDocument()
+    expect(svc.setUserRoles).not.toHaveBeenCalled()
+  })
+
   it('does not let an admin change their own roles', async () => {
     render(<UsersSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Editar a Yo' }))
@@ -247,6 +259,9 @@ describe('UsersSection', () => {
     const form = await screen.findByRole('form', { name: 'Editar a ana@x.com' })
     await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Acceso' }), 'forever')
     await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
+    expect(within(form).getByRole('alert')).toHaveTextContent('Ana Paz no podrá entrar')
+    expect(svc.setUserBan).not.toHaveBeenCalled()
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar de todos modos' }))
     await waitFor(() => expect(svc.setUserBan).toHaveBeenCalledWith('u1', new Date('2999-01-01T00:00:00Z')))
     expect(svc.setUserRoles).not.toHaveBeenCalled()
   })

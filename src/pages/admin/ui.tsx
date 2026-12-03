@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { dangerButton, ghostButton, inputClass } from './styles'
+import { dangerButton, ghostButton, inputClass, primaryButton } from './styles'
 
 export function Loading() {
   const { t } = useTranslation('admin')
@@ -23,6 +23,40 @@ export function LoadError({ message, onRetry }: { message: string; onRetry?: () 
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-2xl bg-white p-6 text-sm text-stone-500 shadow ring-1 ring-black/5">{children}</p>
+}
+
+/** At the foot of a form, before saving something far-reaching: what it will do, and the two ways out. */
+export function SaveWarning({
+  warnings,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+  disabled,
+}: {
+  warnings: string[]
+  confirmLabel: string
+  onConfirm: () => void
+  onCancel: () => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('admin')
+  return (
+    <div className="space-y-3 rounded-md bg-amber-50 p-3">
+      <div role="alert" className="space-y-1 text-sm text-amber-900">
+        {warnings.map((w) => (
+          <p key={w}>{w}</p>
+        ))}
+      </div>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} disabled={disabled} className={ghostButton}>
+          {t('cancel')}
+        </button>
+        <button type="button" onClick={onConfirm} disabled={disabled} className={primaryButton}>
+          {confirmLabel}
+        </button>
+      </div>
+    </div>
+  )
 }
 
 /** A destructive button that asks for confirmation before acting: nothing here can be undone. */

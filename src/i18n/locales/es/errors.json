@@ -78,6 +78,7 @@
   "verifyOwn": "No puedes validar tu propia ficha.",
   "verifyDenied": "No tienes permiso para validar fichas.",
   "loadCatalogs": "No se pudieron cargar los catálogos. Inténtalo de nuevo.",
+  "catalogInUse": "Está en uso: no se puede eliminar. Desactívala.",
   "duplicateName": "Ya existe una opción con ese nombre.",
   "profilePinName": "Para pedir el pin, la cuenta necesita un nombre.",
   "profilePinDenied": "Tu cuenta no puede solicitar este pin.",

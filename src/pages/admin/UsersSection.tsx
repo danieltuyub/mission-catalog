@@ -18,7 +18,7 @@ import { useZoning, type Zoning } from '../../hooks/useZoning'
 import { setRoleZones, zoneName, type RoleZones } from '../../services/zones'
 import RoleCheckboxes from './RoleCheckboxes'
 import UserProfileView from './UserProfileView'
-import { Empty, LoadError, Loading, SearchBox } from './ui'
+import { Empty, LoadError, Loading, SaveWarning, SearchBox } from './ui'
 import { card, dateFormat, ghostButton, inputClass, matches, primaryButton } from './styles'
 
 const PAGE_SIZE = 10
@@ -69,7 +69,7 @@ function UserEditor({
   const zones = { ...savedZones, ...zoneEdits }
   // Only admins hand out roles.
   const canAssign = isAdmin(useAuth())
-  const { roles } = useRoles()
+  const { roles, nameOfRole } = useRoles()
   const [language, setLanguageValue] = useState<Language | ''>(user.language ?? '')
   const { t } = useTranslation('admin')
   const blockText = useBlockText()
@@ -78,9 +78,27 @@ function UserEditor({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function submit(e: FormEvent) {
+  const [asking, setAsking] = useState(false)
+  const name = userLabel(user)
+  const had = (role: string) => user.roles.includes(role)
+  /** What saving would do that is worth a second look. */
+  const warnings = [
+    ...(selected.includes(ADMIN_ROLE) && !had(ADMIN_ROLE) ? [t('users.warnAdminGiven', { name })] : []),
+    ...(had(ADMIN_ROLE) && !selected.includes(ADMIN_ROLE) ? [t('users.warnAdminRemoved', { name })] : []),
+    ...user.roles
+      .filter((r) => !selected.includes(r) && savedZones[r]?.length)
+      .map((r) => t('users.warnZonesLost', { name, role: nameOfRole(r) })),
+    ...(access === 'forever' ? [t('users.warnBlocked', { name })] : []),
+  ]
+
+  function submit(e: FormEvent) {
     e.preventDefault()
     if (saving) return
+    if (warnings.length > 0) setAsking(true)
+    else void save()
+  }
+
+  async function save() {
     setSaving(true)
     setError(null)
     try {
@@ -159,14 +177,24 @@ function UserEditor({
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        <button type="submit" disabled={saving} className={primaryButton}>
-          {saving ? t('users.saving') : t('users.save')}
-        </button>
-        <button type="button" onClick={onCancel} className={ghostButton}>
-          {t('cancel')}
-        </button>
-      </div>
+      {asking && warnings.length > 0 ? (
+        <SaveWarning
+          warnings={warnings}
+          confirmLabel={saving ? t('users.saving') : t('users.saveAnyway')}
+          disabled={saving}
+          onConfirm={() => void save()}
+          onCancel={() => setAsking(false)}
+        />
+      ) : (
+        <div className="flex gap-2">
+          <button type="submit" disabled={saving} className={primaryButton}>
+            {saving ? t('users.saving') : t('users.save')}
+          </button>
+          <button type="button" onClick={onCancel} className={ghostButton}>
+            {t('cancel')}
+          </button>
+        </div>
+      )}
     </form>
   )
 }

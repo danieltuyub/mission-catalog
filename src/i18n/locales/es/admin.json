@@ -57,7 +57,12 @@
     "saveFailed": "No se pudo guardar",
     "updated": "Usuario actualizado",
     "language": "Idioma",
-    "languageNone": "Sin definir"
+    "languageNone": "Sin definir",
+    "saveAnyway": "Guardar de todos modos",
+    "warnAdminGiven": "{{name}} tendrá control total del sitio.",
+    "warnAdminRemoved": "{{name}} dejará de ser administrador.",
+    "warnZonesLost": "{{name}} perderá el rol {{role}} y sus zonas asignadas.",
+    "warnBlocked": "{{name}} no podrá entrar hasta que alguien reactive la cuenta."
   },
   "newUser": {
     "completeProfile": "Completar ficha",
@@ -82,7 +87,9 @@
     "done": "Listo",
     "another": "Crear otro",
     "copied": "Copiado",
-    "copyFailed": "No se pudo copiar: selecciónalo y cópialo a mano"
+    "copyFailed": "No se pudo copiar: selecciónalo y cópialo a mano",
+    "warnAdmin": "La cuenta nueva tendrá control total del sitio.",
+    "createAnyway": "Crear de todos modos"
   },
   "moderation": {
     "direct": "Conversación directa",
@@ -384,7 +391,11 @@
     "yours": "Tu zona: {{zones}}",
     "noAdmins": "Sin administradores",
     "adminCount_one": "{{count}} administrador",
-    "adminCount_other": "{{count}} administradores"
+    "adminCount_other": "{{count}} administradores",
+    "warnOff_one": "Su administrador dejará de tener acceso por esta zona.",
+    "warnOff_other": "Sus {{count}} administradores dejarán de tener acceso por esta zona.",
+    "warnRemoved_one": "Se quita {{count}} país: quienes administran esta zona dejan de administrarlo.",
+    "warnRemoved_other": "Se quitan {{count}} países: quienes administran esta zona dejan de administrarlos."
   },
   "rolesAdmin": {
     "requiresZone": "Requiere zona (sin zonas no concede nada)",
@@ -462,7 +473,8 @@
     "columnEs": "Español",
     "columnEn": "Inglés",
     "columnActive": "Activo",
-    "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo"
+    "moveAria": "Mover {{name}}: arrastra o usa las flechas arriba y abajo",
+    "deleted": "Opción eliminada"
   },
   "menu": {
     "collapse": "Contraer menú",

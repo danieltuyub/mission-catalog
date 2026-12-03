@@ -78,6 +78,7 @@
   "verifyOwn": "You cannot verify your own profile.",
   "verifyDenied": "You are not allowed to verify profiles.",
   "loadCatalogs": "Catalogs could not be loaded. Try again.",
+  "catalogInUse": "It is in use and cannot be deleted. Deactivate it.",
   "duplicateName": "There is already an option with that name.",
   "profilePinName": "The account needs a name to request the pin.",
   "profilePinDenied": "Your account cannot request this pin.",

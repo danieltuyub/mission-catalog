@@ -8,7 +8,7 @@ import { fold } from '../../services/textFold'
 import { countryName, deleteZone, listCountries, listUserZones, listZones, saveZone, zoneName, type Country, type RoleZones, type Zone } from '../../services/zones'
 import Icon from './Icon'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
-import { ConfirmButton, Empty, LoadError, Loading } from './ui'
+import { ConfirmButton, Empty, LoadError, Loading, SaveWarning } from './ui'
 
 const MAX_ZONE_NAME = 80
 const CONTINENTS = ['africa', 'asia', 'europe', 'north_america', 'oceania', 'south_america', 'antarctica'] as const
@@ -20,11 +20,13 @@ interface EditorProps {
   /** Null creates a zone. */
   zone: Zone | null
   countries: Country[]
+  /** Users holding a role in this zone. */
+  admins?: number
   onSaved: () => void
   onCancel: () => void
 }
 
-function ZoneEditor({ zone, countries, onSaved, onCancel }: EditorProps) {
+function ZoneEditor({ zone, countries, admins = 0, onSaved, onCancel }: EditorProps) {
   const { t } = useTranslation('admin')
   const [nameEs, setNameEs] = useState(zone?.nameEs ?? '')
   const [nameEn, setNameEn] = useState(zone?.nameEn ?? '')
@@ -40,10 +42,26 @@ function ZoneEditor({ zone, countries, onSaved, onCancel }: EditorProps) {
     .filter((c) => !chosen.includes(c.code) && fold(countryName(c)).includes(fold(search)))
     .map((c) => ({ value: c.code, label: countryName(c) }))
 
-  async function submit(e: FormEvent) {
+  const [asking, setAsking] = useState(false)
+  const removed = zone?.countries.filter((code) => !chosen.includes(code)).length ?? 0
+  /** What saving would take away from whoever administers through this zone. */
+  const warnings =
+    zone?.active && admins > 0
+      ? [
+          ...(!active ? [t('zones.warnOff', { count: admins })] : []),
+          ...(active && removed > 0 ? [t('zones.warnRemoved', { count: removed })] : []),
+        ]
+      : []
+
+  function submit(e: FormEvent) {
     e.preventDefault()
     if (saving) return
     if (!nameEs.trim() || !nameEn.trim()) return setError(t('rolesAdmin.namesRequired'))
+    if (warnings.length > 0) setAsking(true)
+    else void save()
+  }
+
+  async function save() {
     setSaving(true)
     setError(null)
     try {
@@ -135,14 +153,24 @@ function ZoneEditor({ zone, countries, onSaved, onCancel }: EditorProps) {
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        <button type="submit" disabled={saving} className={primaryButton}>
-          {saving ? t('users.saving') : t('users.save')}
-        </button>
-        <button type="button" onClick={onCancel} className={ghostButton}>
-          {t('cancel')}
-        </button>
-      </div>
+      {asking && warnings.length > 0 ? (
+        <SaveWarning
+          warnings={warnings}
+          confirmLabel={saving ? t('users.saving') : t('users.saveAnyway')}
+          disabled={saving}
+          onConfirm={() => void save()}
+          onCancel={() => setAsking(false)}
+        />
+      ) : (
+        <div className="flex gap-2">
+          <button type="submit" disabled={saving} className={primaryButton}>
+            {saving ? t('users.saving') : t('users.save')}
+          </button>
+          <button type="button" onClick={onCancel} className={ghostButton}>
+            {t('cancel')}
+          </button>
+        </div>
+      )}
     </form>
   )
 }
@@ -256,7 +284,7 @@ export default function ZonesSection() {
               </div>
               <Collapsible open={open}>
                 <div className="border-t border-stone-100 pt-4">
-                  {open && <ZoneEditor zone={zone} countries={data.countries} onSaved={saved} onCancel={() => setEditing(null)} />}
+                  {open && <ZoneEditor zone={zone} countries={data.countries} admins={admins} onSaved={saved} onCancel={() => setEditing(null)} />}
                 </div>
               </Collapsible>
             </li>

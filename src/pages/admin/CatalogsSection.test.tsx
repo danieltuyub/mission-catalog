@@ -7,6 +7,7 @@ const svc = vi.hoisted(() => ({
   addCatalogItem: vi.fn(),
   editCatalogItem: vi.fn(),
   setCatalogItemActive: vi.fn(),
+  deleteCatalogItem: vi.fn(),
   saveCatalogOrder: vi.fn(),
 }))
 vi.mock('../../services/catalogs', async (importOriginal) => ({
@@ -28,7 +29,7 @@ beforeEach(() => {
   svc.listCatalogs
     .mockReset()
     .mockResolvedValue({ area: [building, health], manual: [wiring, dentistry, plumbing], spiritual: [], training: [item('cftn', 'CFTN', 3)] })
-  for (const write of [svc.addCatalogItem, svc.editCatalogItem, svc.setCatalogItemActive, svc.saveCatalogOrder]) {
+  for (const write of [svc.addCatalogItem, svc.editCatalogItem, svc.setCatalogItemActive, svc.saveCatalogOrder, svc.deleteCatalogItem]) {
     write.mockReset().mockResolvedValue(undefined)
   }
 })
@@ -38,6 +39,18 @@ afterEach(() => {
 })
 
 describe('CatalogsSection', () => {
+  it('deletes an entry from its edit panel, after asking, and says when it is in use', async () => {
+    svc.deleteCatalogItem.mockRejectedValue(new Error('Está en uso: no se puede eliminar. Desactívala.'))
+    window.location.hash = '#/admin/catalogos/capacitaciones'
+    render(<CatalogsSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar CFTN' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    expect(svc.deleteCatalogItem).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+    expect(svc.deleteCatalogItem).toHaveBeenCalledWith('training', 'cftn')
+    await vi.waitFor(() => expect(getToast()?.message).toBe('Está en uso: no se puede eliminar. Desactívala.'))
+  })
+
   it('adds a skill at the end of its area, with an area and both names', async () => {
     render(<CatalogsSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar' }))

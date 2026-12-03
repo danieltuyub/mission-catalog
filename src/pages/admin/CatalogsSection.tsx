@@ -9,6 +9,7 @@ import {
   MAX_SKILL_NAME,
   MAX_TRAINING_NAME,
   addCatalogItem,
+  deleteCatalogItem,
   editCatalogItem,
   listCatalogs,
   saveCatalogOrder,
@@ -20,7 +21,7 @@ import {
 } from '../../services/catalogs'
 import { showToast } from '../../services/toast'
 import Icon from './Icon'
-import { LoadError, Loading } from './ui'
+import { ConfirmButton, LoadError, Loading } from './ui'
 import { ghostButton, inputClass, primaryButton } from './styles'
 
 interface FormProps {
@@ -189,11 +190,12 @@ interface ListProps {
   onEdit: (id: string | null) => void
   onReorder: (ordered: CatalogItem[]) => void
   onToggle: (item: CatalogItem) => void
+  onDelete: (item: CatalogItem) => void
   renderForm: (item: CatalogItem, label: string) => ReactNode
 }
 
 /** Entries ordered by dragging their handle, or with the arrow keys on it. */
-function EntryList({ kind, items, busy, editing, onEdit, onReorder, onToggle, renderForm }: ListProps) {
+function EntryList({ kind, items, busy, editing, onEdit, onReorder, onToggle, onDelete, renderForm }: ListProps) {
   const { t } = useTranslation('admin')
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -312,6 +314,10 @@ function EntryList({ kind, items, busy, editing, onEdit, onReorder, onToggle, re
             <Collapsible open={editing === item.id}>
               <div className="border-t border-stone-100 px-2 py-3">
                 {renderForm(item, t('catalogs.editAria', { name }))}
+                {/* For an entry created by mistake: one in use stays, and is deactivated instead. */}
+                <div className="mt-3 flex justify-end border-t border-stone-100 pt-3">
+                  <ConfirmButton label={t('delete')} confirmLabel={t('yesDelete')} disabled={busy} onConfirm={() => onDelete(item)} />
+                </div>
               </div>
             </Collapsible>
           </li>
@@ -378,6 +384,13 @@ function CatalogPanel({ kind, items, areas, reload }: { kind: CatalogKind; items
       onEdit={setEditing}
       onReorder={(ordered) => void change(() => saveCatalogOrder(kind, ordered))}
       onToggle={(item) => void change(() => setCatalogItemActive(kind, item.id, !item.active))}
+      onDelete={(item) =>
+        void change(async () => {
+          await deleteCatalogItem(kind, item.id)
+          setEditing(null)
+          showToast(t('catalogs.deleted'))
+        })
+      }
       renderForm={(item, label) => (
         <ItemForm
           kind={kind}
@@ -464,7 +477,7 @@ function CatalogPanel({ kind, items, areas, reload }: { kind: CatalogKind; items
   )
 }
 
-/** "Catálogos": the skills and trainings a profile picks from. Entries are deactivated, never deleted here. */
+/** "Catálogos": the skills and trainings a profile picks from. Entries in use are deactivated, not deleted. */
 export default function CatalogsSection() {
   const { t } = useTranslation('admin')
   const slug = useAdminCatalog()
