@@ -115,5 +115,25 @@
       "rejected": "Your application was not approved.",
       "withdrawn": "You withdrew your application."
     }
+  },
+  "review": {
+    "title": "Application from {{name}}",
+    "loadingTitle": "Application",
+    "back": "Back to received",
+    "notFound": "This application was not found.",
+    "presentation": "Introduction",
+    "match": "Matches {{count}} of {{total}} skills",
+    "has": "has it",
+    "lacks": "does not have it",
+    "contact": "Contact",
+    "noContact": "They left no phone or email.",
+    "message": "Send message",
+    "messageSent": "Message sent",
+    "note": "Note or reason",
+    "noteHint": "The applicant will see it. A reason is required to reject.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "history": "History",
+    "sheetClosed": "The profile and contact are no longer available."
   }
 }

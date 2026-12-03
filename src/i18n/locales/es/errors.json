@@ -91,5 +91,8 @@
   "applicationFailed": "No se pudo completar la solicitud. Inténtalo de nuevo.",
   "alreadyApplied": "Ya tienes una solicitud activa en este proyecto.",
   "notAccepting": "Este proyecto ya no recibe postulaciones.",
-  "applicationNotActive": "Esta solicitud ya no está activa."
+  "applicationNotActive": "Esta solicitud ya no está activa.",
+  "applicationStale": "La solicitud cambió mientras la mirabas. Revisa su estado actual.",
+  "applicantReapplied": "Esta persona ya volvió a postular: revisa la solicitud nueva.",
+  "noteRequired": "Escribe el motivo para denegar."
 }

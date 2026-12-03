@@ -115,5 +115,25 @@
       "rejected": "Tu solicitud no fue aprobada.",
       "withdrawn": "Retiraste tu solicitud."
     }
+  },
+  "review": {
+    "title": "Solicitud de {{name}}",
+    "loadingTitle": "Solicitud",
+    "back": "Volver a las recibidas",
+    "notFound": "No se encontró esta solicitud.",
+    "presentation": "Presentación",
+    "match": "Coincide en {{count}} de {{total}} habilidades",
+    "has": "la tiene",
+    "lacks": "no la tiene",
+    "contact": "Contacto",
+    "noContact": "No dejó teléfono ni email.",
+    "message": "Enviar mensaje",
+    "messageSent": "Mensaje enviado",
+    "note": "Nota o motivo",
+    "noteHint": "La verá quien postuló. Para denegar, el motivo es obligatorio.",
+    "approve": "Aprobar",
+    "reject": "Denegar",
+    "history": "Historial",
+    "sheetClosed": "La ficha y el contacto ya no están disponibles."
   }
 }

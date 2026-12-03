@@ -47,6 +47,9 @@ vi.mock('../services/projectSkills', () => ({
 vi.mock('../services/applications', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/applications')>()),
   listMyApplications: vi.fn(async () => []),
+  listReceivedApplications: vi.fn(async () => []),
+  getApplication: vi.fn(async () => null),
+  reviewApplication: vi.fn(async () => {}),
   applyToProject: vi.fn(async () => {}),
   withdrawApplication: vi.fn(async () => {}),
   markApplicationsSeen: vi.fn(async () => {}),

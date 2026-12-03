@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import ApplicationDetail from '../../components/ApplicationDetail'
 import { APPLICATION_CHIP } from '../../components/applicationStatus'
 import { useAuth } from '../../hooks/useAuth'
+import { useApplicationTab, useReceivedApplicationId } from '../../hooks/useRoute'
 import { isActive, listMyApplications, markApplicationsSeen, withdrawApplication, type MyApplication } from '../../services/applications'
 import { projectUrl } from '../../services/editOrigin'
+import { can } from '../../services/permissions'
 import { card, dateFormat } from '../admin/styles'
-import { ConfirmButton, Empty, LoadError, Loading } from '../admin/ui'
+import { Chips, ConfirmButton, Empty, LoadError, Loading } from '../admin/ui'
+import ReceivedApplications from './ReceivedApplications'
 
-/** "Postulaciones": what the user sent, with what was answered. Looking at it clears the news. */
-export default function ApplicationsSection() {
+/** What the user sent, with what was answered. Looking at it clears the news. */
+function SentApplications() {
   const { t } = useTranslation('account')
   const { userId } = useAuth()
   const [result, setResult] = useState<{ userId: string; applications: MyApplication[] } | null>(null)
@@ -97,5 +101,35 @@ export default function ApplicationsSection() {
         </ul>
       )}
     </section>
+  )
+}
+
+/** "Postulaciones": the sent ones (who may apply) and the received ones (who created projects and edits them). */
+export default function ApplicationsSection() {
+  const { t } = useTranslation('account')
+  const auth = useAuth()
+  const requested = useApplicationTab()
+  const openId = useReceivedApplicationId()
+
+  const tabs = [
+    ...(can(auth, 'projects.apply') ? [{ id: 'enviadas' as const, label: t('applications.tabs.sent') }] : []),
+    ...(can(auth, 'projects.update_own') ? [{ id: 'recibidas' as const, label: t('applications.tabs.received') }] : []),
+  ]
+  const tab = tabs.find((x) => x.id === requested) ?? tabs[0]
+  if (!tab) return null
+  if (tab.id === 'recibidas' && openId)
+    return <ApplicationDetail key={openId} applicationId={openId} back="#/cuenta/postulaciones/recibidas" />
+
+  return (
+    <div className="space-y-4">
+      {tabs.length > 1 && (
+        <Chips
+          label={t('sections.postulaciones')}
+          value={tab.id}
+          options={tabs.map((x) => ({ ...x, href: `#/cuenta/postulaciones/${x.id}` }))}
+        />
+      )}
+      {tab.id === 'recibidas' ? <ReceivedApplications /> : <SentApplications />}
+    </div>
   )
 }

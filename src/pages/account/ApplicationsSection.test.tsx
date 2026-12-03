@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listMyApplications, markApplicationsSeen } from '../../services/applications'
+import { listMyApplications, listReceivedApplications, markApplicationsSeen } from '../../services/applications'
 import { getAuthSnapshot } from '../../services/authService'
-import { SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
+import { CREATOR, SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
 import ApplicationsSection from './ApplicationsSection'
 
 beforeEach(() => {
@@ -10,6 +10,7 @@ beforeEach(() => {
   vi.mocked(markApplicationsSeen).mockClear()
 })
 afterEach(() => {
+  window.location.hash = ''
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
 })
 
@@ -28,6 +29,18 @@ describe('ApplicationsSection', () => {
   it('says when there are none, without marking anything', async () => {
     render(<ApplicationsSection />)
     expect(await screen.findByText('Aún no has enviado ninguna postulación.')).toBeInTheDocument()
+    expect(markApplicationsSeen).not.toHaveBeenCalled()
+  })
+
+  it('lets a creator open the received ones', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(CREATOR)
+    window.location.hash = '#/cuenta/postulaciones/recibidas'
+    vi.mocked(listReceivedApplications).mockResolvedValueOnce([
+      { id: 'a2', projectId: 'p1', projectName: 'Casa Norte', applicantName: 'Ana Pérez', status: 'pending', createdAt: '2026-12-01T00:00:00Z' },
+    ])
+    render(<ApplicationsSection />)
+    expect(await screen.findByRole('link', { name: 'Ana Pérez' })).toHaveAttribute('href', '#/cuenta/postulaciones/recibidas/a2')
+    expect(screen.getByRole('link', { name: 'Enviadas' })).toBeInTheDocument()
     expect(markApplicationsSeen).not.toHaveBeenCalled()
   })
 })

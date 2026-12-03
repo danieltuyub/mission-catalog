@@ -4,6 +4,7 @@ import { supabase } from './supabaseClient'
 const TABLE = 'project_applications'
 
 /** The database enforces the same limits. */
+export const MAX_DECISION_NOTE = 1000
 export const MAX_APPLICATION_MESSAGE = 1000
 export const MAX_APPLICATION_PHONE = 40
 export const MAX_APPLICATION_EMAIL = 200
@@ -122,4 +123,120 @@ export async function countUnseenDecisions(userId: string): Promise<number> {
     .is('decision_seen_at', null)
   if (error) throw new Error(error.message)
   return count ?? 0
+}
+
+// --- Review (whoever edits the project, never their own application) --------------------------
+
+/** Computed column: the caller may review it. */
+const IN_REACH = 'in_my_application_reach'
+
+export interface ReceivedApplication {
+  id: string
+  projectId: string
+  projectName: string | null
+  applicantName: string
+  status: ApplicationStatus
+  createdAt: string
+}
+
+export interface ApplicationEvent {
+  actorName: string
+  from: ApplicationStatus | null
+  to: ApplicationStatus
+  note: string
+  createdAt: string
+}
+
+export interface ApplicationDetails extends ReceivedApplication {
+  userId: string
+  message: string
+  /** Null once rejected or withdrawn: the reviewer loses it. */
+  contact: { phone: string; email: string } | null
+  /** Oldest first. */
+  history: ApplicationEvent[]
+}
+
+type ReceivedRow = Pick<Row, 'id' | 'project_id' | 'status' | 'created_at' | 'project'> & { applicant_name: string }
+
+interface EventRow {
+  actor_name: string
+  from_status: ApplicationStatus | null
+  to_status: ApplicationStatus
+  note: string
+  created_at: string
+}
+
+const toReceived = (r: ReceivedRow): ReceivedApplication => ({
+  id: r.id,
+  projectId: r.project_id,
+  projectName: r.project?.name ?? null,
+  applicantName: r.applicant_name,
+  status: r.status,
+  createdAt: r.created_at,
+})
+
+/** What came to the projects this user created, newest first. */
+export async function listReceivedApplications(userId: string): Promise<ReceivedApplication[]> {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select('id, project_id, applicant_name, status, created_at, project:projects!inner(name, created_by)')
+    .eq('project.created_by', userId)
+    .eq(IN_REACH, true)
+    .order('created_at', { ascending: false })
+  if (error) throw new Error(tError('loadApplications'))
+  return (data as unknown as ReceivedRow[]).map(toReceived)
+}
+
+/** One application as its reviewer sees it; null when it is gone or not theirs to review. */
+export async function getApplication(id: string): Promise<ApplicationDetails | null> {
+  const [application, contact, events] = await Promise.all([
+    supabase
+      .from(TABLE)
+      .select('id, project_id, user_id, applicant_name, status, message, created_at, project:projects(name)')
+      .eq('id', id)
+      .eq(IN_REACH, true)
+      .maybeSingle(),
+    supabase.from('project_application_contacts').select('phone, email').eq('application_id', id).maybeSingle(),
+    supabase
+      .from('project_application_events')
+      .select('actor_name, from_status, to_status, note, created_at')
+      .eq('application_id', id)
+      .order('id'),
+  ])
+  if (application.error || contact.error || events.error) throw new Error(tError('loadApplications'))
+  if (!application.data) return null
+  const row = application.data as unknown as ReceivedRow & { user_id: string; message: string }
+  return {
+    ...toReceived(row),
+    userId: row.user_id,
+    message: row.message,
+    contact: contact.data as ApplicationDetails['contact'],
+    history: (events.data as EventRow[]).map((e) => ({
+      actorName: e.actor_name,
+      from: e.from_status,
+      to: e.to_status,
+      note: e.note,
+      createdAt: e.created_at,
+    })),
+  }
+}
+
+const REVIEW_REFUSALS = {
+  stale: 'applicationStale',
+  already_reviewed: 'applicationStale',
+  already_applied: 'applicantReapplied',
+  note_required: 'noteRequired',
+} as const
+
+/** Approves or rejects, also reverting a decision. `expected` is the status the reviewer was looking at. */
+export async function reviewApplication(id: string, approve: boolean, note: string, expected: ApplicationStatus): Promise<void> {
+  const { error } = await supabase.rpc('review_application', {
+    application: id,
+    approve,
+    note: note.trim(),
+    expected_status: expected,
+  })
+  if (!error) return
+  const known = Object.entries(REVIEW_REFUSALS).find(([code]) => error.message.includes(code))
+  throw new Error(tError(known ? known[1] : 'reviewFailed'))
 }

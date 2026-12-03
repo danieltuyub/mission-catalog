@@ -20,7 +20,7 @@ const svc = vi.hoisted(() => ({
 }))
 const getProfileReview = vi.hoisted(() => vi.fn())
 vi.mock('../../services/profileReview', () => ({ getProfileReview }))
-const pinSvc = vi.hoisted(() => ({ getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
+const pinSvc = vi.hoisted(() => ({ canReadProfilePin: vi.fn(), getProfileLocation: vi.fn(), setShowOnMap: vi.fn(), submitProfilePin: vi.fn() }))
 vi.mock('../../services/profilePins', () => pinSvc)
 vi.mock('../../services/pinService', () => ({ getPins: vi.fn(async () => []) }))
 vi.mock('../../pages/account/RequestsSection', () => ({ RequestImage: ({ path }: { path: string }) => <p>foto {path}</p> }))
@@ -65,6 +65,7 @@ beforeEach(() => {
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
   Object.values(pinSvc).forEach((f) => f.mockReset().mockResolvedValue(undefined))
+  pinSvc.canReadProfilePin.mockResolvedValue(true)
   pinSvc.getProfileLocation.mockResolvedValue(NO_PIN)
   getProfileReview.mockReset().mockResolvedValue({ pending: { testimony: false, spiritual_skills: false } })
 })
@@ -85,6 +86,17 @@ const edit = async (name: string) => {
 const save = (form: ReturnType<typeof within>) => userEvent.click(form.getByRole('button', { name: 'Guardar' }))
 
 describe('ProfileCards', () => {
+  it('shows only the declared residence to who reviews an application, in a sheet just to be read', async () => {
+    pinSvc.canReadProfilePin.mockResolvedValue(false)
+    svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: 'España', homeDescription: 'Cerca del mar' })
+    render(<ProfileCards userId="u1" viewOnly />)
+    expect(await screen.findByText('Cerca del mar')).toBeInTheDocument()
+    expect(screen.queryByText('Aún no hay un pin publicado.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Editar/ })).not.toBeInTheDocument()
+    expect(pinSvc.getProfileLocation).not.toHaveBeenCalled()
+    expect(svc.canEditProfile).not.toHaveBeenCalled()
+  })
+
   it('saves only what changed in the testimony card', async () => {
     render(<ProfileCards userId="u1" />)
     const form = await edit('Tipo y testimonio')

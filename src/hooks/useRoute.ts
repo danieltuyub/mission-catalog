@@ -87,6 +87,31 @@ export function useProjectTab(): ProjectTab | null {
   })
 }
 
+/** Lists inside the account's Postulaciones section, `#/cuenta/postulaciones/<tab>`. */
+export const APPLICATION_TABS = ['enviadas', 'recibidas'] as const
+export type ApplicationTab = (typeof APPLICATION_TABS)[number]
+
+/** Tab of `#/cuenta/postulaciones/<tab>`; null when absent or unknown (the section then picks its default). */
+export function useApplicationTab(): ApplicationTab | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, tab] = segments()
+    return name === 'cuenta' && section === 'postulaciones' ? (APPLICATION_TABS.find((t) => t === tab) ?? null) : null
+  })
+}
+
+/** `#/cuenta/postulaciones/recibidas/<id>` -> the application being reviewed; null otherwise. */
+export function useReceivedApplicationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, tab, id] = segments()
+    if (name !== 'cuenta' || section !== 'postulaciones' || tab !== 'recibidas' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
 /** `#/cuenta/mensajes/<id>` -> the open conversation's id; null otherwise. */
 export function useConversationId(): string | null {
   return useSyncExternalStore(subscribe, () => {

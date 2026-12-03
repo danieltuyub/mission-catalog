@@ -112,6 +112,13 @@
     "project": "Proyecto",
     "sentOn": "Enviada el {{date}}",
     "newBadge_one": "{{count}} respuesta nueva",
-    "newBadge_other": "{{count}} respuestas nuevas"
+    "newBadge_other": "{{count}} respuestas nuevas",
+    "tabs": {
+      "sent": "Enviadas",
+      "received": "Recibidas"
+    },
+    "received": "Postulaciones recibidas",
+    "noneReceived": "Aún no has recibido ninguna postulación.",
+    "receivedOn": "Recibida el {{date}}"
   }
 }

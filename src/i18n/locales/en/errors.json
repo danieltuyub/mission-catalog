@@ -91,5 +91,8 @@
   "applicationFailed": "The application could not be completed. Try again.",
   "alreadyApplied": "You already have an active application for this project.",
   "notAccepting": "This project no longer takes applications.",
-  "applicationNotActive": "This application is no longer active."
+  "applicationNotActive": "This application is no longer active.",
+  "applicationStale": "The application changed while you were looking at it. Check its current status.",
+  "applicantReapplied": "This person has applied again: review the new application.",
+  "noteRequired": "Write the reason to reject."
 }
