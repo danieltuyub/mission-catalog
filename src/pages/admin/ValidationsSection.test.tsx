@@ -1,19 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const svc = vi.hoisted(() => ({ listPendingVerifications: vi.fn(), getProfileNames: vi.fn() }))
+const svc = vi.hoisted(() => ({ listPendingVerifications: vi.fn(), getProfileNames: vi.fn(), getZoneReasons: vi.fn() }))
 vi.mock('../../services/verifications', () => svc)
 // The profile has its own tests.
 vi.mock('./UserProfileView', () => ({ default: ({ userId }: { userId: string }) => <p>ficha {userId}</p> }))
 
 import { getAuthSnapshot } from '../../services/authService'
-import { ADMIN, SIGNED_OUT } from '../../test/auth'
+import { ADMIN, SIGNED_OUT, SUBSCRIBER } from '../../test/auth'
 import ValidationsSection from './ValidationsSection'
 
 beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   svc.listPendingVerifications.mockReset().mockResolvedValue([])
   svc.getProfileNames.mockReset().mockResolvedValue(new Map())
+  svc.getZoneReasons.mockReset().mockResolvedValue(new Map())
 })
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
@@ -33,6 +34,18 @@ describe('ValidationsSection', () => {
     expect(screen.getByText('Testimonio · Nueva')).toBeInTheDocument()
     expect(screen.getByText('Habilidades espirituales · Revalidar')).toBeInTheDocument()
     expect(svc.listPendingVerifications).toHaveBeenCalledWith('admin-1', false)
+  })
+
+  it('tells a zone verifier why each profile is theirs', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: [], zones: { 'profiles.verify': ['MX'] } })
+    svc.listPendingVerifications.mockResolvedValue([
+      { userId: 'u1', subjects: ['testimony'], again: [] },
+      { userId: 'u2', subjects: ['testimony'], again: [] },
+    ])
+    svc.getZoneReasons.mockResolvedValue(new Map([['u1', { byPin: true, countryCode: 'MX' }], ['u2', { byPin: false, countryCode: 'MX' }]]))
+    render(<ValidationsSection />)
+    expect(await screen.findByText('Te toca por su pin en México')).toBeInTheDocument()
+    expect(screen.getByText('Te toca por su país de origen: México')).toBeInTheDocument()
   })
 
   it('says when nobody is waiting', async () => {

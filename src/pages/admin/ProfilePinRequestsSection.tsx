@@ -77,7 +77,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
 export default function ProfilePinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
   const { userId } = useAuth()
-  const { nameOf } = useUserDirectory()
+  const { users } = useUserDirectory()
   const [filter, setFilter] = useState<'pending' | 'reviewed'>('pending')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ requests: ProfilePinRequest[]; total: number; pending: number; reviewed: number } | null>(null)
@@ -126,6 +126,11 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
   if (!data) return <Loading />
 
   const { requests, total, pending, reviewed } = data
+  /** The full name; the pin's title (their first name) while it is not known. */
+  const heading = (r: ProfilePinRequest) => {
+    const person = users.find((u) => u.id === r.userId)
+    return (person && `${person.firstName} ${person.lastName}`.trim()) || r.title
+  }
   const totalPages = Math.max(Math.ceil(total / PROFILE_PIN_PAGE_SIZE), 1)
 
   return (
@@ -154,7 +159,7 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
             <li key={`${r.id} ${r.createdAt}`} className={card}>
               <div className="flex items-start justify-between gap-2">
                 <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
-                  {[r.title, nameOf(r.userId)].filter(Boolean).join(' · ')}
+                  {heading(r)}
                 </h3>
                 {r.userId === userId && (
                   <span className="shrink-0 rounded-full bg-brand-blush px-3 py-1 text-xs font-medium text-brand-primary">{t('profilePins.yours')}</span>

@@ -72,6 +72,21 @@ export async function verifiable(ids: string[]): Promise<string[]> {
   return data as string[]
 }
 
+export interface ZoneReason {
+  /** The country of their pin decides; without one, that of their home. */
+  byPin: boolean
+  countryCode: string
+}
+
+/** Why each of these profiles falls to a zone verifier. Only a hint: empty when it cannot be read. */
+export async function getZoneReasons(ids: string[]): Promise<Map<string, ZoneReason>> {
+  if (ids.length === 0) return new Map()
+  const { data, error } = await supabase.rpc('profile_zone_reasons', { ids })
+  if (error) return new Map()
+  const rows = data as { user_id: string; by_pin: boolean; country_code: string | null }[]
+  return new Map(rows.flatMap((r) => (r.country_code ? [[r.user_id, { byPin: r.by_pin, countryCode: r.country_code }]] : [])))
+}
+
 /** Full names by id (never emails). Whoever has no name gets an empty one. */
 export async function getProfileNames(ids: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>()

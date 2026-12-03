@@ -15,6 +15,14 @@ function buildCountries(): string[] {
 /** Every country, in Spanish, alphabetically. */
 export const COUNTRIES: readonly string[] = buildCountries()
 
+/** The ISO code of a country of the list, typed any way; null when it is not on it. */
+export function countryCode(text: string): string | null {
+  const wanted = fold(text)
+  if (!wanted) return null
+  const names = new Intl.DisplayNames(['es'], { type: 'region' })
+  return CODES.find((code) => fold(names.of(code) ?? '') === wanted) ?? null
+}
+
 /** The list's names of these ISO codes, alphabetically. */
 export function countryNames(codes: readonly string[]): string[] {
   const names = new Intl.DisplayNames(['es'], { type: 'region' })

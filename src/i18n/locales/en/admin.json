@@ -130,7 +130,9 @@
     "photoNew": "New photo (on the left)",
     "photoRemoved": "The photo is removed",
     "empty": "—",
-    "needsWrite": "To approve you also need the \"Manage pins\" permission."
+    "needsWrite": "To approve you also need the \"Manage pins\" permission.",
+    "outsideZones": "{{country}} is outside your zones: an administrator of that zone approves it.",
+    "noCountryZone": "The current pin has no country: a global administrator approves it."
   },
   "pins": {
     "label": "Pins",
@@ -496,7 +498,9 @@
     "reviewAria": "Review the profile of {{name}}",
     "back": "Back to verifications",
     "first": "New",
-    "again": "Verify again"
+    "again": "Verify again",
+    "byPin": "Yours by their pin in {{country}}",
+    "byHome": "Yours by their home country: {{country}}"
   },
   "profilePins": {
     "label": "Profile pin requests",

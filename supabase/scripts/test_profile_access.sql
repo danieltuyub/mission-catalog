@@ -844,6 +844,19 @@ select pg_temp.ok(exists (select 1 from public.admin_user_directory() d where d.
 select pg_temp.root();
 delete from public.pin_requests where id = pg_temp.kept('for_other')::uuid;
 
+-- Why a profile is theirs to verify: here, the pin just authorized in Spain.
+select pg_temp.act_as(pg_temp.u(10));
+select pg_temp.ok(
+  (select r.by_pin and r.country_code = 'ES' from public.profile_zone_reasons(array[pg_temp.u(11)]) r),
+  'the zone verifier is told the pin decides'
+);
+select pg_temp.ok(
+  (select not r.by_pin and r.country_code = 'ES' from public.profile_zone_reasons(array[pg_temp.u(12)]) r),
+  'and without a pin, the home country'
+);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.ok(not exists (select 1 from public.profile_zone_reasons(array[pg_temp.u(11), pg_temp.u(12)])), 'nothing about other zones');
+
 -- Moving a profile pin takes both.
 select pg_temp.act_as(pg_temp.u(11));
 select pg_temp.keep('second', public.submit_profile_pin(pg_temp.u(11), 19.4, -99.1, 'México', 'CDMX', '', array['es'])::text);

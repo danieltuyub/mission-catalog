@@ -15,9 +15,9 @@ import {
   REVIEW_PAGE_SIZE,
   type ReviewFilter,
 } from '../../services/pinRequests'
-import { isValidCountry } from '../../services/countries'
+import { countryCode, isValidCountry } from '../../services/countries'
 import { approvePinEdit, rejectPinEdit } from '../../services/pinEdits'
-import { can } from '../../services/permissions'
+import { canAnywhere, canIn } from '../../services/permissions'
 import { isPinKind } from '../../services/pinKinds'
 import { canonicalPlace, placeLabel, type Place } from '../../services/pinPlace'
 import { getPins } from '../../services/pinService'
@@ -48,11 +48,23 @@ function RequestReview({
   onReject: () => void
 }) {
   const { t } = useTranslation('admin')
-  // Publishing creates the pin, which takes `pins.write` besides reviewing. A change only does with a new photo.
+  const auth = useAuth()
   const edit = Boolean(request.pin_id)
-  const canPublish = can(useAuth(), 'pins.write') || (edit && !request.image_path)
   const [place, setPlace] = useState<Place>(request)
   const [attrs, setAttrs] = useState({ kind: request.kind ?? '', languages: request.languages })
+  // Publishing creates the pin, which takes `pins.write` besides reviewing. A change only does with a new photo.
+  const needsWrite = (!edit || !!request.image_path) && !canAnywhere(auth, 'pins.write')
+  // Through zones: a new pin takes writing where it will be; a change, approving where it is and where it goes.
+  const permission = edit ? 'pins.approve' : 'pins.write'
+  const target = {
+    country: place.country,
+    code: (place.country === request.country ? request.country_code : null) ?? countryCode(place.country),
+  }
+  const current = known.find((p) => p.id === request.pin_id)
+  const countries = [...(current ? [{ country: current.country, code: current.country_code }] : []), target]
+  const outside =
+    !needsWrite && isValidCountry(place.country, request.country) ? countries.find((c) => !canIn(auth, permission, c.code)) : undefined
+  const canPublish = !needsWrite && !outside
   return (
     <div className="mt-3 space-y-3">
       <PlaceFields
@@ -82,7 +94,12 @@ function RequestReview({
         </button>
         <ConfirmButton label={t('requests.reject')} confirmLabel={t('requests.yesReject')} disabled={busy !== null} onConfirm={onReject} />
       </div>
-      {!canPublish && <p className="text-xs text-stone-500">{t('requests.needsWrite')}</p>}
+      {needsWrite && <p className="text-xs text-stone-500">{t('requests.needsWrite')}</p>}
+      {outside && (
+        <p className="text-xs text-stone-500">
+          {outside.country ? t('requests.outsideZones', { country: outside.country }) : t('requests.noCountryZone')}
+        </p>
+      )}
     </div>
   )
 }

@@ -130,7 +130,9 @@
     "photoNew": "Foto nueva (a la izquierda)",
     "photoRemoved": "Se quita la foto",
     "empty": "—",
-    "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins»."
+    "needsWrite": "Para aprobar también necesitas el permiso «Gestionar pins».",
+    "outsideZones": "{{country}} está fuera de tus zonas: lo aprueba un administrador de esa zona.",
+    "noCountryZone": "El pin actual no tiene país: lo aprueba un administrador global."
   },
   "pins": {
     "label": "Pines",
@@ -496,7 +498,9 @@
     "reviewAria": "Revisar la ficha de {{name}}",
     "back": "Volver a validaciones",
     "first": "Nueva",
-    "again": "Revalidar"
+    "again": "Revalidar",
+    "byPin": "Te toca por su pin en {{country}}",
+    "byHome": "Te toca por su país de origen: {{country}}"
   },
   "profilePins": {
     "label": "Solicitudes de pines de ficha",
