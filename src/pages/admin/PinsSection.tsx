@@ -1,5 +1,5 @@
 import type { LatLngTuple } from 'leaflet'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import AdminPinsMap from '../../components/AdminPinsMap'
 import Combobox from '../../components/Combobox'
@@ -63,7 +63,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
   const [countryText, setCountryText] = useState('')
   const [region, setRegion] = useState(ALL)
   const [editing, setEditing] = useState<Pin | null>(null)
-  const { users, nameOf } = useUserDirectory()
+  const { users, nameOf, fullNameOf } = useUserDirectory()
   const [contacts, setContacts] = useState<Map<string, string>>(new Map())
   const [busy, setBusy] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -121,13 +121,21 @@ function PinList({ away, onOpenProfile }: ListProps) {
   }, [selectedId, page])
 
   const all = pins ?? NO_PINS
+  /** A profile pin is titled with a first name: here its person goes by the full one. */
+  const titleOf = useCallback(
+    (pin: Pin) => {
+      const profile = profiles.get(pin.id)
+      return (profile && fullNameOf(profile.userId)) || pin.title
+    },
+    [profiles, fullNameOf],
+  )
   // The same filters decide the list and the pins on the map.
   const filtered = useMemo(() => {
     const byCountry = country === ALL ? all : all.filter((p) => (country === NO_COUNTRY ? !p.country : p.country === country))
     const inCountry = country !== ALL && country !== NO_COUNTRY
     const byRegion = region === ALL || !inCountry ? byCountry : byCountry.filter((p) => (region === NO_REGION ? !p.region : p.region === region))
-    return query.trim() ? byRegion.filter((p) => matches(`${p.title} ${p.description} ${placeLabel(p)}`, query)) : byRegion
-  }, [all, country, region, query])
+    return query.trim() ? byRegion.filter((p) => matches(`${titleOf(p)} ${p.description} ${placeLabel(p)}`, query)) : byRegion
+  }, [all, country, region, query, titleOf])
   const mapPins = useMemo(
     () => filtered.map((p) => ({ id: p.id, position: exact.get(p.id) ?? ([p.lat, p.lng] as LatLngTuple) })),
     [filtered, exact],
@@ -292,12 +300,12 @@ function PinList({ away, onOpenProfile }: ListProps) {
                     <button
                       type="button"
                       title={t('pins.seeOnMap')}
-                      aria-label={t('pins.seeOnMapAria', { title: pin.title })}
+                      aria-label={t('pins.seeOnMapAria', { title: titleOf(pin) })}
                       aria-pressed={selected}
                       onClick={() => setSelectedId(pin.id)}
                       className="max-w-full truncate text-left hover:underline focus-visible:outline-2 focus-visible:outline-brand-sage"
                     >
-                      {pin.title}
+                      {titleOf(pin)}
                     </button>
                   </h3>
                   {profile && (
@@ -338,7 +346,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
                       {href && (
                         <a
                           href={href}
-                          aria-label={t('pins.seeProfileAria', { title: pin.title })}
+                          aria-label={t('pins.seeProfileAria', { title: titleOf(pin) })}
                           onClick={() => {
                             setSelectedId(pin.id)
                             onOpenProfile(pin.id)

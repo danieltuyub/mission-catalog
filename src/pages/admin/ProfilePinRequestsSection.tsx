@@ -77,7 +77,7 @@ function PendingDetail({ request, busy, onReview }: { request: ProfilePinRequest
 export default function ProfilePinRequestsSection({ onPending }: { onPending?: (pending: number) => void }) {
   const { t } = useTranslation('admin')
   const { userId } = useAuth()
-  const { users } = useUserDirectory()
+  const { fullNameOf } = useUserDirectory()
   const [filter, setFilter] = useState<'pending' | 'reviewed'>('pending')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ requests: ProfilePinRequest[]; total: number; pending: number; reviewed: number } | null>(null)
@@ -127,10 +127,7 @@ export default function ProfilePinRequestsSection({ onPending }: { onPending?: (
 
   const { requests, total, pending, reviewed } = data
   /** The full name; the pin's title (their first name) while it is not known. */
-  const heading = (r: ProfilePinRequest) => {
-    const person = users.find((u) => u.id === r.userId)
-    return (person && `${person.firstName} ${person.lastName}`.trim()) || r.title
-  }
+  const heading = (r: ProfilePinRequest) => fullNameOf(r.userId) || r.title
   const totalPages = Math.max(Math.ceil(total / PROFILE_PIN_PAGE_SIZE), 1)
 
   return (

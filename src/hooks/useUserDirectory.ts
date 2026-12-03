@@ -31,9 +31,12 @@ export function useUserDirectory(enabled = true) {
   const everyone = LISTS_EVERYONE.some((p) => can(auth, p))
   const loaded = result !== null
   const users = result ?? NOBODY
-  const { labelOf, nameOf } = useMemo(() => {
+  const { labelOf, nameOf, fullNameOf } = useMemo(() => {
     const names = new Map(users.map((u) => [u.id, userLabel(u) || i18n.t('user.unnamed')]))
+    const full = new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`.trim()]))
     return {
+      /** First and last name only; empty while loading or without one. */
+      fullNameOf: (id: string) => full.get(id) ?? '',
       /** The name of a listed user; undefined for anyone else. */
       labelOf: (id: string) => names.get(id),
       /** Empty until the list is read. Only a list of everyone can tell that an account is gone. */
@@ -45,5 +48,5 @@ export function useUserDirectory(enabled = true) {
     }
   }, [users, loaded, everyone])
 
-  return { users, labelOf, nameOf }
+  return { users, labelOf, nameOf, fullNameOf }
 }

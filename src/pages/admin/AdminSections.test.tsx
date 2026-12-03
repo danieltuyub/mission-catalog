@@ -687,10 +687,10 @@ describe('PinsSection', () => {
     svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
     svc.deleteProfilePin.mockResolvedValue(undefined)
     render(<PinsSection />)
-    const item = (await screen.findByText('Ana')).closest('li')!
+    const item = (await screen.findByText('Ana Paz')).closest('li')!
     expect(within(item).getByText('Pin de ficha')).toBeInTheDocument()
     expect(within(item).getByText('Oculto')).toBeInTheDocument()
-    expect(within(item).getByRole('link', { name: 'Ver la ficha de Ana' })).toHaveAttribute('href', '#/admin/pines/u1')
+    expect(within(item).getByRole('link', { name: 'Ver la ficha de Ana Paz' })).toHaveAttribute('href', '#/admin/pines/u1')
     expect(screen.getAllByRole('link', { name: /Ver la ficha/ })).toHaveLength(1)
     expect(within(item).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1)
@@ -698,7 +698,17 @@ describe('PinsSection', () => {
     await userEvent.click(within(item).getByRole('button', { name: 'Sí, eliminar' }))
     expect(svc.deleteProfilePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'k9' }))
     expect(svc.deletePin).not.toHaveBeenCalled()
-    await vi.waitFor(() => expect(screen.queryByText('Ana')).not.toBeInTheDocument())
+    await vi.waitFor(() => expect(screen.queryByText('Ana Paz')).not.toBeInTheDocument())
+  })
+
+  it('names the person of a profile pin in full, and finds them by their last name', async () => {
+    svc.getPins.mockResolvedValue([])
+    svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: true, pin: { ...pin, title: 'Yaren' } }])
+    svc.listUserDirectory.mockResolvedValue([{ id: 'u1', email: '', firstName: 'Yaren', lastName: 'Patraca', createsProjects: false }])
+    render(<PinsSection />)
+    expect(await screen.findByRole('button', { name: 'Yaren Patraca: ver en el mapa' })).toHaveTextContent('Yaren Patraca')
+    await userEvent.type(screen.getByRole('searchbox'), 'patraca')
+    expect(screen.getByRole('link', { name: 'Ver la ficha de Yaren Patraca' })).toBeInTheDocument()
   })
 
   it('opens a profile over the list, and comes back to it with that pin selected', async () => {
@@ -706,13 +716,13 @@ describe('PinsSection', () => {
     svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: true, pin }])
     window.location.hash = '#/admin/pines'
     render(<PinsSection />)
-    await userEvent.click(await screen.findByRole('link', { name: 'Ver la ficha de Pozo' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Ver la ficha de Ana Paz' }))
     expect(await screen.findByText('ficha u1')).toBeInTheDocument()
     const back = screen.getByRole('link', { name: 'Volver a pines' })
     expect(back).toHaveAttribute('href', '#/admin/pines')
     await userEvent.click(back)
     await vi.waitFor(() => expect(screen.queryByText('ficha u1')).not.toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'Pozo: ver en el mapa' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Ana Paz: ver en el mapa' })).toHaveAttribute('aria-pressed', 'true')
     // Read again: the profile may have changed what the pin shows.
     expect(svc.getPins).toHaveBeenCalledTimes(2)
   })
