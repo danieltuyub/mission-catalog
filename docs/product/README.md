@@ -12,6 +12,7 @@ Acuerdos de funcionamiento: cómo se comporta la aplicación y por qué. El deta
 
 | Documento | Estado |
 | --- | --- |
+| [Panel de mensajes anclado](messages-dock.md) | disponible |
 | [Ficha de usuario](profile-sheet.md) | disponible |
 | [Skills de proyecto y postulaciones](project-applications.md) | acordado |
 | [Menú de usuario](user-menu.md) | disponible |

@@ -12,6 +12,11 @@
     "postulaciones": "Applications"
   },
   "unreadBadge": "{{count}} unread",
+  "dock": {
+    "with": "Messages with {{name}}",
+    "openPage": "Open in Messages",
+    "minimize": "Minimize messages"
+  },
   "messages": {
     "direct": "Direct conversation",
     "none": "No messages yet.",

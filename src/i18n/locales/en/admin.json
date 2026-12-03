@@ -433,7 +433,6 @@
   },
   "chat": {
     "open": "Messages",
-    "label": "Messages with {{name}}",
     "about": "Asks for the role {{role}}",
     "close": "Close messages",
     "unread": "{{count}} unread"

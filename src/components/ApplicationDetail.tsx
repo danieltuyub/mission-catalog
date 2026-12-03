@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { useChatDock } from '../hooks/useChatDock'
 import { useLoad } from '../hooks/useLoad'
 import { currentLanguage, tError } from '../i18n'
 import { card, dateFormat, ghostButton, inputClass, primaryButton } from '../pages/admin/styles'
 import { Empty, LoadError, Loading } from '../pages/admin/ui'
 import { getApplication, isActive, MAX_DECISION_NOTE, reviewApplication, startApplicationReview, type ApplicationDetails, type ApplicationStatus } from '../services/applications'
+import { chatKey, onChatActivity, openChat } from '../services/chatDock'
 import { projectUrl } from '../services/editOrigin'
 import { getProjectThread, type ProjectThread } from '../services/messages'
 import { can } from '../services/permissions'
 import { getSkillChoices } from '../services/profileDetails'
 import { getProjectSkillChoices } from '../services/projectSkills'
 import { subscribeToMessages } from '../services/unreadMessages'
-import MessagePanel from '../pages/admin/MessagePanel'
 import { APPLICATION_CHIP } from './applicationStatus'
 import BackLink from './BackLink'
 import ProfileCards from './profile/ProfileCards'
@@ -52,8 +53,8 @@ function Match({ projectId, userId }: { projectId: string; userId: string }) {
 }
 
 /**
- * The conversation with the applicant about the project: its last message in sight, the whole of it in a panel
- * beside the application. `open` and `onOpen` belong to the detail, which gives the panel its place.
+ * The conversation with the applicant about the project: its last message in sight here, the whole of it in the
+ * panel at the bottom of the site.
  */
 function useThread(application: ApplicationDetails | null | undefined) {
   const { userId } = useAuth()
@@ -75,6 +76,8 @@ function useThread(application: ApplicationDetails | null | undefined) {
     }
   }, [userId, otherId, projectId, version])
 
+  useEffect(() => onChatActivity(reload), [reload])
+
   // Answers that arrive while it is on screen.
   useEffect(() => (userId ? subscribeToMessages(userId, reload) : undefined), [userId, reload])
 
@@ -85,18 +88,24 @@ function useThread(application: ApplicationDetails | null | undefined) {
 function Contact({
   application,
   conversation,
-  open,
-  onOpen,
 }: {
   application: ApplicationDetails
   conversation: ReturnType<typeof useThread>
-  open: boolean
-  onOpen: () => void
 }) {
   const { t } = useTranslation('project')
   const auth = useAuth()
   const { phone, email } = application.contact ?? { phone: '', email: '' }
   const { thread, error, reload } = conversation
+  const chat = useChatDock()
+  const who = { otherId: application.userId, projectId: application.projectId, pinId: null }
+  const open = chat.open && !!chat.target && chatKey(chat.target) === chatKey(who)
+  const talk = () =>
+    openChat({
+      ...who,
+      conversationId: thread?.id ?? null,
+      name: application.applicantName || t('view.noName', { ns: 'profile' }),
+      about: application.projectName ?? '',
+    })
 
   return (
     <div className={`${card} space-y-3 text-sm`}>
@@ -142,7 +151,7 @@ function Contact({
       )}
       {can(auth, 'messages.send') && (
         // Until it is known whether there is a conversation, there is nothing to open.
-        <button type="button" onClick={onOpen} disabled={thread === undefined} aria-expanded={open} className={ghostButton}>
+        <button type="button" onClick={talk} disabled={thread === undefined} aria-expanded={open} className={ghostButton}>
           {t(thread ? 'review.openThread' : 'review.message')}
         </button>
       )}
@@ -265,16 +274,11 @@ export default function ApplicationDetail({ applicationId, back }: { application
   }, [])
 
   const a = result?.data
-  const { userId } = useAuth()
   const conversation = useThread(a && isActive(a.status) ? a : null)
-  const [chatting, setChatting] = useState(false)
-  const draft = useRef('')
-  const closeChat = useCallback(() => setChatting(false), [])
   const name = a?.applicantName || t('view.noName', { ns: 'profile' })
 
   return (
-    <section aria-label={a ? t('review.title', { name }) : t('review.loadingTitle')} className="flex items-start gap-4">
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+    <section aria-label={a ? t('review.title', { name }) : t('review.loadingTitle')} className="flex flex-col items-start gap-4">
       <BackLink href={back}>{t('review.back')}</BackLink>
       {!result ? (
         <Loading />
@@ -309,7 +313,7 @@ export default function ApplicationDetail({ applicationId, back }: { application
           {isActive(a.status) && (
             <>
               <Match projectId={a.projectId} userId={a.userId} />
-              <Contact application={a} conversation={conversation} open={chatting} onOpen={() => setChatting(true)} />
+              <Contact application={a} conversation={conversation} />
             </>
           )}
           {a.status !== 'withdrawn' && (
@@ -329,22 +333,6 @@ export default function ApplicationDetail({ applicationId, back }: { application
             <p className="text-sm text-stone-500">{t('review.sheetClosed')}</p>
           )}
         </div>
-      )}
-      </div>
-      {chatting && a && isActive(a.status) && userId && conversation.thread !== undefined && (
-        <MessagePanel
-          otherId={a.userId}
-          projectId={a.projectId}
-          name={name}
-          about={a.projectName ?? ''}
-          conversationId={conversation.thread?.id ?? null}
-          userId={userId}
-          initialDraft={draft.current}
-          onDraft={(next) => (draft.current = next)}
-          onChanged={conversation.reload}
-          onSent={conversation.reload}
-          onClose={closeChat}
-        />
       )}
     </section>
   )

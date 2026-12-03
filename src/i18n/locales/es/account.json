@@ -12,6 +12,11 @@
     "postulaciones": "Postulaciones"
   },
   "unreadBadge": "{{count}} sin leer",
+  "dock": {
+    "with": "Mensajes con {{name}}",
+    "openPage": "Abrir en Mensajes",
+    "minimize": "Minimizar mensajes"
+  },
   "messages": {
     "direct": "Conversación directa",
     "none": "Aún no hay mensajes.",

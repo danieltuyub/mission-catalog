@@ -89,7 +89,7 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 ### Contacto
 
 - Mensajería interna ligada al proyecto, más el teléfono y email que se hayan dejado.
-- La solicitud muestra el último mensaje y cuántos hay sin leer; la conversación se abre en un panel junto a ella.
+- La solicitud muestra el último mensaje y cuántos hay sin leer; la conversación se abre en el [panel de mensajes](messages-dock.md).
   Cada quien ve solo sus propias conversaciones.
 - Quien revisa puede iniciar la conversación mientras la solicitud esté pendiente, en revisión o aprobada; después solo
   responder.
@@ -120,3 +120,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: la ficha de una solicitud ya no avisa que es de solo lectura.
 - 2026-12-03: estado «en revisión».
 - 2026-12-03: la ficha de una solicitud ya no repite la ubicación.
+- 2026-12-03: la conversación de una solicitud se abre en el panel de mensajes anclado.

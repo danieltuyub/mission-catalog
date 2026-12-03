@@ -17,13 +17,14 @@ vi.mock('../../services/userDirectory', () => ({
   listUserDirectory: vi.fn(async () => [{ id: 'u1', firstName: 'Ana', lastName: 'Paz', email: '', createsProjects: false }]),
 }))
 
-const chat = vi.hoisted(() => ({ listDirectThreads: vi.fn(), listThread: vi.fn(), sendReply: vi.fn(), markConversationRead: vi.fn() }))
+const chat = vi.hoisted(() => ({ listConversations: vi.fn(), listDirectThreads: vi.fn(), listThread: vi.fn(), sendReply: vi.fn(), markConversationRead: vi.fn() }))
 vi.mock('../../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/messages')>()),
   ...chat,
 }))
-vi.mock('../../services/unreadMessages', () => ({ subscribeToMessages: () => () => {} }))
+vi.mock('../../services/unreadMessages', () => ({ countUnreadMessages: async () => 0, subscribeToMessages: () => () => {} }))
 
+import ChatDock from '../../components/ChatDock'
 import { getAuthSnapshot } from '../../services/authService'
 import { ADMIN, SIGNED_OUT } from '../../test/auth'
 import RoleRequestsSection from './RoleRequestsSection'
@@ -34,6 +35,7 @@ beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
   svc.listRoleRequestsPage.mockReset().mockResolvedValue({ requests: [request('u1')], total: 1 })
   svc.reviewRoleRequest.mockReset().mockResolvedValue(undefined)
+  chat.listConversations.mockReset().mockResolvedValue([])
   chat.listDirectThreads.mockReset().mockResolvedValue(new Map())
   chat.listThread.mockReset().mockResolvedValue([])
   chat.markConversationRead.mockReset().mockResolvedValue(undefined)
@@ -65,8 +67,16 @@ describe('RoleRequestsSection', () => {
     expect(onOpenProfile).toHaveBeenCalledOnce()
   })
 
-  it('writes to the requester from a panel that stays open, and keeps the draft', async () => {
-    render(<RoleRequestsSection />)
+  const withDock = () =>
+    render(
+      <>
+        <RoleRequestsSection />
+        <ChatDock />
+      </>,
+    )
+
+  it('writes to the requester from the panel at the bottom, and keeps the draft', async () => {
+    withDock()
     await userEvent.click(await screen.findByRole('button', { name: 'Mensajes' }))
     const panel = () => within(screen.getByRole('complementary', { name: 'Mensajes con Ana Paz' }))
     expect(panel().getByText('Aún no hay mensajes.')).toBeInTheDocument()
@@ -80,14 +90,14 @@ describe('RoleRequestsSection', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Mensajes' }))
     expect(panel().getByLabelText('Mensaje')).toHaveValue('borrador')
-    await userEvent.click(panel().getByRole('button', { name: 'Cerrar mensajes' }))
+    await userEvent.click(panel().getByRole('button', { name: 'Minimizar mensajes' }))
     expect(screen.getByRole('button', { name: 'Mensajes' })).toHaveFocus()
   })
 
   it('shows the history and what is unread', async () => {
     chat.listDirectThreads.mockResolvedValue(new Map([['u1', { id: 'c1', unread: 2 }]]))
     chat.listThread.mockResolvedValue([{ id: 'm0', conversation_id: 'c1', sender_id: 'u1', recipient_id: 'admin-1', read_at: null, body: 'Hola', created_at: '2026-11-20T10:00:00Z' }])
-    render(<RoleRequestsSection />)
+    withDock()
     expect(await screen.findByLabelText('2 sin leer')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /^Mensajes/ }))
     expect(await screen.findByText('Hola')).toBeInTheDocument()
