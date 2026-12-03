@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyToProject, listMyApplications, withdrawApplication, type MyApplication } from '../services/applications'
+import { applyToProject, getLastContact, listMyApplications, withdrawApplication, type MyApplication } from '../services/applications'
 import ProjectApplication from './ProjectApplication'
 
 const application = (over: Partial<MyApplication> = {}): MyApplication => ({
@@ -30,6 +30,20 @@ describe('ProjectApplication', () => {
     await userEvent.click(screen.getByRole('checkbox'))
     await press('Enviar solicitud')
     expect(applyToProject).toHaveBeenCalledWith('p1', { message: 'Quiero ayudar', phone: '', email: '' })
+  })
+
+  it('starts from the contact of the latest application, which can be changed', async () => {
+    vi.mocked(getLastContact).mockResolvedValueOnce({ phone: '555 1', email: 'ana@example.invalid' })
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Quiero participar' }))
+    expect(await screen.findByDisplayValue('555 1')).toBeInTheDocument()
+    expect(screen.getByText('Usamos el contacto de tu última postulación.')).toBeInTheDocument()
+    expect(getLastContact).toHaveBeenCalledWith('sub-1')
+    await userEvent.clear(screen.getByLabelText('Email (opcional)'))
+    await userEvent.type(screen.getByLabelText('Preséntate *'), 'Hola')
+    await userEvent.click(screen.getByRole('checkbox'))
+    await press('Enviar solicitud')
+    expect(applyToProject).toHaveBeenCalledWith('p1', { message: 'Hola', phone: '555 1', email: '' })
   })
 
   it('shows a waiting application and withdraws it after confirming', async () => {

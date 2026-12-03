@@ -105,16 +105,19 @@
     "note": "Nota: {{text}}",
     "status": {
       "pending": "Pendiente",
+      "in_review": "En revisión",
       "approved": "Aprobada",
       "rejected": "Denegada",
       "withdrawn": "Retirada"
     },
     "state": {
       "pending": "Tu solicitud está esperando revisión.",
+      "in_review": "Tu solicitud está en revisión.",
       "approved": "Tu solicitud fue aprobada.",
       "rejected": "Tu solicitud no fue aprobada.",
       "withdrawn": "Retiraste tu solicitud."
-    }
+    },
+    "prefilled": "Usamos el contacto de tu última postulación."
   },
   "review": {
     "title": "Solicitud de {{name}}",
@@ -128,9 +131,12 @@
     "contact": "Contacto",
     "noContact": "No dejó teléfono ni email.",
     "message": "Enviar mensaje",
-    "messageSent": "Mensaje enviado",
+    "lastMessage": "Último mensaje",
+    "unread": "{{count}} sin leer",
+    "openThread": "Abrir conversación",
     "note": "Nota o motivo",
     "noteHint": "La verá quien postuló. Para denegar, el motivo es obligatorio.",
+    "start": "Marcar en revisión",
     "approve": "Aprobar",
     "reject": "Denegar",
     "history": "Historial",

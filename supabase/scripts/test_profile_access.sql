@@ -172,6 +172,8 @@ select pg_temp.fails($q$ insert into public.profile_backers (kind, name, phone) 
 delete from public.profile_backers where name = 'Respaldo 5';
 select pg_temp.fails($q$ insert into public.profile_backers (kind, name) values ('person', 'Sin contacto') $q$, 'check constraint');
 insert into public.profile_backers (kind, name, email) values ('church', 'Iglesia', 'a@example.invalid');
+insert into public.profile_senders (kind, name, phone) values ('church', 'Envía', '555');
+select pg_temp.fails($q$ insert into public.profile_senders (kind, name, phone) values ('church', 'Otra', '555') $q$, 'duplicate key');
 select public.set_user_skills(pg_temp.u(1), 'spiritual', array[pg_temp.skill('Teaching'), pg_temp.skill('Preaching')]);
 select public.set_user_skills(pg_temp.u(1), 'manual', array[pg_temp.skill('Electrical work')]);
 select public.set_user_trainings(pg_temp.u(1), array(select id from public.trainings where name = 'CFTN'));
@@ -206,6 +208,7 @@ select pg_temp.ok(
 );
 select pg_temp.ok(pg_temp.touched($q$ update public.profile_details set testimony = 'x' where user_id = pg_temp.u(1) $q$) = 0, 'others edit nothing');
 select pg_temp.fails($q$ insert into public.profile_backers (user_id, kind, name, phone) values (pg_temp.u(5), 'person', 'x', '1') $q$, 'row-level security');
+select pg_temp.fails($q$ insert into public.profile_senders (user_id, kind, name, phone) values (pg_temp.u(5), 'person', 'x', '1') $q$, 'row-level security');
 select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), '{}') $q$, 'forbidden');
 select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), '{}', '{}') $q$, 'forbidden');
 select pg_temp.fails($q$ select public.set_user_trainings(pg_temp.u(1), '{}', '{}', '{}') $q$, 'forbidden');
@@ -985,6 +988,8 @@ create function pg_temp.apply(consent boolean default true, message text default
 as $$ select public.apply_to_project(pg_temp.kept('apply_to')::uuid, message, '555 1', 'qa@example.invalid', consent) $$;
 create function pg_temp.review(k text, approve boolean, note text, expected text) returns void language sql
 as $$ select public.review_application(pg_temp.kept(k)::uuid, approve, note, expected) $$;
+create function pg_temp.start(k text) returns void language sql
+as $$ select public.start_application_review(pg_temp.kept(k)::uuid) $$;
 create function pg_temp.sheet(uid uuid) returns boolean language sql
 as $$ select exists (select 1 from public.profile_details where user_id = uid) $$;
 create function pg_temp.write_to(uid uuid) returns void language sql
@@ -1097,6 +1102,19 @@ select pg_temp.act_as(pg_temp.u(9));
 select pg_temp.review('third_application', false, 'No', 'pending');
 select pg_temp.fails($q$ select pg_temp.write_to(pg_temp.u(15)) $q$, 'row-level security');
 select pg_temp.write_to(pg_temp.u(14));
+
+-- Taking one into review: only from pending, and it stays active.
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.keep('reviewing_application', pg_temp.apply()::text);
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.start('reviewing_application');
+select pg_temp.fails($q$ select pg_temp.start('reviewing_application') $q$, 'stale');
+select pg_temp.ok(pg_temp.sheet(pg_temp.u(14)), 'the sheet stays open while in review');
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'already_applied');
+select pg_temp.fails($q$ select pg_temp.start('reviewing_application') $q$, 'forbidden');
+select pg_temp.act_as(pg_temp.u(9));
+select pg_temp.review('reviewing_application', false, 'No', 'in_review');
 
 -- Nobody reviews their own, whatever they may edit.
 select pg_temp.act_as(pg_temp.u(4));

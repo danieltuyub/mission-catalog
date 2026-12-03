@@ -19,7 +19,11 @@
     "myspace": "My space",
     "signOut": "Sign out",
     "signedOut": "Signed out",
-    "signOutFailed": "Could not sign out. Please try again."
+    "signOutFailed": "Could not sign out. Please try again.",
+    "decisions_one": "{{count}} new answer",
+    "decisions_other": "{{count}} new answers",
+    "pending_one": "{{count}} pending in administration",
+    "pending_other": "{{count}} pending in administration"
   },
   "footer": {
     "label": "Footer",

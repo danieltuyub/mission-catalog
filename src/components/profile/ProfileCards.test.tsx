@@ -14,6 +14,10 @@ const svc = vi.hoisted(() => ({
   addBacker: vi.fn(),
   updateBacker: vi.fn(),
   deleteBacker: vi.fn(),
+  getSender: vi.fn(),
+  addSender: vi.fn(),
+  updateSender: vi.fn(),
+  deleteSender: vi.fn(),
   getVerificationStates: vi.fn(),
   getContentDates: vi.fn(),
   verifyProfile: vi.fn(),
@@ -62,6 +66,7 @@ beforeEach(() => {
   svc.getSkillChoices.mockResolvedValue({ catalog: SKILLS, selected: [] })
   svc.getTrainingChoices.mockResolvedValue({ catalog: [{ id: 't1', name: 'CFTN', active: true }], selected: [], years: {}, places: {} })
   svc.listBackers.mockResolvedValue([])
+  svc.getSender.mockResolvedValue(null)
   svc.getVerificationStates.mockResolvedValue({ testimony: 'none', spiritual_skills: 'none' })
   svc.getContentDates.mockResolvedValue(DATES)
   Object.values(pinSvc).forEach((f) => f.mockReset().mockResolvedValue(undefined))
@@ -86,15 +91,23 @@ const edit = async (name: string) => {
 const save = (form: ReturnType<typeof within>) => userEvent.click(form.getByRole('button', { name: 'Guardar' }))
 
 describe('ProfileCards', () => {
-  it('shows only the declared residence to who reviews an application, in a sheet just to be read', async () => {
+  it('has no location card in a sheet just to be read', async () => {
+    render(<ProfileCards userId="u1" viewOnly />)
+    expect(await screen.findByText('Antes')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Ubicación actual' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Editar/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Solo lectura/)).not.toBeInTheDocument()
+    expect(pinSvc.canReadProfilePin).not.toHaveBeenCalled()
+    expect(svc.canEditProfile).not.toHaveBeenCalled()
+  })
+
+  it('shows only the declared residence to who may not see the pin', async () => {
+    svc.canEditProfile.mockResolvedValue(false)
     pinSvc.canReadProfilePin.mockResolvedValue(false)
     svc.getProfileDetails.mockResolvedValue({ household: 'person', testimony: 'Antes', homeCountry: 'España', homeDescription: 'Cerca del mar' })
-    render(<ProfileCards userId="u1" viewOnly />)
+    render(<ProfileCards userId="u1" />)
     expect(await screen.findByText('Cerca del mar')).toBeInTheDocument()
-    expect(screen.queryByText('Aún no hay un pin publicado.')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Editar/ })).not.toBeInTheDocument()
     expect(pinSvc.getProfileLocation).not.toHaveBeenCalled()
-    expect(svc.canEditProfile).not.toHaveBeenCalled()
   })
 
   it('saves only what changed in the testimony card', async () => {
@@ -274,6 +287,17 @@ describe('ProfileCards', () => {
     expect(within(region).queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('adds who sends the person', async () => {
+    render(<ProfileCards userId="u1" />)
+    await open('Quién envía')
+    const form = await card('Quién te envía')
+    await userEvent.type(form.getByRole('textbox', { name: 'Nombre' }), 'Casa')
+    await userEvent.type(form.getByRole('textbox', { name: 'Persona de contacto' }), 'Luis')
+    await userEvent.type(form.getByRole('textbox', { name: 'Teléfono' }), '555')
+    await save(form)
+    expect(svc.addSender).toHaveBeenCalledWith('u1', { kind: 'church', name: 'Casa', contactName: 'Luis', phone: '555', email: '' })
+  })
+
   it('is read only for who may not edit', async () => {
     svc.canEditProfile.mockResolvedValue(false)
     svc.listBackers.mockResolvedValue([backer(1)])
@@ -392,11 +416,19 @@ describe('ProfileCards', () => {
     await waitFor(() => expect(region.getByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeChecked())
   })
 
+  it('describes a pin of someone else in the third person', async () => {
+    pinSvc.getProfileLocation.mockResolvedValue({ ...NO_PIN, authorized: true, visible: true })
+    render(<ProfileCards userId="u1" />)
+    expect(await screen.findByText('El pin está visible en el mapa.')).toBeInTheDocument()
+  })
+
   it('offers no pin request to who may only read', async () => {
     svc.canEditProfile.mockResolvedValue(false)
     render(<ProfileCards userId="u1" />)
     const region = await location()
-    expect(await region.findByRole('checkbox', { name: 'Aparecer en el mapa' })).toBeDisabled()
+    expect(await region.findByText('Aún no hay un pin publicado.')).toBeInTheDocument()
+    // Someone else's box is not shown to who cannot tick it.
+    expect(region.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(region.queryByRole('button')).not.toBeInTheDocument()
   })
 

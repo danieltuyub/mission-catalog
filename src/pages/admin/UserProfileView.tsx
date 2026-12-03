@@ -33,7 +33,7 @@ export default function UserProfileView({ userId, back }: Props) {
         <Empty>{t('view.notFound')}</Empty>
       ) : (
         <>
-          <h2 className="text-lg font-semibold text-brand-primary">{t('view.title', { name })}</h2>
+          <h2 className="text-base font-semibold text-brand-primary">{t('view.title', { name })}</h2>
           <div className="w-full">
             <ProfileCards userId={userId} />
           </div>

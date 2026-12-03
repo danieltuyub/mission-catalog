@@ -51,6 +51,7 @@
     "name": "Nombre",
     "phone": "Teléfono",
     "email": "Correo",
+    "contactName": "Persona de contacto",
     "nameRequired": "Escribe el nombre",
     "contactRequired": "Escribe un teléfono o un correo",
     "edit": "Editar",
@@ -66,6 +67,13 @@
     },
     "hintOther": "Contactos que pueden confirmar lo que dice esta ficha.",
     "noneOwn": "Aún no hay referencias. Agrega a alguien que pueda confirmar tu testimonio y habilidades."
+  },
+  "sender": {
+    "title": "Quién envía",
+    "form": "Quién te envía",
+    "none": "No se indicó quién envía.",
+    "noneOwn": "Opcional: la iglesia, ministerio o pastor que te envía.",
+    "remove": "Quitar quién envía"
   },
   "verification": {
     "title": "Estado de validación",
@@ -100,12 +108,14 @@
   "location": {
     "title": "Ubicación actual",
     "visible": "Tu pin está visible en el mapa.",
+    "visibleOther": "El pin está visible en el mapa.",
     "hidden": "Pin autorizado, pero oculto.",
     "none": "Aún no hay un pin publicado.",
     "pending": "Solicitud pendiente de autorización. Mientras tanto sigue lo anterior.",
     "rejected": "La última solicitud fue rechazada.",
     "show": "Aparecer en el mapa",
     "showHint": "El pin muestra tu nombre, el testimonio, la foto y las habilidades espirituales validadas. Se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
+    "showHintOther": "El pin muestra el nombre, el testimonio, la foto y las habilidades espirituales validadas. Se ve solo con esta casilla marcada, el testimonio validado y la autorización.",
     "formLabel": "Solicitar pin",
     "hint": "Toca el mapa para marcar dónde estás. El mapa público muestra una zona aproximada, no el punto exacto.",
     "invalidCountry": "Elige un país de la lista",

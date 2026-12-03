@@ -4,7 +4,7 @@ import { APPLICATION_CHIP } from '../../components/applicationStatus'
 import Pagination from '../../components/Pagination'
 import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
-import { listReceivedApplications } from '../../services/applications'
+import { isWaiting, listReceivedApplications } from '../../services/applications'
 import { card, dateFormat } from '../admin/styles'
 import { Empty, LoadError, Loading } from '../admin/ui'
 
@@ -22,7 +22,7 @@ export default function ReceivedApplications() {
   if (!state.data) return <Loading />
   if (state.data.length === 0) return <Empty>{t('applications.noneReceived')}</Empty>
 
-  const sorted = [...state.data].sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending'))
+  const sorted = [...state.data].sort((a, b) => Number(isWaiting(b.status)) - Number(isWaiting(a.status)))
   const totalPages = Math.ceil(sorted.length / RECEIVED_PAGE_SIZE)
   const shown = sorted.slice((page - 1) * RECEIVED_PAGE_SIZE, page * RECEIVED_PAGE_SIZE)
 

@@ -9,7 +9,7 @@ export const MAX_APPLICATION_MESSAGE = 1000
 export const MAX_APPLICATION_PHONE = 40
 export const MAX_APPLICATION_EMAIL = 200
 
-export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
+export type ApplicationStatus = 'pending' | 'in_review' | 'approved' | 'rejected' | 'withdrawn'
 
 export interface MyApplication {
   id: string
@@ -43,8 +43,12 @@ interface Row {
 
 const DECIDED = ['approved', 'rejected']
 
+/** Not decided yet. */
+const WAITING: ApplicationStatus[] = ['pending', 'in_review']
+export const isWaiting = (status: ApplicationStatus) => WAITING.includes(status)
+
 /** Can still be withdrawn, and stands in the way of applying again. */
-export const isActive = (status: ApplicationStatus) => status === 'pending' || status === 'approved'
+export const isActive = (status: ApplicationStatus) => isWaiting(status) || status === 'approved'
 
 const listeners = new Set<() => void>()
 /** Told when the count of unseen decisions may have changed. */
@@ -77,6 +81,23 @@ export async function listMyApplications(userId: string, projectId?: string): Pr
     createdAt: r.created_at,
     unseen: DECIDED.includes(r.status) && !r.decision_seen_at,
   }))
+}
+
+/**
+ * The phone and email of the user's latest application, to start the next one from; empty when there is none.
+ * Filtered by user: who reviews also reads other people's contacts.
+ */
+export async function getLastContact(userId: string): Promise<Pick<ApplicationInput, 'phone' | 'email'>> {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select('contact:project_application_contacts(phone, email)')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(tError('loadApplications'))
+  const contact = (data as unknown as { contact: { phone: string; email: string } | null } | null)?.contact
+  return { phone: contact?.phone ?? '', email: contact?.email ?? '' }
 }
 
 const REFUSALS = {
@@ -241,15 +262,21 @@ export async function reviewApplication(id: string, approve: boolean, note: stri
   throw new Error(tError(known ? known[1] : 'reviewFailed'))
 }
 
+/** Says someone is looking at a pending one. */
+export async function startApplicationReview(id: string): Promise<void> {
+  const { error } = await supabase.rpc('start_application_review', { application: id })
+  if (error) throw new Error(tError(error.message.includes('stale') ? 'applicationStale' : 'reviewFailed'))
+}
+
 /** The API returns at most this many rows per request (`max_rows`). */
 const BATCH = 1000
 
-/** Every application the caller may review, waiting or already answered, oldest first. For the panel. */
+/** Every application the caller may review, undecided (`pending`) or closed, oldest first. For the panel. */
 export async function listReviewableApplications(filter: 'pending' | 'history'): Promise<ReceivedApplication[]> {
   const rows: ReceivedRow[] = []
   for (let from = 0; ; from += BATCH) {
     const base = supabase.from(TABLE).select('id, project_id, applicant_name, status, created_at, project:projects(name)').eq(IN_REACH, true)
-    const { data, error } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
+    const { data, error } = await (filter === 'pending' ? base.in('status', WAITING) : base.not('status', 'in', `(${WAITING.join(',')})`))
       .order('created_at')
       .order('id')
       .range(from, from + BATCH - 1)

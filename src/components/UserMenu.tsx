@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isPrivateRoute } from '../hooks/useRoute'
+import { isPrivateRoute, type Route } from '../hooks/useRoute'
 import { signOut } from '../services/authService'
 import { fullName, initials } from '../services/displayName'
 import { showToast } from '../services/toast'
@@ -13,10 +13,14 @@ interface Props {
   loading: boolean
   /** Messages not read yet. */
   unread: number
-  /** Whoever can open the admin panel goes there; everyone else to their own space. */
-  isAdmin: boolean
-  /** On the account or admin pages: the avatar says so. */
-  active: boolean
+  /** Answers to one's applications not looked at yet. */
+  decisions: number
+  /** What waits in the admin panel. */
+  pending: number
+  /** Whoever can open the admin panel gets its link too, under their own space. */
+  hasAdmin: boolean
+  /** On the account or admin pages the avatar says so, and their link is marked. */
+  current: Route
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -27,12 +31,50 @@ const Icon = ({ d, className }: { d: string; className: string }) => (
   </svg>
 )
 
-export default function UserMenu({ email, firstName, lastName, loading, unread, isAdmin, active, open, onOpenChange }: Props) {
+const capped = (n: number) => (n > 9 ? '9+' : String(n))
+
+function MenuLink({ href, icon, label, current, badge, onClick }: {
+  href: string
+  icon: string
+  label: string
+  current: boolean
+  badge: { count: number; label: string }
+  onClick: () => void
+}) {
+  return (
+    <a
+      href={href}
+      onClick={onClick}
+      aria-current={current ? 'page' : undefined}
+      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-sage ${current ? 'bg-white/10 font-medium' : ''}`}
+    >
+      <Icon d={icon} className="size-4" />
+      {label}
+      {badge.count > 0 && (
+        <span
+          aria-label={badge.label}
+          className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-semibold leading-none text-white"
+        >
+          {capped(badge.count)}
+        </span>
+      )}
+    </a>
+  )
+}
+
+export default function UserMenu({ email, firstName, lastName, loading, unread, decisions, pending, hasAdmin, current, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const name = fullName(firstName, lastName)
   const letters = initials(firstName, lastName)
-  const unreadLabel = unread > 0 ? t('userMenu.unread', { count: unread }) : ''
-  const unreadText = unread > 9 ? '9+' : String(unread)
+  const mine = unread + decisions
+  const total = mine + (hasAdmin ? pending : 0)
+  const mineLabel = [unread > 0 && t('userMenu.unread', { count: unread }), decisions > 0 && t('userMenu.decisions', { count: decisions })]
+    .filter(Boolean)
+    .join(', ')
+  const pendingLabel = hasAdmin && pending > 0 ? t('userMenu.pending', { count: pending }) : ''
+  const totalLabel = [mineLabel, pendingLabel].filter(Boolean).join(', ')
+  const active = current === 'cuenta' || current === 'admin'
+  const close = () => onOpenChange(false)
   // The first name is required in "Mi cuenta", so an empty one means the profile is not filled in.
   // Not while loading: the names are not known yet.
   const root = useRef<HTMLDivElement>(null)
@@ -64,7 +106,7 @@ export default function UserMenu({ email, firstName, lastName, loading, unread, 
       <button
         ref={trigger}
         type="button"
-        aria-label={`${name ? t('userMenu.labelFor', { name }) : t('userMenu.label')}${unreadLabel ? `, ${unreadLabel}` : ''}`}
+        aria-label={`${name ? t('userMenu.labelFor', { name }) : t('userMenu.label')}${totalLabel ? `, ${totalLabel}` : ''}`}
         aria-expanded={open}
         aria-controls="user-menu"
         onClick={() => onOpenChange(!open)}
@@ -83,12 +125,12 @@ export default function UserMenu({ email, firstName, lastName, loading, unread, 
             <circle cx="12" cy="7" r="4" />
           </svg>
         )}
-        {unread > 0 && (
+        {total > 0 && (
           <span
             aria-hidden="true"
             className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-brand-primary"
           >
-            {unreadText}
+            {capped(total)}
           </span>
         )}
       </button>
@@ -129,29 +171,25 @@ export default function UserMenu({ email, firstName, lastName, loading, unread, 
           )}
         </div>
         <div role="separator" className="my-1 h-px bg-white/10" />
-        <a
-          href={isAdmin ? '#/admin' : '#/cuenta'}
-          onClick={() => onOpenChange(false)}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-sage"
-        >
-          <Icon
-            d={
-              isAdmin
-                ? 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'
-                : 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'
-            }
-            className="size-4"
+        {/* Straight to what is new, when something is. */}
+        <MenuLink
+          href={unread > 0 ? '#/cuenta/mensajes' : decisions > 0 ? '#/cuenta/postulaciones' : '#/cuenta'}
+          icon="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"
+          label={t('userMenu.myspace')}
+          current={current === 'cuenta'}
+          badge={{ count: mine, label: mineLabel }}
+          onClick={close}
+        />
+        {hasAdmin && (
+          <MenuLink
+            href="#/admin"
+            icon="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+            label={t('userMenu.admin')}
+            current={current === 'admin'}
+            badge={{ count: pending, label: pendingLabel }}
+            onClick={close}
           />
-          {isAdmin ? t('userMenu.admin') : t('userMenu.myspace')}
-          {unread > 0 && (
-            <span
-              aria-label={unreadLabel}
-              className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-semibold leading-none text-white"
-            >
-              {unreadText}
-            </span>
-          )}
-        </a>
+        )}
         <button
           type="button"
           onClick={async () => {

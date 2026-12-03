@@ -35,14 +35,17 @@ describe('ApplicationsAdminSection', () => {
     const north = within(await screen.findByRole('region', { name: 'Casa Norte' }))
     expect(north.getAllByRole('link').map((l) => l.textContent)).toEqual(['Ana', 'Caro'])
     expect(north.getByRole('link', { name: 'Ana' })).toHaveAttribute('href', '#/admin/postulaciones/a1')
+    expect(screen.getByRole('option', { name: 'Casa Norte (2)' })).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Proyecto' }), 'p2')
+    expect(screen.queryByRole('heading', { name: 'Casa Sur' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Casa Norte' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Beto' })).toBeInTheDocument()
   })
 
   it('shows the history apart', async () => {
     render(<ApplicationsAdminSection />)
-    await userEvent.click(screen.getByRole('button', { name: 'Historial' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Historial/ }))
     expect(await screen.findByText('Aún no hay postulaciones respondidas.')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 })

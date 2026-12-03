@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const db = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }))
 vi.mock('./supabaseClient', () => ({ supabase: db }))
 
-import { addBacker, canEditProfile, getVerificationStates, setUserSkills, updateProfileDetails } from './profileDetails'
+import { addBacker, addSender, canEditProfile, getVerificationStates, setUserSkills, updateProfileDetails } from './profileDetails'
 
 /** A query builder: every method chains, and awaiting it gives `result`. */
 function query(result: object) {
@@ -41,6 +41,13 @@ describe('profileDetails', () => {
     const builder = query({ error: null })
     await addBacker('u1', { kind: 'church', name: ' Casa ', phone: ' 123 ', email: ' ' })
     expect(builder.insert).toHaveBeenCalledWith({ user_id: 'u1', kind: 'church', name: 'Casa', phone: '123', email: '' })
+  })
+
+  it('trims a new sender, with its column names', async () => {
+    const builder = query({ error: null })
+    await addSender('u1', { kind: 'church', name: ' Casa ', contactName: ' Luis ', phone: ' 123 ', email: '' })
+    expect(db.from).toHaveBeenCalledWith('profile_senders')
+    expect(builder.insert).toHaveBeenCalledWith({ user_id: 'u1', kind: 'church', name: 'Casa', contact_name: 'Luis', phone: '123', email: '' })
   })
 
   it('explains the backer limit', async () => {

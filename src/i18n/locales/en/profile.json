@@ -51,6 +51,7 @@
     "name": "Name",
     "phone": "Phone",
     "email": "Email",
+    "contactName": "Contact person",
     "nameRequired": "Write the name",
     "contactRequired": "Write a phone or an email",
     "edit": "Edit",
@@ -66,6 +67,13 @@
     },
     "hintOther": "Contacts who can confirm what this profile says.",
     "noneOwn": "No references yet. Add someone who can confirm your testimony and skills."
+  },
+  "sender": {
+    "title": "Sent by",
+    "form": "Who sends you",
+    "none": "No sender stated.",
+    "noneOwn": "Optional: the church, ministry or pastor that sends you.",
+    "remove": "Remove sender"
   },
   "verification": {
     "title": "Verification status",
@@ -100,12 +108,14 @@
   "location": {
     "title": "Current location",
     "visible": "Your pin is visible on the map.",
+    "visibleOther": "The pin is visible on the map.",
     "hidden": "Pin authorized, but hidden.",
     "none": "No pin is published yet.",
     "pending": "Request waiting for authorization. Until then, the previous one stays.",
     "rejected": "The last request was rejected.",
     "show": "Show on the map",
     "showHint": "The pin shows your name, testimony, photo and verified spiritual skills. It is visible only with this box checked, a verified testimony and the authorization.",
+    "showHintOther": "The pin shows the name, testimony, photo and verified spiritual skills. It is visible only with this box checked, a verified testimony and the authorization.",
     "formLabel": "Request a pin",
     "hint": "Tap the map to mark where you are. The public map shows an approximate area, not the exact point.",
     "invalidCountry": "Choose a country from the list",

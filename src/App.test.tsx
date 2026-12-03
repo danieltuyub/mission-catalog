@@ -109,7 +109,8 @@ describe('App', () => {
       render(<App />)
       expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument()
       expect(window.location.hash).toBe('#/admin/inicio')
-      expect(screen.getByRole('link', { name: 'Mi espacio' })).toHaveAttribute('href', '#/cuenta')
+      // The panel's own link, besides the one in the user menu.
+      expect(within(screen.getByRole('main')).getByRole('link', { name: 'Mi espacio' })).toHaveAttribute('href', '#/cuenta')
     })
   })
 

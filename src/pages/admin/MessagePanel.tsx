@@ -7,6 +7,8 @@ interface Props {
   name: string
   /** What is being talked about, under the name. */
   about: string
+  /** Absent for a direct conversation. */
+  projectId?: string | null
   conversationId: string | null
   userId: string
   initialDraft: string
@@ -17,10 +19,10 @@ interface Props {
 }
 
 /**
- * The direct conversation with one person, beside the list that led to it (which stays usable) from `xl`,
+ * One conversation with one person, beside the list that led to it (which stays usable) from `xl`,
  * over it on smaller screens. Open until closed.
  */
-export default function MessagePanel({ otherId, name, about, onClose, ...thread }: Props) {
+export default function MessagePanel({ otherId, name, about, projectId = null, onClose, ...thread }: Props) {
   const { t } = useTranslation('admin')
   const label = t('chat.label', { name })
 
@@ -38,7 +40,7 @@ export default function MessagePanel({ otherId, name, about, onClose, ...thread 
       <MessageThread
         {...thread}
         autoFocus
-        to={{ otherId, projectId: null, pinId: null }}
+        to={{ otherId, projectId, pinId: null }}
         header={() => (
           <header className="flex items-start justify-between gap-3 border-b border-stone-100 px-4 py-3">
             <div className="min-w-0">

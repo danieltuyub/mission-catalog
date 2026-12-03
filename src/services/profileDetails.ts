@@ -75,6 +75,11 @@ export interface Backer extends BackerInput {
   id: string
 }
 
+/** Who sends the person: at most one per profile. */
+export interface SenderInput extends BackerInput {
+  contactName: string
+}
+
 export const SUBJECTS = ['testimony', 'spiritual_skills'] as const
 export type Subject = (typeof SUBJECTS)[number]
 /** `outdated`: it was verified once, and that verification no longer holds. */
@@ -226,6 +231,35 @@ export async function updateBacker(id: string, backer: BackerInput): Promise<voi
 
 export async function deleteBacker(id: string): Promise<void> {
   expectRow(await supabase.from('profile_backers').delete().eq('id', id).select('id'))
+}
+
+// --- Sender -----------------------------------------------------------------------------------
+
+const senderRow = ({ contactName, ...rest }: SenderInput) => ({ ...trimmed(rest), contact_name: contactName.trim() })
+
+export async function getSender(userId: string): Promise<SenderInput | null> {
+  const { data, error } = await supabase
+    .from('profile_senders')
+    .select('kind, name, contact_name, phone, email')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) throw loadError()
+  if (!data) return null
+  const { contact_name, ...rest } = data as BackerInput & { contact_name: string }
+  return { ...rest, contactName: contact_name }
+}
+
+export async function addSender(userId: string, sender: SenderInput): Promise<void> {
+  const { error } = await supabase.from('profile_senders').insert({ user_id: userId, ...senderRow(sender) })
+  if (error) throw writeError(error)
+}
+
+export async function updateSender(userId: string, sender: SenderInput): Promise<void> {
+  expectRow(await supabase.from('profile_senders').update(senderRow(sender)).eq('user_id', userId).select('user_id'))
+}
+
+export async function deleteSender(userId: string): Promise<void> {
+  expectRow(await supabase.from('profile_senders').delete().eq('user_id', userId).select('user_id'))
 }
 
 // --- Verifications ----------------------------------------------------------------------------

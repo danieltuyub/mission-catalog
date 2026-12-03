@@ -16,8 +16,11 @@ export const APPLICATIONS_PAGE_SIZE = 10
 
 type Filter = 'pending' | 'history'
 
-const loadPending = () => listReviewableApplications('pending')
-const loadHistory = async () => (await listReviewableApplications('history')).reverse()
+/** Both lists at once, for their counts; the history newest first. */
+async function loadBoth() {
+  const [pending, history] = await Promise.all([listReviewableApplications('pending'), listReviewableApplications('history')])
+  return { pending, history: history.reverse() }
+}
 
 /** Together by project, keeping the order: the project of the first one goes first. */
 function byProject(applications: ReceivedApplication[]) {
@@ -26,42 +29,70 @@ function byProject(applications: ReceivedApplication[]) {
   return [...groups.values()]
 }
 
-function List({ filter }: { filter: Filter }) {
+/** The bar with the status and the project, and under it the applications. */
+function Lists() {
   const { t } = useTranslation('admin')
   const { userId } = useAuth()
-  const state = useLoad(filter === 'pending' ? loadPending : loadHistory, userId ?? '')
+  const state = useLoad(loadBoth, userId ?? '')
+  const [filter, setFilter] = useState<Filter>('pending')
   const [project, setProject] = useState('')
   const [page, setPage] = useState(1)
 
   if (state.error) return <LoadError message={state.error} onRetry={state.reload} />
   if (!state.data) return <Loading />
-  if (state.data.length === 0) return <Empty>{t(filter === 'pending' ? 'applications.nonePending' : 'applications.noHistory')}</Empty>
 
+  const applications = state.data[filter]
   const name = (a: ReceivedApplication) => a.projectName ?? t('applications.project')
-  const projects = byProject(state.data)
-    .map((group) => ({ value: group[0].projectId, label: name(group[0]) }))
+  const projects = byProject(applications)
+    .map((group) => ({ value: group[0].projectId, label: name(group[0]), count: group.length }))
     .sort((a, b) => a.label.localeCompare(b.label))
-  const ordered = byProject(state.data.filter((a) => !project || a.projectId === project)).flat()
+  const ordered = byProject(applications.filter((a) => !project || a.projectId === project)).flat()
   const totalPages = Math.ceil(ordered.length / APPLICATIONS_PAGE_SIZE)
   const shown = byProject(ordered.slice((page - 1) * APPLICATIONS_PAGE_SIZE, page * APPLICATIONS_PAGE_SIZE))
+  const withCount = (label: string, count: number) => `${label} (${count})`
 
   return (
     <div className="space-y-4">
+      {/* One bar: the status on the left; the project and the pages on the right, below on narrow screens. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <Select
-          label={t('applications.filter')}
-          value={project}
+        <Chips
+          label={t('requests.state')}
+          value={filter}
           onChange={(next) => {
-            setProject(next)
+            setFilter(next)
+            setProject('')
             setPage(1)
           }}
-          options={[{ value: '', label: t('applications.allProjects') }, ...projects]}
+          options={[
+            { id: 'pending', label: t('requests.pending'), count: state.data.pending.length },
+            { id: 'history', label: t('applications.history'), count: state.data.history.length },
+          ]}
         />
-        {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
+        <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
+          {projects.length > 1 && (
+            <div className="w-full min-w-0 sm:w-64 [&_select]:w-full [&_select]:truncate">
+              <Select
+                label={t('applications.filter')}
+                value={project}
+                onChange={(next) => {
+                  setProject(next)
+                  setPage(1)
+                }}
+                options={[
+                  { value: '', label: withCount(t('applications.allProjects'), applications.length) },
+                  ...projects.map((p) => ({ value: p.value, label: withCount(p.label, p.count) })),
+                ]}
+              />
+            </div>
+          )}
+          {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
+        </div>
       </div>
+      {applications.length === 0 && <Empty>{t(filter === 'pending' ? 'applications.nonePending' : 'applications.noHistory')}</Empty>}
       {shown.map((group) => (
         <section key={group[0].projectId} aria-label={name(group[0])} className="space-y-2">
-          <h3 className="text-sm font-semibold text-brand-primary">{name(group[0])}</h3>
+          {/* With one project chosen, the selector already names it. */}
+          {!project && <h3 className="text-sm font-semibold text-brand-primary">{name(group[0])}</h3>}
           <ul className="space-y-2">
             {group.map((a) => (
               <li key={a.id} className={`${card} flex flex-wrap items-center justify-between gap-2`}>
@@ -88,22 +119,12 @@ function List({ filter }: { filter: Filter }) {
 export default function ApplicationsAdminSection() {
   const { t } = useTranslation('admin')
   const openId = useAdminApplicationId()
-  const [filter, setFilter] = useState<Filter>('pending')
 
   if (openId) return <ApplicationDetail key={openId} applicationId={openId} back="#/admin/postulaciones" />
 
   return (
-    <section aria-label={t('tabs.postulaciones')} className="space-y-4">
-      <Chips
-        label={t('requests.state')}
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { id: 'pending', label: t('requests.pending') },
-          { id: 'history', label: t('applications.history') },
-        ]}
-      />
-      <List key={filter} filter={filter} />
+    <section aria-label={t('tabs.postulaciones')}>
+      <Lists />
     </section>
   )
 }
