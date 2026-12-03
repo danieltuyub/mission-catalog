@@ -1,7 +1,7 @@
 # Plan: skills de proyecto y postulaciones
 
 Fuente de verdad técnica. Reglas de producto: `docs/product/project-applications.md` (no se repiten aquí).
-Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fases 0 a 4 hechas**; migraciones aplicadas en `development`.
+Una fase por sesión; marcar al terminar. Estado al 2026-12-03: **fases 0 a 5 hechas**; migraciones aplicadas en `development`.
 
 ## Para gastar menos
 
@@ -89,7 +89,7 @@ Reutilizar: `AreaSkills`, `MessageComposer`, `Pagination`, `Select`, `pages/admi
   niega). «Recibidas», detalle de solicitud, ficha y contacto. En `LocationCard`, para quien solo revisa
   postulaciones, mostrar la residencia declarada y ocultar el bloque del pin. Comprobar que ninguna otra tarjeta
   falla con ese acceso.
-- [ ] **5. Panel.** Pestaña en `adminTabs.ts`, ruta, sección, contadores (`AdminPage`, `HomeSection`,
+- [x] **5. Panel.** Pestaña en `adminTabs.ts`, ruta, sección, contadores (`AdminPage`, `HomeSection`,
   `attention.ts`), etiquetas en `AuditSection`.
 - [ ] **6. Cierre.** Recorrido por rol en `development`, estado `disponible` en `docs/product/`, despliegue:
   respaldo (`supabase db dump`), migraciones en producción y después la app.

@@ -1,7 +1,7 @@
 # Skills de proyecto y postulaciones
 
-Estado: acordado. Disponibles los skills del proyecto, el interruptor de recepción, postular y que quien creó el
-proyecto revise lo recibido; la revisión desde el Panel (administradores), aún no.
+Estado: acordado. Disponibles los skills del proyecto, el interruptor de recepción, postular y revisar, tanto quien
+creó el proyecto (Mi Espacio) como los administradores (Panel).
 
 ## Para qué
 
@@ -48,6 +48,9 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - Quien creó el proyecto revisa lo recibido en Mi Espacio → Postulaciones → Recibidas: primero las pendientes. Cada
   solicitud muestra el mensaje, la coincidencia «N de M» con los skills pedidos, el contacto, la decisión, el historial
   y la ficha en solo lectura.
+- Quien tiene `projects.update_any` revisa en Panel → Revisión → Postulaciones: pendientes (primero lo que más espera)
+  e historial, agrupadas por proyecto y con filtro por proyecto. El menú y el inicio cuentan las pendientes, y el
+  inicio lista las más antiguas.
 - El indicador de novedad aparece en la pestaña de Mi Espacio y se apaga al abrirla.
 
 ### Estados
@@ -99,3 +102,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: reglas de postulación, privacidad, contacto y auditoría en la base de datos (fase 2).
 - 2026-12-03: postular, retirar y ver las enviadas (fase 3).
 - 2026-12-03: revisar las recibidas desde Mi Espacio, con ficha y contacto (fase 4).
+- 2026-12-03: revisión desde el Panel, con contadores (fase 5).

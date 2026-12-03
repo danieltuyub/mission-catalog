@@ -139,7 +139,7 @@ export function useEditProjectId(): string | null {
 }
 
 /** Sections of the admin area, `#/admin/<section>`. */
-export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
+export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'postulaciones', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
 /** Section of `#/admin/<section>`; null on `#/admin`, on an unknown section or on any other route. */
@@ -189,6 +189,19 @@ export function useAdminRequestUserId(): string | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section, id] = segments()
     if (name !== 'admin' || section !== 'solicitudes' || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
+/** `#/admin/postulaciones/<id>` -> the application being reviewed; null otherwise. */
+export function useAdminApplicationId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, id] = segments()
+    if (name !== 'admin' || section !== 'postulaciones' || !id) return null
     try {
       return decodeURIComponent(id)
     } catch {

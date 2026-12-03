@@ -57,11 +57,11 @@ describe('AdminPage', () => {
     expect(window.location.hash).toBe('#/admin/inicio')
   })
 
-  it('lists the twelve sections and marks the current one', () => {
+  it('lists the thirteen sections and marks the current one', () => {
     window.location.hash = '#/admin/usuarios'
     render(<AdminPage />)
     const nav = screen.getByRole('navigation', { name: 'Administración' })
-    expect(nav.querySelectorAll('a')).toHaveLength(12)
+    expect(nav.querySelectorAll('a')).toHaveLength(13)
     expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '#/admin/mensajes')
   })

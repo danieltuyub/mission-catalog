@@ -37,18 +37,18 @@ afterEach(() => {
 describe('HomeSection', () => {
   it('shows admins what is waiting and what happened lately', async () => {
     vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
-    render(<HomeSection pending={3} unverified={2} unreadContacts={1} />)
+    render(<HomeSection applications={0} pending={3} unverified={2} unreadContacts={1} />)
     expect(screen.getByRole('link', { name: /Solicitudes pendientes\s*3/ })).toHaveAttribute('href', '#/admin/solicitudes')
     expect(screen.getByRole('link', { name: /Contactos sin leer\s*1/ })).toHaveAttribute('href', '#/admin/contacto')
     expect(screen.getByRole('link', { name: /Fichas por validar\s*2/ })).toHaveAttribute('href', '#/admin/validaciones')
     expect(await screen.findByText(': Pintura')).toBeInTheDocument()
     expect(listAuditLog).toHaveBeenCalledWith({ page: 1, pageSize: 10 })
-    expect(listOldestPending).toHaveBeenCalledWith(['pins', 'profilePins', 'roles'])
+    expect(listOldestPending).toHaveBeenCalledWith(['pins', 'profilePins', 'roles', 'applications'])
   })
 
   it('groups the activity by day and says who did it', async () => {
     vi.mocked(getAuthSnapshot).mockReturnValue(ADMIN)
-    render(<HomeSection pending={0} unverified={0} unreadContacts={0} />)
+    render(<HomeSection applications={0} pending={0} unverified={0} unreadContacts={0} />)
     const today = within(await screen.findByRole('region', { name: 'Hoy' }))
     expect(await today.findByText(/Ana Paz/)).toBeInTheDocument()
   })
@@ -60,7 +60,7 @@ describe('HomeSection', () => {
       { userId: 'u2', visible: false, pin: { id: 'p1', title: 'Pin oculto' } },
       { userId: 'u3', visible: true, pin: { id: 'p2', title: 'Pin visible' } },
     ])
-    render(<HomeSection pending={1} unverified={0} unreadContacts={0} />)
+    render(<HomeSection applications={0} pending={1} unverified={0} unreadContacts={0} />)
     expect(await screen.findByRole('link', { name: /Casa Paz/ })).toHaveAttribute('href', '#/admin/solicitudes?tipo=profilePins')
     expect(screen.getByRole('link', { name: 'Pin oculto' })).toHaveAttribute('href', '#/admin/usuarios/u2')
     expect(screen.queryByText('Pin visible')).not.toBeInTheDocument()
@@ -68,7 +68,7 @@ describe('HomeSection', () => {
 
   it('offers the shortcuts the permissions allow', () => {
     vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['users.manage'] })
-    render(<HomeSection pending={null} unverified={null} unreadContacts={0} />)
+    render(<HomeSection applications={0} pending={null} unverified={null} unreadContacts={0} />)
     const shortcuts = within(screen.getByRole('list', { name: 'Accesos rápidos' }))
     expect(shortcuts.getAllByRole('link')).toHaveLength(1)
     expect(shortcuts.getByRole('link', { name: 'Nuevo usuario' })).toHaveAttribute('href', '#/admin/usuarios?nuevo')
@@ -76,7 +76,7 @@ describe('HomeSection', () => {
 
   it('shows only what the permissions open', () => {
     vi.mocked(getAuthSnapshot).mockReturnValue({ ...SUBSCRIBER, permissions: ['catalogs.manage'] })
-    render(<HomeSection pending={null} unverified={null} unreadContacts={0} />)
+    render(<HomeSection applications={0} pending={null} unverified={null} unreadContacts={0} />)
     expect(screen.getByText('Elige una sección en el menú.')).toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(listAuditLog).not.toHaveBeenCalled()

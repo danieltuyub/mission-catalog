@@ -48,6 +48,8 @@ vi.mock('../services/applications', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/applications')>()),
   listMyApplications: vi.fn(async () => []),
   listReceivedApplications: vi.fn(async () => []),
+  listReviewableApplications: vi.fn(async () => []),
+  countPendingApplications: vi.fn(async () => 0),
   getApplication: vi.fn(async () => null),
   reviewApplication: vi.fn(async () => {}),
   applyToProject: vi.fn(async () => {}),

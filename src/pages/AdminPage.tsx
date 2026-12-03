@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import { useAuth } from '../hooks/useAuth'
-import { useAdminSection, useAdminValidationId, type AdminSection } from '../hooks/useRoute'
+import { useAdminApplicationId, useAdminSection, useAdminValidationId, type AdminSection } from '../hooks/useRoute'
 import { useUnreadContacts } from '../hooks/useUnreadContacts'
 import { adminTabsFor } from '../services/adminTabs'
+import { countPendingApplications } from '../services/applications'
 import { can, canAnywhere, isAdmin } from '../services/permissions'
 import { countPendingRequests } from '../services/pinRequests'
 import { countPendingProfilePins } from '../services/profilePins'
 import { countPendingRoleRequests } from '../services/roleRequests'
 import { listPendingVerifications } from '../services/verifications'
 import AdminNav from './admin/AdminNav'
+import ApplicationsAdminSection from './admin/ApplicationsAdminSection'
 import AuditSection from './admin/AuditSection'
 import CatalogsSection from './admin/CatalogsSection'
 import ContactInboxSection from './admin/ContactInboxSection'
@@ -28,6 +30,7 @@ import ZoneLegend from './admin/ZoneLegend'
 
 const CONTENT: Record<Exclude<AdminSection, 'inicio'>, ComponentType> = {
   solicitudes: RequestsPanel,
+  postulaciones: ApplicationsAdminSection,
   validaciones: ValidationsSection,
   pines: PinsSection,
   proyectos: ProjectsAdminSection,
@@ -61,6 +64,11 @@ export default function AdminPage() {
   /** Profiles waiting for a verification; null until counted. */
   const [unverified, setUnverified] = useState<number | null>(null)
 
+  const reviewsApplications = canAnywhere(auth, 'projects.update_any')
+  const openApplication = useAdminApplicationId()
+  /** Applications waiting for an answer; null until counted. */
+  const [applications, setApplications] = useState<number | null>(null)
+
   // `#/admin`, an unknown section or one this account cannot open: go to the first one it can.
   useEffect(() => {
     if (!section && first) window.location.replace(`#/admin/${first}`)
@@ -81,6 +89,19 @@ export default function AdminPage() {
       cancelled = true
     }
   }, [section, reviewsPins, reviewsProfilePins, reviewsRoles])
+
+  // The count of "Postulaciones": also refreshed on leaving an application.
+  useEffect(() => {
+    if (!reviewsApplications) return
+    let cancelled = false
+    countPendingApplications().then(
+      (n) => !cancelled && setApplications(n),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [section, openApplication, reviewsApplications])
 
   // The count of "Validaciones": also refreshed on leaving a reviewed profile.
   useEffect(() => {
@@ -109,11 +130,12 @@ export default function AdminPage() {
           current={section}
           badges={{
             solicitudes: { count: pending ?? 0, label: t('pending', { count: pending ?? 0 }) },
+            postulaciones: { count: applications ?? 0, label: t('pendingApplications', { count: applications ?? 0 }) },
             validaciones: { count: unverified ?? 0, label: t('pendingValidations', { count: unverified ?? 0 }) },
             contacto: { count: unreadContacts, label: t('pendingContacts', { count: unreadContacts }) },
           }}
         />
-        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} unverified={unverified} unreadContacts={unreadContacts} />}</div>
+        <div className="min-w-0 flex-1">{Content ? <Content /> : <HomeSection pending={pending} applications={applications} unverified={unverified} unreadContacts={unreadContacts} />}</div>
       </div>
     </div>
   )

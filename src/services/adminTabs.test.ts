@@ -7,7 +7,7 @@ const tabs = (...permissions: string[]) => adminTabsFor({ permissions }).slice(1
 
 describe('admin tabs', () => {
   it('gives admins every tab', () => {
-    expect(adminTabsFor(ADMIN)).toHaveLength(12)
+    expect(adminTabsFor(ADMIN)).toHaveLength(13)
   })
 
   it('keeps members without panel permissions out', () => {
@@ -21,7 +21,7 @@ describe('admin tabs', () => {
     ['profiles.authorize_pin', ['solicitudes']],
     ['profiles.verify', ['validaciones']],
     ['pins.write', ['pines']],
-    ['projects.update_any', ['proyectos']],
+    ['projects.update_any', ['postulaciones', 'proyectos']],
     ['projects.delete_any', ['proyectos']],
     ['users.manage', ['usuarios', 'auditoria']],
     ['messages.moderate', ['mensajes', 'contacto']],

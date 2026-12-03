@@ -12,7 +12,8 @@
     "catalogos": "Catálogos",
     "mensajes": "Mensajes",
     "contacto": "Contacto",
-    "auditoria": "Auditoría"
+    "auditoria": "Auditoría",
+    "postulaciones": "Postulaciones"
   },
   "pending_one": "{{count}} pendiente",
   "pending_other": "{{count}} pendientes",
@@ -364,7 +365,8 @@
     "pins": "Pines",
     "profilePins": "Pines de ficha",
     "roles": "Roles",
-    "back": "Volver a solicitudes"
+    "back": "Volver a solicitudes",
+    "applications": "Postulaciones"
   },
   "zones": {
     "new": "Nueva zona",
@@ -510,7 +512,8 @@
     "attentionNone": "Nada requiere atención.",
     "oldest": "Solicitudes más antiguas",
     "hidden": "Pines de ficha ocultos",
-    "more": "y {{count}} más"
+    "more": "y {{count}} más",
+    "applications": "Postulaciones pendientes"
   },
   "validations": {
     "none": "No hay fichas por validar.",
@@ -529,5 +532,15 @@
     "own": "La revisa otro administrador.",
     "approvedToast": "Pin autorizado",
     "yours": "Tu solicitud"
+  },
+  "pendingApplications_one": "{{count}} postulación pendiente",
+  "pendingApplications_other": "{{count}} postulaciones pendientes",
+  "applications": {
+    "history": "Historial",
+    "filter": "Proyecto",
+    "allProjects": "Todos los proyectos",
+    "project": "Proyecto",
+    "nonePending": "No hay postulaciones pendientes.",
+    "noHistory": "Aún no hay postulaciones respondidas."
   }
 }

@@ -240,3 +240,32 @@ export async function reviewApplication(id: string, approve: boolean, note: stri
   const known = Object.entries(REVIEW_REFUSALS).find(([code]) => error.message.includes(code))
   throw new Error(tError(known ? known[1] : 'reviewFailed'))
 }
+
+/** The API returns at most this many rows per request (`max_rows`). */
+const BATCH = 1000
+
+/** Every application the caller may review, waiting or already answered, oldest first. For the panel. */
+export async function listReviewableApplications(filter: 'pending' | 'history'): Promise<ReceivedApplication[]> {
+  const rows: ReceivedRow[] = []
+  for (let from = 0; ; from += BATCH) {
+    const base = supabase.from(TABLE).select('id, project_id, applicant_name, status, created_at, project:projects(name)').eq(IN_REACH, true)
+    const { data, error } = await (filter === 'pending' ? base.eq('status', 'pending') : base.neq('status', 'pending'))
+      .order('created_at')
+      .order('id')
+      .range(from, from + BATCH - 1)
+    if (error) throw new Error(tError('loadApplications'))
+    rows.push(...(data as unknown as ReceivedRow[]))
+    if (data.length < BATCH) return rows.map(toReceived)
+  }
+}
+
+/** How many wait for the caller's review. */
+export async function countPendingApplications(): Promise<number> {
+  const { count, error } = await supabase
+    .from(TABLE)
+    .select('id', { count: 'exact', head: true })
+    .eq(IN_REACH, true)
+    .eq('status', 'pending')
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}

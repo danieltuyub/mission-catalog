@@ -119,7 +119,7 @@
   "review": {
     "title": "Solicitud de {{name}}",
     "loadingTitle": "Solicitud",
-    "back": "Volver a las recibidas",
+    "back": "Volver a las postulaciones",
     "notFound": "No se encontró esta solicitud.",
     "presentation": "Presentación",
     "match": "Coincide en {{count}} de {{total}} habilidades",

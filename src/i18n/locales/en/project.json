@@ -119,7 +119,7 @@
   "review": {
     "title": "Application from {{name}}",
     "loadingTitle": "Application",
-    "back": "Back to received",
+    "back": "Back to applications",
     "notFound": "This application was not found.",
     "presentation": "Introduction",
     "match": "Matches {{count}} of {{total}} skills",

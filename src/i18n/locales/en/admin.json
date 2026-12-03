@@ -12,7 +12,8 @@
     "catalogos": "Catalogs",
     "mensajes": "Messages",
     "contacto": "Contact",
-    "auditoria": "Audit"
+    "auditoria": "Audit",
+    "postulaciones": "Applications"
   },
   "pending_one": "{{count}} pending",
   "pending_other": "{{count}} pending",
@@ -364,7 +365,8 @@
     "pins": "Pins",
     "profilePins": "Profile pins",
     "roles": "Roles",
-    "back": "Back to requests"
+    "back": "Back to requests",
+    "applications": "Applications"
   },
   "zones": {
     "new": "New zone",
@@ -510,7 +512,8 @@
     "attentionNone": "Nothing needs attention.",
     "oldest": "Oldest requests",
     "hidden": "Hidden profile pins",
-    "more": "and {{count}} more"
+    "more": "and {{count}} more",
+    "applications": "Pending applications"
   },
   "validations": {
     "none": "No profiles are waiting for verification.",
@@ -529,5 +532,15 @@
     "own": "Another administrator reviews it.",
     "approvedToast": "Pin authorized",
     "yours": "Your request"
+  },
+  "pendingApplications_one": "{{count}} pending application",
+  "pendingApplications_other": "{{count}} pending applications",
+  "applications": {
+    "history": "History",
+    "filter": "Project",
+    "allProjects": "All projects",
+    "project": "Project",
+    "nonePending": "There are no pending applications.",
+    "noHistory": "There are no answered applications yet."
   }
 }
