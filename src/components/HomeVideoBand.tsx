@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { HomeVideo } from '../services/home'
+import { sectionTitle } from './homeStyles'
 import HomeVideoPlayer from './HomeVideoPlayer'
 import RouteThread from './RouteThread'
 
@@ -23,7 +24,7 @@ export default function HomeVideoBand({ video }: { video: HomeVideo }) {
       <RouteThread />
       <div className="relative mx-auto grid w-[94%] items-center gap-8 pt-8 md:w-[90%] md:grid-cols-3 md:gap-12">
         <div className="space-y-5 text-center md:text-left">
-          <h2 id="home-video" className="text-balance text-3xl font-semibold tracking-tight text-brand-blush">
+          <h2 id="home-video" className={`${sectionTitle} text-brand-blush`}>
             {video.title}
           </h2>
           {video.description && <p className="whitespace-pre-line text-lg leading-relaxed text-brand-blush/80">{video.description}</p>}

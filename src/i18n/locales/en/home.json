@@ -28,10 +28,12 @@
   },
   "closing": {
     "title": "Where are you?",
+    "text": "There may be community closer than you imagine.",
     "map": "Find yourself on the map"
   },
   "sisters": {
-    "title": "Sister sites",
+    "title": "We also walk with",
+    "visit": "Visit site",
     "label": "Sister site",
     "tlr": "A movement focused on discipleship as lived in the book of Acts.",
     "newTab": "(opens in a new tab)"

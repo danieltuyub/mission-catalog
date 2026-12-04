@@ -15,10 +15,12 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 
 - `#/inicio` es la ruta por defecto y a ella lleva el logo. El mapa sigue en `#/mapa`.
 - Orden: misión, mapa, por qué, video, proyectos, cierre «¿Dónde estás tú?», sitios hermanos, en franjas a todo el ancho. El mapa ocupa ~70% del alto de la pantalla; el video va centrado sobre franja oscura.
-- Una ruta punteada une las franjas, siempre sobre un cambio de color, y termina en el pin del cierre «¿Dónde estás tú?», con el botón «Búscate en el mapa». Los sitios hermanos quedan fuera de la ruta, en una tarjeta con iniciales. Son tramos rectos que cruzan el borde entre franjas y terminan en un punto. Se dibujan al entrar en pantalla; con «reducir movimiento» se ve ya dibujada.
+- Una ruta punteada une las franjas, siempre sobre un cambio de color, y termina en el pin del cierre «¿Dónde estás tú?», con una frase de apoyo y el botón «Búscate en el mapa», sobre ondas tenues que salen del pin. Los sitios hermanos quedan fuera de la ruta, bajo el título «También caminamos con», en una tarjeta con iniciales, textura tenue y botón «Visitar sitio». Son tramos rectos que cruzan el borde entre franjas y terminan en un punto. Se dibujan al entrar en pantalla; con «reducir movimiento» se ve ya dibujada.
 - El navbar flota (queda fijo al hacer scroll) en todo el sitio.
 - Scroll sobre el mapa de la portada: la rueda o dos dedos en trackpad desplazan la página; el mapa se mueve arrastrando y se acerca con sus botones o doble clic. En táctil, un dedo desplaza la página y dos mueven el mapa. El mapa de `#/mapa` no cambia.
 - Textos de misión y «por qué»: borradores fijos en las traducciones (es/en), no editables desde administración.
+- Títulos en tres niveles: la misión (principal), un mismo tamaño para las secciones de la ruta, y uno menor para sitios hermanos.
+- El título del mapa va centrado bajo la ruta; para abrir el mapa completo hay un botón de icono sobre su esquina superior derecha.
 - Mapa: muestra los pines publicados; no pide ubicación ni permite crear o editar. Tocar un pin lo abre en `#/mapa`.
 - Cada video tiene título y descripción opcional (hasta 300 caracteres). En la portada van a un lado del video (arriba en móvil), con un botón a proyectos.
 - Videos: solo enlaces de YouTube (no se suben archivos). Se pueden guardar varios y mostrar uno o ninguno. El reproductor (`youtube-nocookie.com`) se carga al pulsar.
@@ -49,3 +51,7 @@ Subir archivos de video, editar textos desde administración, programar videos p
 - 2026-12-04: el cierre pasa antes de los sitios hermanos (con botón al mapa) y estos salen de la ruta; encabezado del mapa con fondo propio.
 - 2026-12-04: el mapa queda sin pie y la misión con más aire.
 - 2026-12-04: el pie en tarjeta se pega al borde inferior.
+- 2026-12-04: sitios hermanos con título, textura y botón con texto.
+- 2026-12-04: ondas y frase de apoyo en el cierre.
+- 2026-12-04: título del mapa centrado y botón de ampliar sobre el mapa.
+- 2026-12-04: títulos de sección homologados.

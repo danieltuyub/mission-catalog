@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import HomeMap from '../components/HomeMap'
 import HomeProjects from '../components/HomeProjects'
+import { sectionTitle } from '../components/homeStyles'
 import HomeVideoBand from '../components/HomeVideoBand'
 import RouteThread from '../components/RouteThread'
 import { getActiveHomeVideo, listHomeProjects, type HomeVideo } from '../services/home'
@@ -14,6 +15,9 @@ const primaryLink =
 const secondaryLink =
   'inline-block rounded-full bg-white px-6 py-2.5 text-sm text-brand-primary ring-1 ring-black/10 transition-colors hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none'
 
+/** Rings spreading from the closing pin, fainter the farther out: «you are here». */
+const RINGS = ['size-40 opacity-15', 'size-72 opacity-10', 'size-[28rem] opacity-[0.07]', 'size-[40rem] opacity-[0.04]']
+
 /** The page column, inside a band that spans the whole width. */
 const column = 'mx-auto w-[94%] md:w-4/5'
 
@@ -23,7 +27,7 @@ function Band({ id, title, action, tone = '', children }: { id: string; title: s
       <RouteThread />
       <div className={`${column} space-y-6 pt-8`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id={id} className="text-2xl font-semibold tracking-tight text-brand-primary">
+          <h2 id={id} className={`${sectionTitle} text-brand-primary`}>
             {title}
           </h2>
           {action}
@@ -75,16 +79,23 @@ export default function HomePage() {
 
       <section aria-labelledby="home-map" className="bg-brand-sage/15">
         <RouteThread start />
-        <div className={`${column} flex flex-wrap items-center justify-between gap-3 pb-5 pt-6`}>
-          <h2 id="home-map" className="text-2xl font-semibold tracking-tight text-brand-primary">
-            {t('map.title')}
-          </h2>
-          <a href="#/mapa" className={secondaryLink}>
-            {t('map.open')}
-          </a>
-        </div>
+        {/* Centred under the thread, close to its last dot. */}
+        <h2 id="home-map" className={`${column} ${sectionTitle} pb-10 pt-3 text-center text-brand-primary md:pb-12`}>
+          {t('map.title')}
+        </h2>
         {/* `isolate` keeps Leaflet's z-indexes under the navbar and its menus. */}
-        <div className="isolate h-[70svh] max-h-[760px] min-h-[360px]">
+        <div className="relative isolate h-[70svh] max-h-[760px] min-h-[360px]">
+          {/* Away from the zoom buttons (top left) and the attribution (bottom right). */}
+          <a
+            href="#/mapa"
+            aria-label={t('map.open')}
+            title={t('map.open')}
+            className="absolute right-3 top-3 z-[1000] flex size-11 items-center justify-center rounded-full bg-white text-brand-primary shadow-md ring-1 ring-black/10 transition-colors hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </a>
           <HomeMap />
         </div>
       </section>
@@ -93,7 +104,7 @@ export default function HomePage() {
         <RouteThread />
         <div className={`${column} pt-8`}>
           <div className="mx-auto max-w-2xl space-y-4 text-center leading-relaxed text-brand-primary">
-            <h2 className="text-2xl font-semibold tracking-tight">{t('why.title')}</h2>
+            <h2 className={sectionTitle}>{t('why.title')}</h2>
             <p>{t('why.problem')}</p>
             <p>{t('why.answer')}</p>
             <p>{t('why.belief')}</p>
@@ -118,24 +129,32 @@ export default function HomePage() {
       )}
 
       {/* The route ends here, on the logo's pin. */}
-      <section aria-labelledby="home-closing" className="bg-brand-blush pb-14 text-center md:pb-20">
+      <section aria-labelledby="home-closing" className="relative bg-brand-blush pb-14 text-center md:pb-20">
+        {/* Clipped on their own: the section must let the thread reach above it. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {RINGS.map((ring) => (
+            // Centred on the pin: the thread's box, the gap and half the pin below the top.
+            <span key={ring} className={`absolute left-1/2 top-[4.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand-primary md:top-[5.25rem] ${ring}`} />
+          ))}
+        </div>
         <RouteThread />
-        <span aria-hidden="true" className="mx-auto mt-3 flex size-16 items-center justify-center rounded-full bg-brand-primary shadow-lg shadow-brand-primary/25">
+        <span aria-hidden="true" className="relative mx-auto mt-3 flex size-16 items-center justify-center rounded-full bg-brand-primary shadow-lg shadow-brand-primary/25">
           <svg viewBox="0 0 24 24" className="size-8 fill-brand-blush">
             <path d="M12 2C8.1 2 5 5 5 8.800 5 14 12 22 12 22s7-8 7-13.200C19 5 15.900 2 12 2zm0 9.500a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400z" />
           </svg>
         </span>
-        <h2 id="home-closing" className="mt-5 text-3xl font-semibold tracking-tight text-brand-primary md:text-4xl">
+        <h2 id="home-closing" className={`${sectionTitle} relative mt-5 text-brand-primary`}>
           {t('closing.title')}
         </h2>
-        <a href="#/mapa" className={`${primaryLink} mt-7`}>
+        <p className="relative mx-auto mt-3 w-[94%] max-w-xl text-balance text-lg text-brand-primary/80">{t('closing.text')}</p>
+        <a href="#/mapa" className={`${primaryLink} relative mt-7`}>
           {t('closing.map')}
         </a>
       </section>
 
       {/* Off the route: no thread. */}
       <section aria-labelledby="home-sisters" className="py-12 md:py-16">
-        <h2 id="home-sisters" className="sr-only">
+        <h2 id="home-sisters" className="mb-6 text-center text-lg font-medium text-stone-600">
           {t('sisters.title')}
         </h2>
         <ul className={`${column} flex flex-wrap justify-center gap-5`}>
@@ -145,18 +164,24 @@ export default function HomePage() {
                 href={site.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group mx-auto flex h-full items-center gap-5 rounded-3xl bg-white p-6 shadow ring-1 ring-black/5 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
+                className="group relative mx-auto flex h-full flex-col items-center gap-5 overflow-hidden rounded-3xl text-center sm:flex-row sm:text-left bg-white p-6 shadow ring-1 ring-black/5 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
               >
-                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-primary text-lg font-semibold text-brand-blush">
+                {/* The dotted ground and pin of the video band, barely there. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(var(--color-brand-sage)_1px,transparent_1px)] opacity-40 [background-size:16px_16px] [mask-image:linear-gradient(to_right,transparent,black)]" />
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-1/4 size-24 fill-brand-sage opacity-10">
+                  <path d="M12 2C8.1 2 5 5 5 8.8 5 14 12 22 12 22s7-8 7-13.2C19 5 15.9 2 12 2zm0 9.5a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z" />
+                </svg>
+                <span aria-hidden="true" className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-primary text-lg font-semibold text-brand-blush">
                   {site.initials}
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="relative min-w-0 flex-1">
                   <span className="block text-xs font-medium uppercase tracking-wide text-stone-500">{t('sisters.label')}</span>
                   <span className="block text-lg font-semibold text-brand-primary">{site.name}</span>
                   <span className="mt-1 block text-sm text-stone-600">{t(site.key)}</span>
                 </span>
-                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full text-brand-primary ring-1 ring-black/10 transition-colors group-hover:bg-brand-blush motion-reduce:transition-none">
-                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-brand-primary ring-1 ring-black/10 transition-colors group-hover:bg-brand-blush motion-reduce:transition-none">
+                  {t('sisters.visit')}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M7 17L17 7M9 7h8v8" />
                   </svg>
                 </span>

@@ -28,10 +28,12 @@
   },
   "closing": {
     "title": "¿Dónde estás tú?",
+    "text": "Puede que haya comunidad más cerca de lo que imaginas.",
     "map": "Búscate en el mapa"
   },
   "sisters": {
-    "title": "Sitios hermanos",
+    "title": "También caminamos con",
+    "visit": "Visitar sitio",
     "label": "Sitio hermano",
     "tlr": "Un movimiento enfocado en el discipulado como se vive en el libro de Hechos.",
     "newTab": "(se abre en otra pestaña)"

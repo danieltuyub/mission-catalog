@@ -15,6 +15,8 @@ describe('HomePage', () => {
     const { container } = render(<HomePage />)
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '¿Dónde estás tú?' })).toBeInTheDocument()
+    expect(screen.getByText('Puede que haya comunidad más cerca de lo que imaginas.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Abrir el mapa' })).toHaveAttribute('href', '#/mapa')
     expect(screen.getByRole('link', { name: 'Búscate en el mapa' })).toHaveAttribute('href', '#/mapa')
     expect(await screen.findByRole('link', { name: 'Casa Norte' })).toHaveAttribute('href', '#/proyectos/p1')
     expect(screen.getByRole('link', { name: /The Last Reformation/ })).toHaveAttribute('href', 'https://thelastreformation.com')
