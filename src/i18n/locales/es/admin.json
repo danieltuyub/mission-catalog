@@ -13,7 +13,8 @@
     "mensajes": "Mensajes",
     "contacto": "Contacto",
     "auditoria": "Auditoría",
-    "postulaciones": "Postulaciones"
+    "postulaciones": "Postulaciones",
+    "portada": "Página de inicio"
   },
   "pending_one": "{{count}} pendiente",
   "pending_other": "{{count}} pendientes",
@@ -545,5 +546,31 @@
     "project": "Proyecto",
     "nonePending": "No hay postulaciones pendientes.",
     "noHistory": "Aún no hay postulaciones respondidas."
+  },
+  "homePage": {
+    "videos": "Videos",
+    "addVideo": "Agregar video",
+    "editVideo": "Editar video",
+    "url": "Enlace de YouTube",
+    "videoTitle": "Título",
+    "description": "Descripción (opcional)",
+    "add": "Agregar",
+    "save": "Guardar",
+    "invalidUrl": "Pega un enlace de YouTube válido.",
+    "titleRequired": "Escribe un título.",
+    "saved": "Cambios guardados",
+    "loadFailed": "No se pudo cargar la portada",
+    "noVideos": "Aún no hay videos.",
+    "onShow": "En portada",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "projects": "Proyectos en portada",
+    "addProject": "Agregar proyecto (máximo {{max}})",
+    "full": "Ya hay {{max}} proyectos. Quita uno para agregar otro.",
+    "noProjects": "Aún no has elegido proyectos.",
+    "up": "Subir {{name}}",
+    "down": "Bajar {{name}}",
+    "remove": "Quitar {{name}}",
+    "removeShort": "Quitar"
   }
 }

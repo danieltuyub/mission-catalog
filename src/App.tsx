@@ -11,6 +11,7 @@ import AccountPage from './pages/AccountPage'
 import AdminPage from './pages/AdminPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import ContactPage from './pages/ContactPage'
+import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import MapPage from './pages/MapPage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
@@ -19,6 +20,7 @@ import ProjectFormPage from './pages/ProjectFormPage'
 import ProjectsPage from './pages/ProjectsPage'
 
 const PAGES: Record<Exclude<Route, 'login'>, ComponentType> = {
+  inicio: HomePage,
   mapa: MapPage,
   proyectos: ProjectsPage,
   contacto: ContactPage,
@@ -60,7 +62,8 @@ export default function App() {
           <Page />
         )}
       </main>
-      <Footer />
+      {/* The map takes the screen: no footer. */}
+      {route !== 'mapa' && <Footer variant={route === 'inicio' ? 'home' : 'card'} />}
       <ChatDock />
       <Toaster />
     </div>

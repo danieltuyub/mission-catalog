@@ -1,0 +1,51 @@
+# Página de inicio
+
+Estado: disponible
+
+## Para qué
+
+Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algunos proyectos y sitios hermanos.
+
+## Quién puede qué
+
+- Cualquiera, con o sin sesión, ve la página.
+- Quien tiene `home.manage` (los administradores, o un rol al que se le dé) elige el video y los proyectos en Administración → Página de inicio.
+
+## Reglas
+
+- `#/inicio` es la ruta por defecto y a ella lleva el logo. El mapa sigue en `#/mapa`.
+- Orden: misión, mapa, por qué, video, proyectos, cierre «¿Dónde estás tú?», sitios hermanos, en franjas a todo el ancho. El mapa ocupa ~70% del alto de la pantalla; el video va centrado sobre franja oscura.
+- Una ruta punteada une las franjas, siempre sobre un cambio de color, y termina en el pin del cierre «¿Dónde estás tú?», con el botón «Búscate en el mapa». Los sitios hermanos quedan fuera de la ruta, en una tarjeta con iniciales. Son tramos rectos que cruzan el borde entre franjas y terminan en un punto. Se dibujan al entrar en pantalla; con «reducir movimiento» se ve ya dibujada.
+- El navbar flota (queda fijo al hacer scroll) en todo el sitio.
+- Scroll sobre el mapa de la portada: la rueda o dos dedos en trackpad desplazan la página; el mapa se mueve arrastrando y se acerca con sus botones o doble clic. En táctil, un dedo desplaza la página y dos mueven el mapa. El mapa de `#/mapa` no cambia.
+- Textos de misión y «por qué»: borradores fijos en las traducciones (es/en), no editables desde administración.
+- Mapa: muestra los pines publicados; no pide ubicación ni permite crear o editar. Tocar un pin lo abre en `#/mapa`.
+- Cada video tiene título y descripción opcional (hasta 300 caracteres). En la portada van a un lado del video (arriba en móvil), con un botón a proyectos.
+- Videos: solo enlaces de YouTube (no se suben archivos). Se pueden guardar varios y mostrar uno o ninguno. El reproductor (`youtube-nocookie.com`) se carga al pulsar.
+- Proyectos: hasta 6, elegidos y ordenados a mano. Sin selección, la sección no aparece. Hasta 3 se ven en cuadrícula; desde 4, en carrusel manual (flechas a los lados, indicadores de posición, deslizar o teclado; en móvil sin flechas), sin avance automático.
+- Sitios hermanos: lista fija en el código; hoy, The Last Reformation.
+
+## Pie de página
+
+Uno solo, con variantes:
+
+- Inicio: a todo el ancho; con invitación a contactar para visitantes.
+- Mapa: sin pie; el mapa ocupa la pantalla.
+- Resto: tarjeta con enlaces y datos, sin invitación; redondeada arriba y pegada al borde inferior.
+- Con sesión iniciada no hay enlaces ni invitación a contacto.
+
+## Fuera de alcance
+
+Subir archivos de video, editar textos desde administración, programar videos por fecha, «Inicio» en el menú.
+
+## Historial
+
+- 2026-12-04: primera versión.
+- 2026-12-04: franjas a todo el ancho, mapa bajo la misión y navbar flotante.
+- 2026-12-04: carrusel manual de proyectos desde 4.
+- 2026-12-04: ruta punteada y cierre «¿Dónde estás tú?».
+- 2026-12-04: flechas laterales e indicadores en el carrusel, ruta recta y video con descripción en dos columnas.
+- 2026-12-04: video más grande (dos tercios de la fila) y pie de página por variantes.
+- 2026-12-04: el cierre pasa antes de los sitios hermanos (con botón al mapa) y estos salen de la ruta; encabezado del mapa con fondo propio.
+- 2026-12-04: el mapa queda sin pie y la misión con más aire.
+- 2026-12-04: el pie en tarjeta se pega al borde inferior.

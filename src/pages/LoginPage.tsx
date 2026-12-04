@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-linear-to-b from-stone-50 to-stone-100 px-4 py-10">
       <div className="animate-fade-in flex w-full flex-col items-center motion-reduce:animate-none">
-        <a href="#/mapa" aria-label="Mission Catalog" className="mb-6 flex items-center gap-3 text-brand-primary">
+        <a href="#/inicio" aria-label="Mission Catalog" className="mb-6 flex items-center gap-3 text-brand-primary">
           <span className="flex size-12 items-center justify-center rounded-full bg-brand-primary">
             <svg viewBox="0 0 24 24" className="size-6 fill-brand-blush" aria-hidden="true">
               <path d="M12 2C8.1 2 5 5 5 8.800 5 14 12 22 12 22s7-8 7-13.200C19 5 15.900 2 12 2zm0 9.500a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400z" />

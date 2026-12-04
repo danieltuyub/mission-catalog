@@ -94,5 +94,7 @@
   "applicationNotActive": "This application is no longer active.",
   "applicationStale": "The application changed while you were looking at it. Check its current status.",
   "applicantReapplied": "This person has applied again: review the new application.",
-  "noteRequired": "Write the reason to reject."
+  "noteRequired": "Write the reason to reject.",
+  "loadHome": "The home page could not be loaded. Try again.",
+  "saveHome": "The change could not be saved. Try again."
 }

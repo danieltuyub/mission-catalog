@@ -94,5 +94,7 @@
   "applicationNotActive": "Esta solicitud ya no está activa.",
   "applicationStale": "La solicitud cambió mientras la mirabas. Revisa su estado actual.",
   "applicantReapplied": "Esta persona ya volvió a postular: revisa la solicitud nueva.",
-  "noteRequired": "Escribe el motivo para denegar."
+  "noteRequired": "Escribe el motivo para denegar.",
+  "loadHome": "No se pudo cargar la página de inicio. Inténtalo de nuevo.",
+  "saveHome": "No se pudo guardar el cambio. Inténtalo de nuevo."
 }

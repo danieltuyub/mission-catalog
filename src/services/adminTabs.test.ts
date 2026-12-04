@@ -7,7 +7,7 @@ const tabs = (...permissions: string[]) => adminTabsFor({ permissions }).slice(1
 
 describe('admin tabs', () => {
   it('gives admins every tab', () => {
-    expect(adminTabsFor(ADMIN)).toHaveLength(13)
+    expect(adminTabsFor(ADMIN)).toHaveLength(14)
   })
 
   it('keeps members without panel permissions out', () => {
@@ -27,6 +27,7 @@ describe('admin tabs', () => {
     ['messages.moderate', ['mensajes', 'contacto']],
     ['profiles.audit_read', ['auditoria']],
     ['catalogs.manage', ['catalogos']],
+    ['home.manage', ['portada']],
   ])('opens with %s: %j', (permission, expected) => {
     expect(tabs(permission)).toEqual(expected)
   })

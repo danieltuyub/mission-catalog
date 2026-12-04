@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useChatDock } from '../hooks/useChatDock'
 import { useConversations } from '../hooks/useConversations'
-import { useAccountSection, useEditProjectId, useIsNewProject, useRoute } from '../hooks/useRoute'
+import { useAccountSection, useEditProjectId, useIsNewProject } from '../hooks/useRoute'
 import { useUserDirectory } from '../hooks/useUserDirectory'
 import { hasAdminAccess } from '../services/adminTabs'
 import {
@@ -168,7 +168,6 @@ function Dock({ userId }: { userId: string }) {
   const { t } = useTranslation('account')
   const { open, target } = useChatDock()
   const { conversations, error, reload } = useConversations(userId)
-  const route = useRoute()
   const section = useAccountSection()
   const newProject = useIsNewProject()
   const editing = useEditProjectId() !== null
@@ -196,25 +195,19 @@ function Dock({ userId }: { userId: string }) {
   if (newProject || editing || conversations.length === 0) return null
   const unread = conversations.reduce((sum, c) => sum + c.unread, 0)
   return (
-    <>
-      {/* Room to scroll the end of the page above the bar. */}
-      <div aria-hidden="true" className="hidden h-11 md:block" />
-      <button
-        type="button"
-        aria-expanded={false}
-        onClick={expandChatDock}
-        className={`fixed right-4 z-[1050] hidden h-11 w-80 items-center gap-2 bg-white px-4 text-sm font-semibold text-brand-primary shadow-lg ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage md:flex ${
-          // On the map it leaves the attribution in sight.
-          route === 'mapa' ? 'bottom-6 rounded-2xl' : 'bottom-0 rounded-t-2xl'
-        }`}
-      >
-        {t('sections.mensajes')}
-        <Unread count={unread} />
-        <span className="ml-auto text-stone-500">
-          <Glyph path="M6 15l6-6 6 6" />
-        </span>
-      </button>
-    </>
+    // It floats over the page, with no room reserved for it. The map keeps a margin of its own below it.
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={expandChatDock}
+      className="fixed bottom-0 right-4 z-[1050] hidden h-11 w-80 items-center gap-2 rounded-t-2xl bg-white px-4 text-sm font-semibold text-brand-primary shadow-lg ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage md:flex"
+    >
+      {t('sections.mensajes')}
+      <Unread count={unread} />
+      <span className="ml-auto text-stone-500">
+        <Glyph path="M6 15l6-6 6 6" />
+      </span>
+    </button>
   )
 }
 

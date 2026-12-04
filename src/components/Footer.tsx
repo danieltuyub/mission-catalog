@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
-import { usePrivateRoute } from '../hooks/useRoute'
 
 const LINKS = [
   { href: '#/mapa', key: 'nav.map' },
@@ -10,17 +9,32 @@ const LINKS = [
 
 const YEAR = new Date().getFullYear()
 
-export default function Footer() {
+interface Props {
+  /**
+   * `home`: full width under the home page's bands, with the invitation to write to us.
+   * `card`: the block of the other pages, rounded on top and resting on the bottom edge.
+   */
+  variant?: 'home' | 'card'
+}
+
+const quiet = 'text-brand-blush/70 transition-colors hover:text-white'
+const EMAIL = 'hey@danieltuyub.com'
+
+export default function Footer({ variant = 'card' }: Props) {
   const { t } = useTranslation()
   // Signed-in users (admins read the messages) have no use for the contact form: it is for visitors.
   const signedIn = !!useAuth().email
-  // The invitation to write to us is for visitors: private areas get the short footer.
-  const privateArea = usePrivateRoute()
-  const invite = !signedIn && !privateArea
+  const home = variant === 'home'
+  const invite = home && !signedIn
   const links = signedIn ? LINKS.filter((l) => l.href !== '#/contacto') : LINKS
+
   return (
-    <footer className="pt-5 md:pb-5">
-      <div className={`mx-auto rounded-t-3xl bg-brand-primary px-6 text-brand-blush md:w-4/5 md:rounded-3xl md:px-12 ${invite ? 'pb-6 pt-14 md:pt-16' : 'pb-8 pt-10 md:pt-12'}`}>
+    <footer className={home ? 'bg-brand-primary' : 'pt-5'}>
+      <div
+        className={`mx-auto px-6 text-brand-blush md:px-12 ${
+          home ? `pb-8 md:w-4/5 md:px-0 ${invite ? 'pt-14 md:pt-16' : 'pt-10 md:pt-12'}` : 'rounded-t-3xl bg-brand-primary pb-8 pt-10 md:w-4/5 md:pt-12'
+        }`}
+      >
         {invite && (
           <div className="text-center">
             <p className="mx-auto max-w-2xl text-lg leading-relaxed">{t('footer.pitch')}</p>
@@ -45,7 +59,7 @@ export default function Footer() {
             <ul className={invite ? 'space-y-2' : 'space-y-3'}>
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="text-brand-blush/70 transition-colors hover:text-white">
+                  <a href={l.href} className={quiet}>
                     {t(l.key)}
                   </a>
                 </li>
@@ -54,11 +68,8 @@ export default function Footer() {
           </nav>
 
           <div className="md:justify-self-end md:text-right">
-            <a
-              href="mailto:hey@danieltuyub.com"
-              className="text-brand-blush/70 transition-colors hover:text-white"
-            >
-              hey@danieltuyub.com
+            <a href={`mailto:${EMAIL}`} className={quiet}>
+              {EMAIL}
             </a>
             <p className={`${invite ? 'mt-2' : 'mt-3'} text-brand-blush/70`}>{t('footer.place')}</p>
           </div>

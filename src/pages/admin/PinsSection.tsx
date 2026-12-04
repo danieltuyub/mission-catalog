@@ -371,13 +371,13 @@ function PinList({ away, onOpenProfile }: ListProps) {
         </ul>
       )}
         </div>
-        <div className={`${view === 'list' ? 'hidden lg:block' : ''} lg:sticky lg:top-4`}>
+        <div className={`${view === 'list' ? 'hidden lg:block' : ''} lg:sticky lg:top-24`}>
           <AdminPinsMap
             pins={mapPins}
             selectedId={selectedId}
             onSelect={selectFromMap}
             visible={view === 'map'}
-            className="h-[70vh] lg:h-[calc(100vh-6rem)]"
+            className="h-[70vh] lg:h-[calc(100vh-7rem)]"
           />
         </div>
       </div>

@@ -21,6 +21,11 @@
   }
 }
 
+/* Scrolling to an element (or focusing it) leaves it clear of the floating navbar. */
+html {
+  scroll-padding-top: 6rem;
+}
+
 .leaflet-container {
   font-family: inherit;
 }

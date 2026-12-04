@@ -1,0 +1,39 @@
+{
+  "mission": {
+    "title": "Connecting house churches and mission projects",
+    "text": "We bring people, families, house churches and projects together in one place, so it is easy to meet, support one another and join the mission.",
+    "map": "Explore the map",
+    "projects": "See projects"
+  },
+  "why": {
+    "title": "Why this site exists",
+    "problem": "Many people want to gather, serve or support the mission, but do not know who is nearby or where help is needed.",
+    "answer": "This site makes those communities and projects visible, while protecting each person's privacy, so taking the first step is simple.",
+    "belief": "We believe the church grows when its people know each other and walk together."
+  },
+  "map": {
+    "title": "Find community near you",
+    "open": "Open the map"
+  },
+  "video": {
+    "projects": "See projects",
+    "play": "Play video: {{title}}"
+  },
+  "projects": {
+    "title": "Projects",
+    "all": "See all",
+    "goTo": "Go to page {{n}} of {{total}}",
+    "previous": "Previous projects",
+    "next": "Next projects"
+  },
+  "closing": {
+    "title": "Where are you?",
+    "map": "Find yourself on the map"
+  },
+  "sisters": {
+    "title": "Sister sites",
+    "label": "Sister site",
+    "tlr": "A movement focused on discipleship as lived in the book of Acts.",
+    "newTab": "(opens in a new tab)"
+  }
+}

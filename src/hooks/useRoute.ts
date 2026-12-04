@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export const ROUTES = ['mapa', 'proyectos', 'contacto', 'login', 'cuenta', 'admin'] as const
+export const ROUTES = ['inicio', 'mapa', 'proyectos', 'contacto', 'login', 'cuenta', 'admin'] as const
 export type Route = (typeof ROUTES)[number]
 
 function subscribe(onChange: () => void) {
@@ -13,7 +13,7 @@ const segments = () => window.location.hash.replace(/^#\/?/, '').split('?')[0].s
 
 function getRouteSnapshot(): Route {
   const [name] = segments()
-  return ROUTES.find((r) => r === name) ?? 'mapa'
+  return ROUTES.find((r) => r === name) ?? 'inicio'
 }
 
 /** Segment of `#/proyectos/<id>/editar` (the edit form). */
@@ -39,11 +39,6 @@ function getProjectIdSnapshot(): string | null {
 export function isPrivateRoute(): boolean {
   const [name, id, action] = segments()
   return name === 'cuenta' || name === 'admin' || (name === 'proyectos' && (id === NEW_PROJECT || action === EDIT))
-}
-
-/** Reactive `isPrivateRoute`. */
-export function usePrivateRoute(): boolean {
-  return useSyncExternalStore(subscribe, isPrivateRoute)
 }
 
 export function useRoute(): Route {
@@ -139,7 +134,7 @@ export function useEditProjectId(): string | null {
 }
 
 /** Sections of the admin area, `#/admin/<section>`. */
-export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'postulaciones', 'validaciones', 'pines', 'proyectos', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
+export const ADMIN_SECTIONS = ['inicio', 'solicitudes', 'postulaciones', 'validaciones', 'pines', 'proyectos', 'portada', 'usuarios', 'roles', 'zonas', 'catalogos', 'mensajes', 'contacto', 'auditoria'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
 /** Section of `#/admin/<section>`; null on `#/admin`, on an unknown section or on any other route. */

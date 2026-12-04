@@ -5,6 +5,11 @@ import { getAuthSnapshot } from './services/authService'
 import App from './App'
 
 vi.mock('./components/MapView', () => ({ default: () => <div>map</div> }))
+vi.mock('./components/HomeMap', () => ({ default: () => <div>home map</div> }))
+vi.mock('./services/home', () => ({
+  getActiveHomeVideo: vi.fn().mockResolvedValue(null),
+  listHomeProjects: vi.fn().mockResolvedValue([]),
+}))
 vi.mock('./services/accountService', () => ({
   getProfile: vi.fn().mockResolvedValue({ first_name: 'Ana', last_name: '' }),
   MIN_PASSWORD_LENGTH: 8,
@@ -29,11 +34,19 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('shows the map by default with navbar and footer', () => {
+  it('shows the home page by default, reached from the logo', () => {
+    render(<App />)
+    expect(screen.getByRole('main')).toHaveTextContent('home map')
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Mission Catalog' })).toHaveAttribute('href', '#/inicio')
+    expect(screen.getByRole('link', { name: 'Contáctanos' })).toHaveAttribute('href', '#/contacto')
+  })
+
+  it('shows the map with navbar and footer', () => {
+    window.location.hash = '#/mapa'
     render(<App />)
     expect(screen.getByRole('main')).toHaveTextContent('map')
     expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Mapa' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Contáctanos' })).toHaveAttribute('href', '#/contacto')
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
   })
 
   it('shows the login without navbar or footer', () => {

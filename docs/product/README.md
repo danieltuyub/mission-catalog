@@ -16,6 +16,7 @@ Acuerdos de funcionamiento: cómo se comporta la aplicación y por qué. El deta
 | [Ficha de usuario](profile-sheet.md) | disponible |
 | [Skills de proyecto y postulaciones](project-applications.md) | acordado |
 | [Menú de usuario](user-menu.md) | disponible |
+| [Página de inicio](home-page.md) | disponible |
 
 ## Plantilla
 

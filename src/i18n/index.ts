@@ -6,6 +6,7 @@ import enAdmin from './locales/en/admin.json'
 import enAuth from './locales/en/auth.json'
 import enContact from './locales/en/contact.json'
 import enErrors from './locales/en/errors.json'
+import enHome from './locales/en/home.json'
 import enMap from './locales/en/map.json'
 import enProfile from './locales/en/profile.json'
 import enProject from './locales/en/project.json'
@@ -16,6 +17,7 @@ import esAdmin from './locales/es/admin.json'
 import esAuth from './locales/es/auth.json'
 import esContact from './locales/es/contact.json'
 import esErrors from './locales/es/errors.json'
+import esHome from './locales/es/home.json'
 import esMap from './locales/es/map.json'
 import esProfile from './locales/es/profile.json'
 import esProject from './locales/es/project.json'
@@ -35,8 +37,8 @@ export const LANGUAGE_NAMES: Record<Language, string> = { es: 'Español', en: 'E
 export const currentLanguage = (): Language => (isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE)
 
 export const resources = {
-  es: { account: esAccount, admin: esAdmin, auth: esAuth, common: esCommon, contact: esContact, errors: esErrors, map: esMap, profile: esProfile, project: esProject, projects: esProjects },
-  en: { account: enAccount, admin: enAdmin, auth: enAuth, common: enCommon, contact: enContact, errors: enErrors, map: enMap, profile: enProfile, project: enProject, projects: enProjects },
+  es: { account: esAccount, admin: esAdmin, auth: esAuth, common: esCommon, contact: esContact, errors: esErrors, home: esHome, map: esMap, profile: esProfile, project: esProject, projects: esProjects },
+  en: { account: enAccount, admin: enAdmin, auth: enAuth, common: enCommon, contact: enContact, errors: enErrors, home: enHome, map: enMap, profile: enProfile, project: enProject, projects: enProjects },
 } as const
 
 const STORAGE_KEY = 'lang'
@@ -69,7 +71,7 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
   defaultNS: 'common',
-  ns: ['common', 'account', 'admin', 'auth', 'contact', 'errors', 'map', 'profile', 'project', 'projects'],
+  ns: ['common', 'account', 'admin', 'auth', 'contact', 'errors', 'home', 'map', 'profile', 'project', 'projects'],
   interpolation: { escapeValue: false }, // React already escapes
   initAsync: false, // resources are bundled: ready on the first render
 })

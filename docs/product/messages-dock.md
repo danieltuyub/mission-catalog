@@ -33,3 +33,5 @@ Leer y responder sin salir de la página en la que se está, y volver de ahí a 
 
 - 2026-12-03: panel anclado; reemplaza los paneles laterales (fase 1).
 - 2026-12-03: se abre tras el primer mensaje desde un proyecto o un pin (fase 2).
+- 2026-12-04: en el mapa la barra también va pegada abajo, en un margen propio bajo el mapa.
+- 2026-12-04: la barra flota sobre la página, sin reservar espacio al final; el mapa conserva su margen inferior para no tapar la atribución.

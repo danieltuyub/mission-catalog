@@ -49,12 +49,13 @@ export default function Navbar({ current }: { current: Route }) {
   }, [open])
 
   return (
-    <header className="relative z-[3000] flex justify-center pb-5 pt-5">
+    // Floats over the page: only the pill takes clicks, the room around it lets them through.
+    <header className="pointer-events-none sticky top-0 z-[3000] flex justify-center pb-5 pt-5">
       <nav
         aria-label={t('nav.label')}
-        className="relative flex w-[94%] items-center justify-between rounded-full bg-brand-primary px-3 py-2.5 text-brand-blush shadow-lg shadow-brand-primary/25 md:w-4/5"
+        className="pointer-events-auto relative flex w-[94%] items-center justify-between rounded-full bg-brand-primary px-3 py-2.5 text-brand-blush shadow-lg shadow-brand-primary/25 md:w-4/5"
       >
-        <a href="#/mapa" aria-label="Mission Catalog" className="flex items-center gap-3">
+        <a href="#/inicio" aria-label="Mission Catalog" className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-full bg-brand-blush">
             <svg viewBox="0 0 24 24" className="size-5 fill-brand-primary" aria-hidden="true">
               <path d="M12 2C8.1 2 5 5 5 8.800 5 14 12 22 12 22s7-8 7-13.200C19 5 15.900 2 12 2zm0 9.500a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400z" />

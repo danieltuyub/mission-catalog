@@ -22,6 +22,7 @@ const TABS: readonly AdminTab[] = [
   { id: 'validaciones', group: 'revision', permissions: ['profiles.verify'] },
   { id: 'pines', group: 'contenido', permissions: ['pins.write'] },
   { id: 'proyectos', group: 'contenido', permissions: ['projects.update_any', 'projects.delete_any'] },
+  { id: 'portada', group: 'contenido', permissions: ['home.manage'] },
   { id: 'catalogos', group: 'contenido', permissions: ['catalogs.manage'] },
   { id: 'usuarios', group: 'personas', permissions: ['users.manage'] },
   { id: 'roles', group: 'personas', permissions: ['*'] },

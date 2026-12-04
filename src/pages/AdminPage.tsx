@@ -17,6 +17,7 @@ import ApplicationsAdminSection from './admin/ApplicationsAdminSection'
 import AuditSection from './admin/AuditSection'
 import CatalogsSection from './admin/CatalogsSection'
 import ContactInboxSection from './admin/ContactInboxSection'
+import HomePageSection from './admin/HomePageSection'
 import HomeSection from './admin/HomeSection'
 import ModerationSection from './admin/ModerationSection'
 import PinsSection from './admin/PinsSection'
@@ -37,6 +38,7 @@ const CONTENT: Record<Exclude<AdminSection, 'inicio'>, ComponentType> = {
   usuarios: UsersSection,
   roles: RolesSection,
   zonas: ZonesSection,
+  portada: HomePageSection,
   catalogos: CatalogsSection,
   mensajes: ModerationSection,
   contacto: ContactInboxSection,

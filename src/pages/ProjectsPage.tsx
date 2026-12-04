@@ -55,6 +55,9 @@ interface Props {
   filterDebounceMs?: number
 }
 
+/** What the floating navbar covers at the top of the screen. */
+const NAVBAR_CLEARANCE_PX = 80
+
 const withoutMine = (f: Filters): Filters => (f.mine ? { ...f, mine: false } : f)
 
 export default function ProjectsPage({
@@ -143,9 +146,9 @@ export default function ProjectsPage({
   const changePage = (next: number) => {
     setPage(next)
     const header = headerRef.current
-    if (header && header.getBoundingClientRect().top < 0) {
+    if (header && header.getBoundingClientRect().top < NAVBAR_CLEARANCE_PX) {
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      header.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      header.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     }
   }
 
@@ -162,7 +165,7 @@ export default function ProjectsPage({
   return (
     <div className="mx-auto w-[94%] md:w-4/5">
       <div className="xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:items-start xl:gap-6">
-        <aside className="xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto xl:p-1 xl:-m-1">
+        <aside className="xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:p-1 xl:-m-1">
           <button
             type="button"
             aria-expanded={filtersOpen}

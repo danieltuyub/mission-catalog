@@ -294,26 +294,23 @@ describe('Navbar', () => {
 describe('Footer', () => {
   afterEach(() => {
     vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
-    window.location.hash = ''
   })
 
-  it('invites visitors to write to us on public pages', () => {
-    window.location.hash = '#/mapa'
-    render(<Footer />)
+  it('invites visitors to write to us on the home page', () => {
+    render(<Footer variant="home" />)
     expect(screen.getByRole('link', { name: 'Contáctanos' })).toBeInTheDocument()
   })
 
-  it.each(['#/cuenta/mensajes', '#/admin/usuarios', '#/proyectos/nuevo'])('is the short one on %s', (hash) => {
-    window.location.hash = hash
+  it('does not invite in the card variant, which keeps the contact link', () => {
     render(<Footer />)
     expect(screen.queryByRole('link', { name: 'Contáctanos' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Contacto' })).toBeInTheDocument()
     expect(screen.getByText(/© /)).toBeInTheDocument()
   })
 
   it.each([['an admin', ADMIN], ['a subscriber', SUBSCRIBER]])('does not invite or link contact to %s', (_, auth) => {
     vi.mocked(getAuthSnapshot).mockReturnValue(auth)
-    window.location.hash = '#/mapa'
-    render(<Footer />)
+    render(<Footer variant="home" />)
     expect(screen.queryByRole('link', { name: 'Contáctanos' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Contacto' })).not.toBeInTheDocument()
   })

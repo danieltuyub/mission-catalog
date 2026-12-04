@@ -19,7 +19,7 @@ describe('LanguageSwitch', () => {
     render(
       <>
         <LanguageSwitch />
-        <Footer />
+        <Footer variant="home" />
       </>,
     )
     expect(screen.getByText('Contáctanos')).toBeInTheDocument()

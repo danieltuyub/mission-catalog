@@ -1137,6 +1137,24 @@ select pg_temp.fails($q$ select pg_temp.apply() $q$, 'forbidden');
 select pg_temp.root();
 
 -- ---------------------------------------------------------------------------
+-- Home page
+-- ---------------------------------------------------------------------------
+select pg_temp.root();
+select pg_temp.act_as(pg_temp.u(4));
+insert into public.home_videos (title, youtube_id, active) values ('QA', 'aaaaaaaaaaa', true);
+select pg_temp.ok((select count(*) from public.home_videos where active) = 1, 'only one video is on show');
+select pg_temp.fails($q$ select public.set_home_projects(array(select gen_random_uuid() from generate_series(1, 7))) $q$, 'too_many');
+select public.set_home_projects('{}'::uuid[]);
+select pg_temp.act_as(null);
+select pg_temp.ok((select count(*) from public.home_videos) = 1, 'visitors see only the video on show');
+select pg_temp.fails($q$ insert into public.home_videos (title, youtube_id) values ('x', 'bbbbbbbbbbb') $q$, 'permission denied');
+select pg_temp.fails($q$ select public.set_home_projects('{}'::uuid[]) $q$, 'permission denied');
+select pg_temp.act_as(pg_temp.u(5));
+select pg_temp.fails($q$ insert into public.home_videos (title, youtube_id) values ('x', 'bbbbbbbbbbb') $q$, 'row-level security');
+select pg_temp.fails($q$ select public.set_home_projects('{}'::uuid[]) $q$, 'forbidden');
+select pg_temp.root();
+
+-- ---------------------------------------------------------------------------
 -- Deleting an account takes its data with it
 -- ---------------------------------------------------------------------------
 delete from auth.users where id in (pg_temp.u(1), pg_temp.u(3));
