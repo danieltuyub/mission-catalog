@@ -178,6 +178,12 @@ function Dock({ userId }: { userId: string }) {
     chatActivity()
   }, [reload])
 
+  // A page may have just opened a conversation the list does not have yet.
+  const shown = target?.conversationId
+  useEffect(() => {
+    if (shown) reload()
+  }, [shown, reload])
+
   // The messages page is already this, whole.
   if (section === 'mensajes') return null
   if (open)

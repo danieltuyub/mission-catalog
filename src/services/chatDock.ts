@@ -1,3 +1,6 @@
+import type { Message } from '../types'
+import { showToast } from './toast'
+
 /** The conversation panel anchored to the bottom of the site: what it shows, whatever page asked for it. */
 export interface ChatTarget {
   otherId: string
@@ -46,6 +49,28 @@ export function subscribeChatDock(listener: () => void): () => void {
 export function openChat(target: ChatTarget) {
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   set({ open: true, target })
+}
+
+/** From `md` the panel leaves the page in sight; below it takes the whole screen. */
+const roomBeside = () => window.matchMedia?.('(min-width: 768px)').matches ?? true
+
+/**
+ * After the first message written from a page: its conversation opens in the panel. On a phone, where that would
+ * cover the page, only if asked for.
+ */
+export function followSentMessage(sent: Message, about: string, said: string, see: string) {
+  const open = () =>
+    openChat({
+      otherId: sent.recipient_id,
+      projectId: sent.project_id,
+      pinId: sent.pin_id,
+      conversationId: sent.conversation_id,
+      name: '',
+      about,
+    })
+  if (!roomBeside()) return showToast(said, { label: see, onClick: open })
+  open()
+  showToast(said)
 }
 
 export const expandChatDock = () => set({ ...state, open: true })

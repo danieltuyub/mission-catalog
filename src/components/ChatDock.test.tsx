@@ -9,6 +9,8 @@ vi.mock('../services/messages', async (importOriginal) => ({
 }))
 
 import { getAuthSnapshot } from '../services/authService'
+import { followSentMessage, getChatDock, resetChatDock } from '../services/chatDock'
+import { getToast } from '../services/toast'
 import { SIGNED_OUT, SUBSCRIBER } from '../test/auth'
 import ChatDock from './ChatDock'
 
@@ -71,5 +73,21 @@ describe('ChatDock', () => {
 
     vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
     expect(render(<ChatDock />).container).toBeEmptyDOMElement()
+  })
+
+  it('on a phone opens the conversation just started only if asked', () => {
+    resetChatDock()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    followSentMessage(
+      { id: 'm1', conversation_id: 'c1', sender_id: 'sub-1', recipient_id: 'u1', project_id: 'p1', pin_id: null, body: 'Hola', created_at: 'x' } as never,
+      'Casa Norte',
+      'Mensaje enviado',
+      'Ver mensajes',
+    )
+    expect(getChatDock().open).toBe(false)
+    getToast()?.action?.onClick()
+    expect(getChatDock()).toMatchObject({ open: true, target: { conversationId: 'c1' } })
+    resetChatDock()
+    vi.unstubAllGlobals()
   })
 })

@@ -15,6 +15,7 @@ import { useDelayed } from '../hooks/useDelayed'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
 import { useSavedProjects } from '../hooks/useSavedProjects'
+import { followSentMessage } from '../services/chatDock'
 import { loginToastAction, loginUrl } from '../services/authRedirect'
 import { originBack, readEditOrigin } from '../services/editOrigin'
 import { sendProjectMessage } from '../services/messages'
@@ -131,14 +132,9 @@ export default function ProjectDetailPage({ id }: { id: string }) {
           projectName={project.name}
           onCancel={() => setComposing(false)}
           onSend={async (body) => {
-            await sendProjectMessage(project.id, body)
+            const sent = await sendProjectMessage(project.id, body)
             setComposing(false)
-            showToast(t('sent'), {
-              label: t('viewMessages'),
-              onClick: () => {
-                window.location.hash = '#/cuenta/mensajes'
-              },
-            })
+            followSentMessage(sent, project.name, t('sent'), t('viewMessages'))
           }}
         />
       )}
