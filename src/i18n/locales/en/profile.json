@@ -72,7 +72,9 @@
     "title": "Sent by",
     "form": "Who sends you",
     "none": "No sender stated.",
-    "noneOwn": "Optional: the church, ministry or pastor that sends you.",
+    "hint": "Who backs the ministry of your profile and can be contacted if needed. Optional.",
+    "hintOther": "Who backs the ministry of this profile and can be contacted if needed.",
+    "noneOwn": "You have not said who sends you yet.",
     "remove": "Remove sender"
   },
   "verification": {

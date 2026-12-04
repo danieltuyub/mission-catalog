@@ -68,24 +68,18 @@ function Sheet({ userId, viewOnly, onStale }: { userId: string; viewOnly: boolea
                       <TestimonyCard {...props} pending={pending?.testimony} onSaved={(changed) => saved('testimony', changed)} />
                       <SkillsCard {...props} pending={pending?.spiritual_skills} onSaved={(changed) => saved('spiritual_skills', changed)} />
                       <TrainingsCard {...props} />
-                      <SenderCard {...props} />
                       <BackersCard {...props} />
                     </div>
-                    {/* On one column the status closes the sheet, as the place to verify from. */}
-                    <div className="flex min-w-0 flex-col gap-4">
+                    {/* The status closes the sheet, as the place to verify from. */}
+                    <div className="min-w-0 space-y-4">
+                      <SenderCard {...props} />
                       {/* In a sheet just to be read, the testimony card already says where they are from. */}
-                      {!viewOnly && (
-                        <div className="@4xl:order-2">
-                          <LocationCard {...props} version={version} />
-                        </div>
-                      )}
-                      <div className="@4xl:order-1">
-                        <VerificationCard
-                          userId={userId}
-                          version={version}
-                          review={read ? { seen: { ...read, ...own }, onDone: reread, onStale } : undefined}
-                        />
-                      </div>
+                      {!viewOnly && <LocationCard {...props} version={version} />}
+                      <VerificationCard
+                        userId={userId}
+                        version={version}
+                        review={read ? { seen: { ...read, ...own }, onDone: reread, onStale } : undefined}
+                      />
                     </div>
                   </div>
                 </>

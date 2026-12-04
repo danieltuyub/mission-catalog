@@ -72,7 +72,9 @@
     "title": "Quién envía",
     "form": "Quién te envía",
     "none": "No se indicó quién envía.",
-    "noneOwn": "Opcional: la iglesia, ministerio o pastor que te envía.",
+    "hint": "Quien respalda el ministerio de tu ficha y puede ser contactado si es necesario. Opcional.",
+    "hintOther": "Quien respalda el ministerio de esta ficha y puede ser contactado si es necesario.",
+    "noneOwn": "Aún no has indicado quién te envía.",
     "remove": "Quitar quién envía"
   },
   "verification": {
