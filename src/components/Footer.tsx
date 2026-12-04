@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { openFromTop } from '../services/scrollTop'
 
 const LINKS = [
+  { href: '#/inicio', key: 'nav.home' },
   { href: '#/mapa', key: 'nav.map' },
   { href: '#/proyectos', key: 'nav.projects' },
   { href: '#/contacto', key: 'nav.contact' },
@@ -59,7 +61,7 @@ export default function Footer({ variant = 'card' }: Props) {
             <ul className={invite ? 'space-y-2' : 'space-y-3'}>
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className={quiet}>
+                  <a href={l.href} onClick={l.href === '#/inicio' ? openFromTop : undefined} className={quiet}>
                     {t(l.key)}
                   </a>
                 </li>

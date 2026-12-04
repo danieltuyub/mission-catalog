@@ -1,6 +1,7 @@
 {
   "nav": {
     "label": "Principal",
+    "home": "Inicio",
     "map": "Mapa",
     "projects": "Proyectos",
     "contact": "Contacto",

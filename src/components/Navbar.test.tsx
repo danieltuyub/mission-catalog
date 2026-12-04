@@ -291,6 +291,30 @@ describe('Navbar', () => {
   })
 })
 
+describe('Home link', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    window.location.hash = ''
+  })
+
+  it('is first in the menu, marked on the home page', () => {
+    render(<Navbar current="inicio" />)
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '#/inicio')
+  })
+
+  it.each(['Mission Catalog', 'Inicio'])('from "%s" opens the home page at the top, closing the phone menu', async (name) => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    window.location.hash = '#/mapa'
+    render(<Navbar current="mapa" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    await userEvent.click(screen.getByRole('link', { name }))
+    expect(window.location.hash).toBe('#/inicio')
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
 describe('Footer', () => {
   afterEach(() => {
     vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
