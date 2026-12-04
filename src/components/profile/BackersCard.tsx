@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import { useLoad } from '../../hooks/useLoad'
@@ -27,7 +27,13 @@ export function BackerForm<T extends BackerInput & { contactName?: string }>({
   write,
   onDone,
   onCancel,
+  plain = false,
+  extra,
 }: {
+  /** The whole card is the form: no box of its own, as the other cards. */
+  plain?: boolean
+  /** At the start of the buttons. */
+  extra?: ReactNode
   label: string
   initial: T
   write: (backer: T) => Promise<void>
@@ -59,8 +65,8 @@ export function BackerForm<T extends BackerInput & { contactName?: string }>({
   ] as const
 
   return (
-    <form noValidate aria-label={label} onSubmit={submit} className="space-y-3 rounded-md bg-stone-50 p-3">
-      <fieldset disabled={status.saving} className="grid gap-3 sm:grid-cols-2">
+    <form noValidate aria-label={label} onSubmit={submit} className={plain ? 'space-y-4' : 'space-y-3 rounded-md bg-stone-50 p-3'}>
+      <fieldset disabled={status.saving} className={`grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] ${plain ? 'gap-4' : 'gap-3'}`}>
         <label className="block text-sm text-gray-700">
           {t('backers.kind')}
           <FormSelect
@@ -83,13 +89,14 @@ export function BackerForm<T extends BackerInput & { contactName?: string }>({
               maxLength={f.max}
               value={backer[f.key]}
               onChange={(e) => set({ [f.key]: e.target.value })}
-              className={`${inputClass} mt-1 w-full bg-white`}
+              className={`${inputClass} mt-1 w-full ${plain ? '' : 'bg-white'}`}
             />
           </label>
         ))}
       </fieldset>
       {status.error && <ErrorText>{status.error}</ErrorText>}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {extra && <div className="mr-auto">{extra}</div>}
         <button type="button" onClick={onCancel} disabled={status.saving} className={ghostButton}>
           {t('cancel')}
         </button>

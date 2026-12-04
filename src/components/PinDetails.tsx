@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { followSentMessage } from '../services/chatDock'
 import { loginUrl } from '../services/authRedirect'
 import { can } from '../services/permissions'
 import { getPinContactState, type PinContactState } from '../services/pinContacts'
@@ -122,14 +123,9 @@ export default function PinDetails({ pin }: { pin: Pin }) {
           projectName={pin.title}
           onCancel={() => setComposing(false)}
           onSend={async (body) => {
-            await sendPinMessage(pin.id, body)
+            const sent = await sendPinMessage(pin.id, body)
             setComposing(false)
-            showToast(t('details.sent'), {
-              label: t('details.viewMessages'),
-              onClick: () => {
-                window.location.hash = '#/cuenta/mensajes'
-              },
-            })
+            followSentMessage(sent, pin.title, t('details.sent'), t('details.viewMessages'))
           }}
         />
       )}

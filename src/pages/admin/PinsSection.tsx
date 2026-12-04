@@ -296,7 +296,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
                   <img src={pinImageUrl(pin.image_path)} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl bg-stone-200 object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold text-brand-primary">
+                  <h3 className="truncate text-sm font-semibold text-brand-primary">
                     <button
                       type="button"
                       title={t('pins.seeOnMap')}

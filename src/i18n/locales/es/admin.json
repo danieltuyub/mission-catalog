@@ -433,7 +433,6 @@
   },
   "chat": {
     "open": "Mensajes",
-    "label": "Mensajes con {{name}}",
     "about": "Solicita el rol {{role}}",
     "close": "Cerrar mensajes",
     "unread": "{{count}} sin leer"

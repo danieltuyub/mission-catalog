@@ -19,7 +19,9 @@ Que quien lee una ficha sepa quién es la persona, quién la envía y a quién p
 ### Quién envía
 
 - Iglesia, ministerio o pastor que respalda y envía a la persona. Es de la ficha, no de cada proyecto.
-- Opcional y uno solo. Va en su propia tarjeta, aparte de Referencias.
+- Opcional y uno solo. Va en su propia tarjeta, aparte de Referencias, arriba de la segunda columna, con la
+  explicación de que respalda el ministerio de la ficha y puede ser contactado si es necesario.
+- El estado de validación cierra la segunda columna.
 - Tipo, nombre, persona de contacto (opcional) y teléfono o correo.
 - No se valida y no quita validaciones. Sus cambios quedan en Auditoría.
 - No se muestra en el mapa.
@@ -38,3 +40,4 @@ Que quien lee una ficha sepa quién es la persona, quién la envía y a quién p
 ## Historial
 
 - 2026-12-03: quién envía, aviso de solo lectura y ubicación en fichas ajenas.
+- 2026-12-03: quién envía pasa a la segunda columna, con su explicación; el estado de validación al final.

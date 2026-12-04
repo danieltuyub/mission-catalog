@@ -49,7 +49,7 @@ function Thread({ conversation, userA, userB }: { conversation: ModerationConver
           </svg>
         </a>
         <div className="min-w-0">
-          <h2 title={title(conversation)} className="truncate font-semibold text-brand-primary">
+          <h2 title={title(conversation)} className="truncate text-sm font-semibold text-brand-primary">
             {title(conversation)}
           </h2>
           <p className="truncate text-xs text-stone-500">

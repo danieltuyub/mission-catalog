@@ -21,42 +21,54 @@ function Sender({ userId, sender, reload, editing, onClose }: BodyProps) {
     reload()
   }
 
+  const hint = <p className="text-xs text-stone-500">{own ? t('sender.hint') : t('sender.hintOther')}</p>
+
   if (editing)
     return (
       <div className="space-y-4">
+        {hint}
         <BackerForm
+          plain
           label={t('sender.form')}
           initial={sender ?? EMPTY}
           write={(next) => (sender ? updateSender(userId, next) : addSender(userId, next))}
           onDone={done}
           onCancel={onClose}
+          extra={
+            sender && (
+              <ConfirmButton
+                label={t('sender.remove')}
+                confirmLabel={t('backers.confirmRemove')}
+                disabled={removal.saving}
+                onConfirm={() =>
+                  void removal.save({
+                    write: async () => {
+                      await deleteSender(userId)
+                      done()
+                    },
+                  })
+                }
+              />
+            )
+          }
         />
         {removal.error && <ErrorText>{removal.error}</ErrorText>}
-        {sender && (
-          <ConfirmButton
-            label={t('sender.remove')}
-            confirmLabel={t('backers.confirmRemove')}
-            disabled={removal.saving}
-            onConfirm={() =>
-              void removal.save({
-                write: async () => {
-                  await deleteSender(userId)
-                  done()
-                },
-              })
-            }
-          />
-        )}
       </div>
     )
 
-  if (!sender) return <p className="text-sm text-stone-500">{own ? t('sender.noneOwn') : t('sender.none')}</p>
   return (
-    <div className="min-w-0">
-      <p className="text-sm font-semibold text-brand-primary">{sender.name}</p>
-      <p className="break-words text-[13px] text-stone-500">
-        {[t(`backers.kinds.${sender.kind}`), sender.contactName, sender.phone, sender.email].filter(Boolean).join(' · ')}
-      </p>
+    <div className="space-y-4">
+      {hint}
+      {sender ? (
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-brand-primary">{sender.name}</p>
+          <p className="break-words text-[13px] text-stone-500">
+            {[t(`backers.kinds.${sender.kind}`), sender.contactName, sender.phone, sender.email].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-stone-500">{own ? t('sender.noneOwn') : t('sender.none')}</p>
+      )}
     </div>
   )
 }

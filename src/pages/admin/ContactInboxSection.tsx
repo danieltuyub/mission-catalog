@@ -116,7 +116,7 @@ export default function ContactInboxSection() {
                 </svg>
               </a>
               <div className="min-w-0 flex-1">
-                <h2 title={active.name} className="truncate font-semibold text-brand-primary">
+                <h2 title={active.name} className="truncate text-sm font-semibold text-brand-primary">
                   {t('contactInbox.from', { name: active.name })}
                 </h2>
                 <p className="truncate text-xs text-stone-500">{t('contactInbox.sent', { when: when(active.createdAt) })}</p>

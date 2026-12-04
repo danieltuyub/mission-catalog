@@ -29,6 +29,8 @@ interface Props {
   onToggleSaved?: () => void
   /** While the session or the saved marks are still loading. */
   saveDisabled?: boolean
+  /** A smaller title, for the lists inside "Mi espacio". */
+  compact?: boolean
 }
 
 export default function ProjectCard({
@@ -39,6 +41,7 @@ export default function ProjectCard({
   saved = false,
   onToggleSaved,
   saveDisabled = false,
+  compact = false,
 }: Props) {
   const { t, i18n } = useTranslation('projects')
   const statusLabel = useStatusLabel()
@@ -83,7 +86,7 @@ export default function ProjectCard({
 
       <div className="flex min-w-0 flex-1 flex-col p-5">
         <h3
-          className={`truncate text-lg font-semibold text-brand-primary ${
+          className={`truncate ${compact ? 'text-base' : 'text-lg'} font-semibold text-brand-primary ${
             onToggleSaved && editable ? 'sm:pr-24' : onToggleSaved || editable ? 'sm:pr-12' : ''
           }`}
         >

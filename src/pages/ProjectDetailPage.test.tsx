@@ -40,6 +40,7 @@ import {
 import { getAuthSnapshot } from '../services/authService'
 import { listSavedProjectIds, saveProject, unsaveProject } from '../services/savedProjects'
 import { getProjectSkillChoices } from '../services/projectSkills'
+import { getChatDock } from '../services/chatDock'
 import { getToast } from '../services/toast'
 import { SKILLS } from '../test/skills'
 import ProjectDetailPage from './ProjectDetailPage'
@@ -138,10 +139,10 @@ describe('ProjectDetailPage', () => {
 
     beforeEach(() => {
       getProjectById.mockResolvedValue(contact)
-      sendProjectMessage.mockReset().mockResolvedValue({})
+      sendProjectMessage.mockReset().mockResolvedValue({ id: 'm1', conversation_id: 'c1', sender_id: 'sub-1', recipient_id: 'creator-9', project_id: project.id, pin_id: null, body: 'Hola', created_at: '2026-12-01T00:00:00Z' })
     })
 
-    it('opens the composer for members, sends and confirms with a link to the inbox', async () => {
+    it('opens the composer for members, sends and opens the conversation in the panel', async () => {
       render(<ProjectDetailPage id="abc" />)
       await screen.findByRole('heading', { name: 'Iglesia Norte' })
       await userEvent.click(button())
@@ -150,9 +151,8 @@ describe('ProjectDetailPage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Enviar' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(sendProjectMessage).toHaveBeenCalledWith(project.id, 'Hola, me interesa')
-      expect(getToast()).toMatchObject({ message: 'Mensaje enviado', action: { label: 'Ver mensajes' } })
-      getToast()?.action?.onClick()
-      expect(window.location.hash).toBe('#/cuenta/mensajes')
+      expect(getToast()?.message).toBe('Mensaje enviado')
+      expect(getChatDock()).toMatchObject({ open: true, target: { conversationId: 'c1', otherId: 'creator-9', projectId: project.id } })
     })
 
     it('keeps the composer open and shows why when sending fails', async () => {

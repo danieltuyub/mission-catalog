@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAuthSnapshot } from '../services/authService'
+import { getChatDock } from '../services/chatDock'
 import { getToast } from '../services/toast'
 import { SIGNED_OUT, SUBSCRIBER } from '../test/auth'
 import type { Pin } from '../types'
@@ -39,7 +40,7 @@ const button = () => screen.queryByRole('button', { name: /Enviar mensaje/ })
 beforeEach(() => {
   getPinContactState.mockReset().mockResolvedValue('other')
   getPinSkills.mockReset().mockResolvedValue([])
-  sendPinMessage.mockReset().mockResolvedValue({})
+  sendPinMessage.mockReset().mockResolvedValue({ id: 'm1', conversation_id: 'c1', sender_id: 'sub-1', recipient_id: 'creator-9', project_id: null, pin_id: 'pin 1', body: 'Hola', created_at: '2026-12-01T00:00:00Z' })
   vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
   window.location.hash = '#/mapa'
 })
@@ -57,6 +58,7 @@ describe('PinDetails message button', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enviar' }))
     expect(sendPinMessage).toHaveBeenCalledWith('pin 1', 'Hola')
     await waitFor(() => expect(getToast()?.message).toBe('Mensaje enviado'))
+    expect(getChatDock()).toMatchObject({ open: true, target: { conversationId: 'c1', pinId: 'pin 1' } })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 

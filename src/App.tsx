@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import ChatDock from './components/ChatDock'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import RequireAuth from './components/RequireAuth'
@@ -60,6 +61,7 @@ export default function App() {
         )}
       </main>
       <Footer />
+      <ChatDock />
       <Toaster />
     </div>
   )

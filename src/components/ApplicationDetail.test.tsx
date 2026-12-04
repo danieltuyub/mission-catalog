@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./profile/ProfileCards', () => ({ default: ({ userId }: { userId: string }) => <p>ficha {userId}</p> }))
 const sendReply = vi.hoisted(() => vi.fn())
-const thread = vi.hoisted(() => ({ getProjectThread: vi.fn(), listThread: vi.fn() }))
+const thread = vi.hoisted(() => ({ getProjectThread: vi.fn(), listThread: vi.fn(), listConversations: vi.fn(async () => []) }))
 vi.mock('../services/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/messages')>()),
   sendReply,
@@ -20,6 +20,7 @@ import { getAuthSnapshot } from '../services/authService'
 import { getProjectSkillChoices } from '../services/projectSkills'
 import { CREATOR, SIGNED_OUT } from '../test/auth'
 import ApplicationDetail from './ApplicationDetail'
+import ChatDock from './ChatDock'
 
 const PENDING: ApplicationDetails = {
   id: 'a1',
@@ -35,7 +36,13 @@ const PENDING: ApplicationDetails = {
 }
 const skill = (id: string) => ({ id, category: 'spiritual' as const, nameEs: id, nameEn: id, active: true, area: null })
 
-const show = () => render(<ApplicationDetail applicationId="a1" back="#/cuenta/postulaciones/recibidas" />)
+const show = () =>
+  render(
+    <>
+      <ApplicationDetail applicationId="a1" back="#/cuenta/postulaciones/recibidas" />
+      <ChatDock />
+    </>,
+  )
 
 beforeEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(CREATOR)

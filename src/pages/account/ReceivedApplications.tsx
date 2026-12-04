@@ -37,7 +37,7 @@ export default function ReceivedApplications() {
         {shown.map((a) => (
           <li key={a.id} className={`${card} space-y-2`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+              <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
                 <a href={`#/cuenta/postulaciones/recibidas/${a.id}`} className="hover:underline focus-visible:outline-2 focus-visible:outline-brand-sage">
                   {a.applicantName || t('view.noName', { ns: 'profile' })}
                 </a>
