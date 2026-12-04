@@ -45,7 +45,7 @@ function RequestItem({ request }: { request: PinRequest }) {
       {request.image_path && <RequestImage path={request.image_path} />}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 title={request.title} className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+          <h3 title={request.title} className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
             {request.title}
           </h3>
           <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${status.chip}`}>{t(`requests.${request.status}`)}</span>
@@ -69,7 +69,7 @@ function OwnPinItem({ pin, onEdit }: { pin: OwnPin; onEdit: () => void }) {
   return (
     <li className={`${card} flex flex-wrap items-center gap-3`}>
       <div className="min-w-0 flex-1">
-        <h3 title={pin.title} className="truncate font-semibold text-brand-primary">
+        <h3 title={pin.title} className="truncate text-sm font-semibold text-brand-primary">
           {pin.title}
         </h3>
         <p className="text-sm text-stone-500">{[kindLabel(pin.kind), placeLabel(pin) || t('myPins.noPlace')].filter(Boolean).join(' · ')}</p>

@@ -71,7 +71,7 @@ function SentApplications() {
           {applications.map((a) => (
             <li key={a.id} className={`${card} space-y-2`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="min-w-0 flex-1 truncate font-semibold text-brand-primary">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-primary">
                   <a href={projectUrl(a.projectId)} className="hover:underline focus-visible:outline-2 focus-visible:outline-brand-sage">
                     {a.projectName ?? t('applications.project')}
                   </a>

@@ -105,7 +105,7 @@ export default function NewUserForm({ onCreated, onClose, zoning = null }: Props
   if (created) {
     return (
       <section aria-label={t('newUser.created')} className={`${card} space-y-3`}>
-        <h3 className="font-semibold text-brand-primary">{t('newUser.created')}</h3>
+        <h3 className="text-sm font-semibold text-brand-primary">{t('newUser.created')}</h3>
         <p className="text-sm text-stone-600">
           {t('newUser.handOver')} <strong className="font-medium">{t('newUser.passwordOnce')}</strong>
           {t('newUser.handOverEnd')}
@@ -143,7 +143,7 @@ export default function NewUserForm({ onCreated, onClose, zoning = null }: Props
 
   return (
     <form onSubmit={submit} aria-label={t('newUser.title')} className={`${card} space-y-3`}>
-      <h3 className="font-semibold text-brand-primary">{t('newUser.title')}</h3>
+      <h3 className="text-sm font-semibold text-brand-primary">{t('newUser.title')}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm text-stone-600 sm:col-span-2">
           {t('newUser.email')}

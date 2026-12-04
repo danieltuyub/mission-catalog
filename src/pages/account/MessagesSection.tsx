@@ -96,7 +96,7 @@ function Thread({ conversation, userId, onChanged }: ThreadProps) {
               </svg>
             </a>
             <div className="min-w-0">
-              <h2 title={title(conversation)} className="truncate font-semibold text-brand-primary">
+              <h2 title={title(conversation)} className="truncate text-sm font-semibold text-brand-primary">
                 {conversation.projectId || conversation.pinId ? (
                   <a
                     href={conversation.projectId ? `#/proyectos/${conversation.projectId}` : `#/mapa?pin=${conversation.pinId}`}

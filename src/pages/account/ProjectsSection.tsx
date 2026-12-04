@@ -107,6 +107,7 @@ export default function ProjectsSection() {
           {shown.map((project) => (
             <li key={project.id}>
               <ProjectCard
+                compact
                 project={project}
                 from={tab.id}
                 editable={canEditProject(auth, project)}

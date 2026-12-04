@@ -415,7 +415,7 @@ function CatalogPanel({ kind, items, areas, reload }: { kind: CatalogKind; items
       <div className="flex flex-col gap-4 border-b border-stone-100 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-semibold text-brand-primary">{t(`catalogs.kinds.${kind}`)}</h2>
+            <h2 className="text-sm font-semibold text-brand-primary">{t(`catalogs.kinds.${kind}`)}</h2>
             <p className="text-xs text-stone-500">{t(`catalogs.groups.${group.id}`)}</p>
           </div>
           <button type="button" onClick={() => setEditing('new')} disabled={busy || noArea || editing === 'new'} className={`${primaryButton} gap-1.5`}>
