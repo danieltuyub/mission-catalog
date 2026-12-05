@@ -11,6 +11,8 @@ export const AUDIT_ACTIONS = [
   'pin_request.reopened',
   'pin.updated',
   'pin.contact_changed',
+  'pin.hidden',
+  'pin.unhidden',
   'pin.deleted',
   'project.updated',
   'project.images_changed',

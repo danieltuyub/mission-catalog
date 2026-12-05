@@ -127,6 +127,7 @@
     "sent": "Solicitud enviada",
     "photo": "Foto (se publica al autorizar)",
     "preview": "Vista previa de la foto",
-    "removePhoto": "Quitar foto"
+    "removePhoto": "Quitar foto",
+    "hiddenByAdmin": "Un administrador ocultó tu pin: no aparece en el mapa."
   }
 }

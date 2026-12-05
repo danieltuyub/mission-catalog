@@ -360,7 +360,7 @@ select pg_temp.keep('pin', (select id::text from public.pins where profile_user_
 select pg_temp.act_as(null);
 select pg_temp.ok(not exists (select 1 from public.pins where id = pg_temp.kept('pin')::uuid), 'hidden without opt-in');
 select pg_temp.act_as(pg_temp.u(1));
-select pg_temp.ok(public.profile_pin_state(pg_temp.u(1)) = '{"authorized": true, "visible": false}', 'owner sees the state');
+select pg_temp.ok(public.profile_pin_state(pg_temp.u(1)) = '{"authorized": true, "visible": false, "hidden": false}', 'owner sees the state');
 update public.profile_details set show_on_map = true where user_id = pg_temp.u(1);
 select pg_temp.act_as(null);
 select pg_temp.ok(not exists (select 1 from public.pins where id = pg_temp.kept('pin')::uuid), 'hidden without a verified testimony');
@@ -1205,6 +1205,31 @@ select pg_temp.ok(
   and not exists (select 1 from public.pin_requests where profile_user_id = pg_temp.u(1)),
   'account deletion cascades'
 );
+
+-- Hidden pins: `pins.hide` decides; they leave the map and open no conversation.
+select pg_temp.root();
+insert into public.pins (title, lat, lng, country) values ('QA oculto', 21, -89.6, 'México');
+select pg_temp.keep('hide_pin', id::text) from public.pins where title = 'QA oculto';
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select public.set_pin_hidden(pg_temp.kept('hide_pin')::uuid, true, 'x') $q$, 'forbidden');
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.fails($q$ select public.set_pin_hidden(pg_temp.kept('hide_pin')::uuid, true, ' ') $q$, 'invalid_reason');
+select public.set_pin_hidden(pg_temp.kept('hide_pin')::uuid, true, 'Duplicado');
+select pg_temp.ok(
+  exists (select 1 from public.pins where title = 'QA oculto') and (select reason = 'Duplicado' from public.pin_hidden where pin_id = pg_temp.kept('hide_pin')::uuid),
+  'whoever manages it still reads it, with the reason'
+);
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.ok(not exists (select 1 from public.pins where title = 'QA oculto') and not exists (select 1 from public.pin_hidden), 'members lose it');
+select pg_temp.fails($q$ insert into public.pin_hidden (pin_id, reason) values (pg_temp.kept('hide_pin')::uuid, 'x') $q$, 'permission denied');
+select pg_temp.act_as(null);
+select pg_temp.ok(not exists (select 1 from public.pins where title = 'QA oculto') and not exists (select 1 from public.pin_hidden), 'visitors lose it');
+select pg_temp.act_as(pg_temp.u(4));
+select public.set_pin_hidden(pg_temp.kept('hide_pin')::uuid, false);
+select pg_temp.act_as(null);
+select pg_temp.ok(exists (select 1 from public.pins where title = 'QA oculto'), 'shown again');
+select pg_temp.root();
+select pg_temp.ok((select count(*) from public.audit_log where entity_id = pg_temp.kept('hide_pin') and action in ('pin.hidden', 'pin.unhidden')) = 2, 'both are audited');
 
 -- Published places stay inside the circle the map draws, and away from the real one.
 select pg_temp.ok(

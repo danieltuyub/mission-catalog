@@ -120,6 +120,7 @@ vi.mock('../../services/messages', () => ({
   listThread: svc.listThread,
 }))
 
+import { listHiddenPins, setPinHidden } from '../../services/pinVisibility'
 import { DEFAULT_ADMIN_SORT, saveAdminPageSize, saveAdminSort } from '../../services/adminProjectsView'
 import { getAuthSnapshot } from '../../services/authService'
 import { getToast } from '../../services/toast'
@@ -697,6 +698,20 @@ describe('PinsSection', () => {
     expect(screen.queryByRole('combobox', { name: /Contacto/ })).not.toBeInTheDocument()
   })
 
+  it('hides a pin giving a reason, and filters the hidden ones', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    render(<PinsSection />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Ocultar Pozo' }))
+    await userEvent.type(screen.getByLabelText('Motivo para ocultarlo'), 'Duplicado')
+    vi.mocked(listHiddenPins).mockResolvedValueOnce(new Map([['k1', { reason: 'Duplicado', hiddenAt: '' }]]))
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, ocultar' }))
+    expect(setPinHidden).toHaveBeenCalledWith('k1', true, 'Duplicado')
+    expect(await screen.findByText('Oculto por administración')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mostrar Pozo' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Visibles' }))
+    expect(screen.queryByText('Pozo')).not.toBeInTheDocument()
+  })
+
   it('only lets a profile pin be deleted, hidden ones included', async () => {
     svc.getPins.mockResolvedValue([pin])
     svc.listProfilePins.mockResolvedValue([{ userId: 'u1', visible: false, pin: { ...pin, id: 'k9', title: 'Ana', created_at: '' } }])
@@ -704,7 +719,7 @@ describe('PinsSection', () => {
     render(<PinsSection />)
     const item = (await screen.findByText('Ana Paz')).closest('li')!
     expect(within(item).getByText('Pin de ficha')).toBeInTheDocument()
-    expect(within(item).getByText('Oculto')).toBeInTheDocument()
+    expect(within(item).getByText('Oculto por la persona')).toBeInTheDocument()
     expect(within(item).getByRole('link', { name: 'Ver la ficha de Ana Paz' })).toHaveAttribute('href', '#/admin/pines/u1')
     expect(screen.getAllByRole('link', { name: /Ver la ficha/ })).toHaveLength(1)
     expect(within(item).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()

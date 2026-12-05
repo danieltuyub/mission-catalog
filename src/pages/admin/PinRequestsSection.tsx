@@ -120,7 +120,7 @@ export default function PinRequestsSection({ onPending }: { onPending?: (pending
   // The places already in use are suggested (and their spelling kept).
   useEffect(() => {
     let cancelled = false
-    getPins().then(
+    getPins({ withHidden: true }).then(
       (pins) => !cancelled && setKnown(pins),
       () => {},
     )

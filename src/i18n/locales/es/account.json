@@ -62,7 +62,8 @@
     "editAria": "Proponer cambio a {{title}}",
     "pending": "Cambio pendiente de revisión",
     "sent": "Cambio enviado para revisión",
-    "noPlace": "Sin lugar"
+    "noPlace": "Sin lugar",
+    "hiddenByAdmin": "Oculto por administración"
   },
   "projects": {
     "label": "Proyectos",

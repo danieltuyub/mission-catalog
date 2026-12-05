@@ -171,10 +171,26 @@
     "saved": "Pin updated",
     "savedNoContact": "Pin saved, but the contact could not be changed",
     "profile": "Profile pin",
-    "hidden": "Hidden",
+    "hidden": "Hidden by the person",
     "seeProfile": "View profile",
     "seeProfileAria": "View the profile of {{title}}",
-    "back": "Back to pins"
+    "back": "Back to pins",
+    "hiddenByAdmin": "Hidden by administration",
+    "reason": "Reason: {{text}}",
+    "visibility": "Visibility",
+    "show": {
+      "all": "All",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "hide": "Hide",
+    "unhide": "Show",
+    "hideAria": "Hide {{title}}",
+    "unhideAria": "Show {{title}}",
+    "hideReason": "Why hide it",
+    "confirmHide": "Yes, hide",
+    "hiddenDone": "Pin hidden",
+    "shownDone": "Pin visible again"
   },
   "projects": {
     "label": "Projects",
@@ -307,7 +323,9 @@
       "project_application.in_review": "Started reviewing an application",
       "project_application.approved": "Approved an application",
       "project_application.rejected": "Rejected an application",
-      "project_application.withdrawn": "Withdrew an application"
+      "project_application.withdrawn": "Withdrew an application",
+      "pin.hidden": "Hid a pin",
+      "pin.unhidden": "Showed a pin again"
     },
     "fields": {
       "name": "Name",

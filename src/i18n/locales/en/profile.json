@@ -127,6 +127,7 @@
     "sent": "Request sent",
     "photo": "Photo (published once authorized)",
     "preview": "Photo preview",
-    "removePhoto": "Remove photo"
+    "removePhoto": "Remove photo",
+    "hiddenByAdmin": "An administrator hid your pin: it is not on the map."
   }
 }

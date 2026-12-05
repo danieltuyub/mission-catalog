@@ -38,6 +38,11 @@ vi.mock('../services/savedProjects', () => ({
 }))
 
 // No skill catalog and no project asking for any; individual tests override the mocks.
+vi.mock('../services/pinVisibility', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/pinVisibility')>()),
+  listHiddenPins: vi.fn(async () => new Map()),
+  setPinHidden: vi.fn(async () => {}),
+}))
 vi.mock('../services/projectSkills', () => ({
   getProjectSkillChoices: vi.fn(async () => ({ catalog: [], selected: [] })),
   setProjectSkills: vi.fn(async () => {}),

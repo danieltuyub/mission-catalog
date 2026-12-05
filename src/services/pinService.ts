@@ -31,14 +31,21 @@ export function pinImageUrl(path: string): string {
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
 }
 
-export async function getPins(): Promise<Pin[]> {
+/** `pin_hidden` has a row only for hidden pins, and only for who is told: the rest never read those pins. */
+export const LIST_COLUMNS = `${PIN_COLUMNS}, pin_hidden(pin_id)`
+
+/** The pins of the map. `withHidden` keeps the hidden ones the viewer manages (for administration). */
+export async function getPins({ withHidden = false } = {}): Promise<Pin[]> {
   const { data, error } = await supabase
     .from(TABLE)
-    .select(PIN_COLUMNS)
+    .select(LIST_COLUMNS)
     .order('created_at', { ascending: false })
 
   if (error) throw error
-  return data as Pin[]
+  const rows = data as unknown as (Pin & { pin_hidden?: unknown })[]
+  return rows
+    .filter(({ pin_hidden: mark }) => withHidden || !(Array.isArray(mark) ? mark.length : mark))
+    .map(({ pin_hidden: _mark, ...pin }) => pin)
 }
 
 export type PinPatch = Partial<Pick<Pin, 'title' | 'description' | 'image_path' | 'country' | 'region' | 'city' | 'languages' | 'kind'>>

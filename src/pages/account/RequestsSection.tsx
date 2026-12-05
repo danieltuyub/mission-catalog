@@ -4,6 +4,7 @@ import PinFormModal from '../../components/PinFormModal'
 import { useAuth } from '../../hooks/useAuth'
 import { kindLabel } from '../../services/pinKinds'
 import { listMyPins, submitPinEdit } from '../../services/pinEdits'
+import { useHiddenPins } from '../../hooks/useHiddenPins'
 import { placeLabel } from '../../services/pinPlace'
 import { listMyRequests, MAX_PENDING_REQUESTS, requestImageUrl } from '../../services/pinRequests'
 import { getPins } from '../../services/pinService'
@@ -64,7 +65,7 @@ function RequestItem({ request }: { request: PinRequest }) {
 const card = 'rounded-2xl bg-white p-4 shadow ring-1 ring-black/5'
 
 /** A pin of the user: it can be changed through a proposal that an admin reviews. */
-function OwnPinItem({ pin, onEdit }: { pin: OwnPin; onEdit: () => void }) {
+function OwnPinItem({ pin, hidden, onEdit }: { pin: OwnPin; hidden: boolean; onEdit: () => void }) {
   const { t } = useTranslation('account')
   return (
     <li className={`${card} flex flex-wrap items-center gap-3`}>
@@ -73,6 +74,7 @@ function OwnPinItem({ pin, onEdit }: { pin: OwnPin; onEdit: () => void }) {
           {pin.title}
         </h3>
         <p className="text-sm text-stone-500">{[kindLabel(pin.kind), placeLabel(pin) || t('myPins.noPlace')].filter(Boolean).join(' · ')}</p>
+        {hidden && <p className="mr-2 mt-1 inline-block rounded-full bg-stone-200 px-3 py-0.5 text-xs font-medium text-stone-700">{t('myPins.hiddenByAdmin')}</p>}
         {pin.pending && (
           <p className="mt-1 inline-block rounded-full bg-yellow-100 px-3 py-0.5 text-xs font-medium text-yellow-800">{t('myPins.pending')}</p>
         )}
@@ -111,6 +113,7 @@ export default function RequestsSection() {
   const [chosen, setChosen] = useState<Filter | null>(null)
   const [editing, setEditing] = useState<OwnPin | null>(null)
   const [known, setKnown] = useState<Pin[]>([])
+  const hiddenPins = useHiddenPins()
 
   useEffect(() => {
     if (!userId) return
@@ -177,7 +180,7 @@ export default function RequestsSection() {
             <p className="text-sm text-stone-500">{t('myPins.hint')}</p>
             <ul className="space-y-3">
               {pins.map((pin) => (
-                <OwnPinItem key={pin.id} pin={pin} onEdit={() => setEditing(pin)} />
+                <OwnPinItem key={pin.id} pin={pin} hidden={hiddenPins.has(pin.id)} onEdit={() => setEditing(pin)} />
               ))}
             </ul>
           </>

@@ -19,7 +19,7 @@ vi.mock('./supabaseClient', () => ({
   },
 }))
 
-import { createPin, getPins, PIN_COLUMNS, updatePin } from './pinService'
+import { createPin, getPins, LIST_COLUMNS, PIN_COLUMNS, updatePin } from './pinService'
 
 beforeEach(() => {
   sb.selects.length = 0
@@ -35,6 +35,6 @@ describe('pin columns', () => {
     await getPins()
     await createPin({ title: 'a', lat: 1, lng: 2 })
     await updatePin('1', { title: 'b' })
-    expect(sb.selects).toEqual([PIN_COLUMNS, PIN_COLUMNS, PIN_COLUMNS])
+    expect(sb.selects).toEqual([LIST_COLUMNS, PIN_COLUMNS, PIN_COLUMNS])
   })
 })

@@ -255,6 +255,7 @@ function PinCard({ userId, readOnly, version }: LocationProps) {
             <div className="space-y-4">
               <div className="space-y-1 text-sm">
                 <p className="font-medium text-stone-700">{t(`location.${pin === 'visible' && !own ? 'visibleOther' : pin}`)}</p>
+                {location.hidden && <p className="text-amber-800">{t('location.hiddenByAdmin')}</p>}
                 {location.request?.status === 'pending' && <p className="text-amber-800">{t('location.pending')}</p>}
                 {location.request?.status === 'rejected' && <p className="text-red-700">{t('location.rejected')}</p>}
               </div>

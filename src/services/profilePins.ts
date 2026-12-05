@@ -51,8 +51,10 @@ const toRequest = ({ profile_user_id, created_at, image_path, ...rest }: Row): P
 export interface ProfileLocation {
   /** The pin was approved once. */
   authorized: boolean
-  /** The public sees it now. */
+  /** The public sees it now, unless an administrator hid it. */
   visible: boolean
+  /** Hidden by an administrator, whatever the person chose. */
+  hidden?: boolean
   showOnMap: boolean
   /** The last request the signed-in user may read; null when there is none. */
   request: ProfilePinRequest | null
@@ -65,11 +67,12 @@ export async function getProfileLocation(userId: string): Promise<ProfileLocatio
     supabase.from(TABLE).select(COLUMNS).eq('profile_user_id', userId).order('created_at', { ascending: false }).limit(1),
   ])
   if (state.error || details.error || !details.data || requests.error) throw new Error(tError('loadProfileDetails'))
-  const { authorized, visible } = state.data as { authorized: boolean; visible: boolean }
+  const { authorized, visible, hidden } = state.data as { authorized: boolean; visible: boolean; hidden?: boolean }
   const last = (requests.data as Row[])[0]
   return {
     authorized,
     visible,
+    ...(hidden && { hidden }),
     showOnMap: (details.data as { show_on_map: boolean }).show_on_map,
     request: last ? toRequest(last) : null,
   }
