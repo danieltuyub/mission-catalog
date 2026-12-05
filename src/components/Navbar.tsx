@@ -55,7 +55,7 @@ export default function Navbar({ current }: { current: Route }) {
     <header className="pointer-events-none sticky top-0 z-[3000] flex justify-center pb-5 pt-5">
       <nav
         aria-label={t('nav.label')}
-        className="pointer-events-auto relative flex w-[94%] items-center justify-between rounded-full bg-brand-primary px-3 py-2.5 text-brand-blush shadow-lg shadow-brand-primary/25 md:w-4/5"
+        className="pointer-events-auto relative flex w-[94%] items-center justify-between rounded-full bg-brand-primary px-3 py-2.5 text-brand-blush shadow-lg shadow-brand-primary/25 ring-1 ring-brand-blush/25 md:w-4/5"
       >
         <a
           href="#/inicio"

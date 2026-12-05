@@ -17,7 +17,7 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 - Orden: misión, mapa, por qué, video, proyectos, cierre «¿Dónde estás tú?», sitios hermanos, en franjas a todo el ancho. El mapa ocupa ~70% del alto de la pantalla; el video va centrado sobre franja oscura.
 - Tras la misión, un mapamundi de puntos muy tenue con unos pines, desvanecido bajo el texto. Es decorativo (no son datos reales).
 - Una ruta punteada une las franjas, siempre sobre un cambio de color, y termina en el pin del cierre «¿Dónde estás tú?», con una frase de apoyo y el botón «Búscate en el mapa», sobre ondas tenues que salen del pin. Los sitios hermanos quedan fuera de la ruta, bajo el título «También caminamos con», en una tarjeta con iniciales, textura tenue y botón «Visitar sitio». Son tramos rectos que cruzan el borde entre franjas y terminan en un punto. Se dibujan al entrar en pantalla; con «reducir movimiento» se ve ya dibujada.
-- El navbar flota (queda fijo al hacer scroll) en todo el sitio.
+- El navbar flota (queda fijo al hacer scroll) en todo el sitio. Un borde claro tenue lo separa de las franjas oscuras.
 - Scroll sobre el mapa de la portada: la rueda o dos dedos en trackpad desplazan la página; el mapa se mueve arrastrando y se acerca con sus botones o doble clic. En táctil, un dedo desplaza la página y dos mueven el mapa. El mapa de `#/mapa` no cambia.
 - Textos de misión y «por qué»: borradores fijos en las traducciones (es/en), no editables desde administración.
 - Títulos en tres niveles: la misión (principal), un mismo tamaño para las secciones de la ruta, y uno menor para sitios hermanos.
@@ -66,3 +66,4 @@ Subir archivos de video, editar textos desde administración, programar videos p
 - 2026-12-05: el botón junto al video se elige por video.
 - 2026-12-05: filtro y estado de los proyectos al elegirlos.
 - 2026-12-05: mapamundi de puntos tras la misión.
+- 2026-12-05: borde claro en el navbar.
