@@ -597,6 +597,12 @@
     "up": "Subir {{name}}",
     "down": "Bajar {{name}}",
     "remove": "Quitar {{name}}",
-    "removeShort": "Quitar"
+    "removeShort": "Quitar",
+    "statusFilter": "Estado de los proyectos a elegir",
+    "allStatuses": "Todos",
+    "notOpen_one": "{{count}} proyecto elegido no está abierto.",
+    "notOpen_other": "{{count}} proyectos elegidos no están abiertos.",
+    "removeNotOpen_one": "Quitarlo",
+    "removeNotOpen_other": "Quitarlos"
   }
 }

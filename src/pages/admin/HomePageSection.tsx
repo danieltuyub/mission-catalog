@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Combobox from '../../components/Combobox'
 import FormSelect from '../../components/FormSelect'
+import { STATUS_META, STATUS_ORDER, useStatusLabel } from '../../components/projectStatus'
 import {
   MAX_HOME_PROJECTS,
   MAX_VIDEO_DESCRIPTION,
@@ -20,7 +21,7 @@ import { listAdminProjects, type AdminProject } from '../../services/projectAdmi
 import { fold } from '../../services/textFold'
 import { showToast } from '../../services/toast'
 import { youtubeId, youtubeThumbnail, youtubeUrl } from '../../services/youtube'
-import type { Project } from '../../types'
+import type { Project, ProjectStatus } from '../../types'
 import HomeSisterSites from './HomeSisterSites'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 import { ConfirmButton, Empty, LoadError, Loading } from './ui'
@@ -148,6 +149,9 @@ export default function HomePageSection() {
   const [version, setVersion] = useState(0)
   const [editing, setEditing] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+  /** Which projects are offered; the open ones unless asked otherwise. */
+  const [status, setStatus] = useState<ProjectStatus | 'all'>('open')
+  const statusLabel = useStatusLabel()
   const [busy, setBusy] = useState(false)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -185,9 +189,11 @@ export default function HomePageSection() {
   const { videos, chosen, all } = data
   const ids = chosen.map((p) => p.id)
   const full = ids.length >= MAX_HOME_PROJECTS
-  const options = all
-    .filter((p) => !ids.includes(p.id) && fold(p.name).includes(fold(search)))
-    .map((p) => ({ value: p.id, label: p.name }))
+  const free = all.filter((p) => !ids.includes(p.id))
+  const options = free
+    .filter((p) => (status === 'all' || p.status === status) && fold(p.name).includes(fold(search)))
+    .map((p) => ({ value: p.id, label: status === 'all' ? `${p.name} · ${statusLabel(p.status)}` : p.name }))
+  const notOpen = chosen.filter((p) => p.status !== 'open').map((p) => p.id)
   const move = (index: number, to: number) => {
     const next = [...ids]
     next.splice(to, 0, ...next.splice(index, 1))
@@ -255,6 +261,21 @@ export default function HomePageSection() {
             <p className="text-sm text-stone-500">{t('homePage.full', { max: MAX_HOME_PROJECTS })}</p>
           ) : (
             <>
+              <div role="group" aria-label={t('homePage.statusFilter')} className="mb-3 flex flex-wrap gap-2">
+                {([...STATUS_ORDER, 'all'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={status === value}
+                    onClick={() => setStatus(value)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 focus-visible:outline-2 focus-visible:outline-brand-sage ${
+                      status === value ? 'bg-brand-primary text-brand-blush ring-brand-primary' : 'bg-white text-stone-600 ring-black/10 hover:bg-brand-blush'
+                    }`}
+                  >
+                    {value === 'all' ? t('homePage.allStatuses') : statusLabel(value)} ({value === 'all' ? free.length : free.filter((p) => p.status === value).length})
+                  </button>
+                ))}
+              </div>
               <label htmlFor="home-add-project" className="block text-sm text-stone-600">
                 {t('homePage.addProject', { max: MAX_HOME_PROJECTS })}
               </label>
@@ -273,6 +294,14 @@ export default function HomePageSection() {
             </>
           )}
         </div>
+        {notOpen.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p>{t('homePage.notOpen', { count: notOpen.length })}</p>
+            <button type="button" disabled={busy} onClick={() => run(() => setHomeProjects(ids.filter((id) => !notOpen.includes(id))))} className={ghostButton}>
+              {t('homePage.removeNotOpen', { count: notOpen.length })}
+            </button>
+          </div>
+        )}
         {chosen.length === 0 ? (
           <Empty>{t('homePage.noProjects')}</Empty>
         ) : (
@@ -280,6 +309,7 @@ export default function HomePageSection() {
             {chosen.map((p, i) => (
               <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1 truncate text-sm text-brand-primary">{p.name}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_META[p.status].chip}`}>{statusLabel(p.status)}</span>
                 <div className="flex gap-2">
                   <button type="button" disabled={busy || i === 0} onClick={() => move(i, i - 1)} aria-label={t('homePage.up', { name: p.name })} className={ghostButton}>
                     ↑

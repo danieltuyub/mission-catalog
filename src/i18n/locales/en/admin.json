@@ -597,6 +597,12 @@
     "up": "Move {{name}} up",
     "down": "Move {{name}} down",
     "remove": "Remove {{name}}",
-    "removeShort": "Remove"
+    "removeShort": "Remove",
+    "statusFilter": "Status of the projects to choose",
+    "allStatuses": "All",
+    "notOpen_one": "{{count}} chosen project is not open.",
+    "notOpen_other": "{{count}} chosen projects are not open.",
+    "removeNotOpen_one": "Remove it",
+    "removeNotOpen_other": "Remove them"
   }
 }
