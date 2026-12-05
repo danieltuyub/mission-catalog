@@ -221,14 +221,14 @@ describe('MapView shared link', () => {
     await waitFor(() => expect(getToast()?.message).toBe('No se encontró ese pin'))
   })
 
-  it('draws the approximate area only around the selected pin, at half the old size', async () => {
+  it('draws the approximate area only around the selected pin', async () => {
     shown.pins = [pin, { ...pin, id: 'k2', lat: 7, lng: 8 }]
     window.location.hash = '#/mapa?pin=k2'
     render(<MapView />)
     const area = await screen.findByTestId('area')
     expect(screen.getAllByTestId('area')).toHaveLength(1)
     expect(area).toHaveAttribute('data-center', '7,8')
-    expect(area).toHaveAttribute('data-radius', '1000')
+    expect(area).toHaveAttribute('data-radius', '2500')
   })
 
   it('draws no area while no pin is selected', () => {

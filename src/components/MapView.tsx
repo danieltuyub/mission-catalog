@@ -72,8 +72,8 @@ function FocusPin({ target }: { target: LatLngTuple | null }) {
   return null
 }
 
-/** Below this zoom a 1 km circle is smaller than a few pixels: the marker alone says where the pin is. */
-const MIN_AREA_ZOOM = 11
+/** Below this zoom the circle is only a few pixels: the marker alone says where the pin is. */
+const MIN_AREA_ZOOM = 10
 
 /**
  * The approximate area of the selected pin, and only of it: nothing is drawn while no pin is selected.

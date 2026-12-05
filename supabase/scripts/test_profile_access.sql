@@ -426,12 +426,12 @@ select pg_temp.fails($q$ select * from public.admin_profile_pins() $q$, 'forbidd
 select pg_temp.root();
 select pg_temp.keep('lat', lat::text), pg_temp.keep('lng', lng::text) from public.pins where id = pg_temp.kept('pin')::uuid;
 select pg_temp.act_as(pg_temp.u(1));
-select pg_temp.keep('request', public.submit_profile_pin(pg_temp.u(1), pg_temp.kept('lat')::float8 + 0.001, pg_temp.kept('lng')::float8, 'México', '', '', array['es'])::text);
+select pg_temp.keep('request', public.submit_profile_pin(pg_temp.u(1), pg_temp.kept('lat')::float8 + 0.0008, pg_temp.kept('lng')::float8, 'México', '', '', array['es'])::text);
 select pg_temp.act_as(pg_temp.u(3));
 select public.review_profile_pin(id, true, created_at) from public.pin_requests where id = pg_temp.kept('request')::uuid;
 select pg_temp.root();
 select pg_temp.ok(
-  (select lat = pg_temp.kept('lat')::float8 and lng = pg_temp.kept('lng')::float8 and exact_lat = pg_temp.kept('lat')::float8 + 0.001
+  (select lat = pg_temp.kept('lat')::float8 and lng = pg_temp.kept('lng')::float8 and exact_lat = pg_temp.kept('lat')::float8 + 0.0008
    from public.pins where id = pg_temp.kept('pin')::uuid),
   'a short move keeps the published point'
 );
@@ -442,7 +442,7 @@ select public.review_profile_pin(id, true, created_at) from public.pin_requests 
 select pg_temp.root();
 select pg_temp.ok(
   (select lat <> pg_temp.kept('lat')::float8
-     and sqrt(power((lat - exact_lat) * 111320.0, 2) + power((lng - exact_lng) * 111320.0 * cos(radians(exact_lat)), 2)) <= 901
+     and sqrt(power((lat - exact_lat) * 111320.0, 2) + power((lng - exact_lng) * 111320.0 * cos(radians(exact_lat)), 2)) <= 2401
    from public.pins where id = pg_temp.kept('pin')::uuid),
   'a long move publishes a new point around the new place'
 );
@@ -1204,6 +1204,15 @@ select pg_temp.ok(
   and not exists (select 1 from public.user_skills where user_id = pg_temp.u(1))
   and not exists (select 1 from public.pin_requests where profile_user_id = pg_temp.u(1)),
   'account deletion cascades'
+);
+
+-- Published places stay inside the circle the map draws, and away from the real one.
+select pg_temp.ok(
+  (select bool_and(d between 990 and 2500) from (
+     select sqrt(power((f.lat - 21.0) * 111320.0, 2) + power((f.lng + 89.6) * 111320.0 * cos(radians(21.0)), 2)) as d
+     from generate_series(1, 200) as n, lateral public.fuzz_location(21.0, -89.6 + 0 * n) f
+   ) as moved),
+  'pins are published 1 - 2.4 km away'
 );
 
 select 'all access tests passed' as result;
