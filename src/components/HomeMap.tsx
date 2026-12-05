@@ -49,7 +49,7 @@ export default function HomeMap() {
         ))}
       </MapContainer>
       {error && (
-        <p role="alert" className="absolute left-1/2 top-3 z-[1000] -translate-x-1/2 rounded-md bg-white/95 px-3 py-1.5 text-sm text-gray-700 shadow">
+        <p role="alert" className="absolute bottom-8 left-1/2 z-[1000] -translate-x-1/2 rounded-md bg-white/95 px-3 py-1.5 text-sm text-gray-700 shadow">
           {error}
         </p>
       )}

@@ -40,3 +40,10 @@ html {
     max-height: calc(100% - 4.75rem);
   }
 }
+
+/* Home map on narrow screens: the title card covers its top edge, so the zoom buttons start below it. */
+@media (width < 48rem) {
+  .home-map .leaflet-top {
+    top: 2.5rem;
+  }
+}

@@ -95,20 +95,22 @@ export default function HomePage() {
         </div>
       </div>
 
-      <section aria-labelledby="home-map" className="bg-brand-sage/15">
+      <section aria-labelledby="home-map">
         <RouteThread start />
-        {/* Centred under the thread, close to its last dot. */}
-        <h2 id="home-map" className={`${column} ${sectionTitle} pb-10 pt-3 text-center text-brand-primary md:pb-12`}>
-          {t('map.title')}
-        </h2>
+        {/* The route ends on this card, which rests half on the map. Under the thread, so its last dot sits on the edge. */}
+        <div className="relative z-[5] -mb-8 -mt-1.5 flex justify-center md:-mb-10">
+          <h2 id="home-map" className={`${sectionTitle} w-fit max-w-[94%] rounded-3xl bg-white px-6 py-4 text-center text-brand-primary shadow-lg shadow-brand-primary/15 ring-1 ring-black/5 md:px-10 md:py-5`}>
+            {t('map.title')}
+          </h2>
+        </div>
         {/* `isolate` keeps Leaflet's z-indexes under the navbar and its menus. */}
-        <div className="relative isolate h-[70svh] max-h-[760px] min-h-[360px]">
+        <div className="home-map relative isolate h-[70svh] max-h-[760px] min-h-[360px]">
           {/* Away from the zoom buttons (top left) and the attribution (bottom right). */}
           <a
             href="#/mapa"
             aria-label={t('map.open')}
             title={t('map.open')}
-            className="absolute right-3 top-3 z-[1000] flex size-11 items-center justify-center rounded-full bg-white text-brand-primary shadow-md ring-1 ring-black/10 transition-colors hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none"
+            className="absolute right-3 top-12 z-[1000] md:top-3 flex size-11 items-center justify-center rounded-full bg-white text-brand-primary shadow-md ring-1 ring-black/10 transition-colors hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
