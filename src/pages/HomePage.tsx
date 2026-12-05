@@ -169,45 +169,51 @@ export default function HomePage() {
         </a>
       </section>
 
-      {/* Off the route: no thread. */}
+      {/* Off the route: no thread. A soft green band between the pink closing and the dark footer. */}
       {sites.length > 0 && (
-        <section aria-labelledby="home-sisters" className="py-12 md:py-16">
-          <h2 id="home-sisters" className="mb-6 text-center text-lg font-medium text-stone-600">
-            {t('sisters.title')}
-          </h2>
-          <ul className={`${column} flex flex-wrap justify-center gap-5`}>
-            {sites.map((site) => (
-              <li key={site.id} className="w-full max-w-3xl flex-1 basis-80">
-                <a
-                  href={site.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group relative mx-auto flex h-full flex-col items-center gap-5 overflow-hidden rounded-3xl text-center sm:flex-row sm:text-left bg-white p-6 shadow ring-1 ring-black/5 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
-                >
-                  {/* The dotted ground and pin of the video band, barely there. */}
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(var(--color-brand-sage)_1px,transparent_1px)] opacity-40 [background-size:16px_16px] [mask-image:linear-gradient(to_right,transparent,black)]" />
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-1/4 size-24 fill-brand-sage opacity-10">
-                    <path d="M12 2C8.1 2 5 5 5 8.8 5 14 12 22 12 22s7-8 7-13.2C19 5 15.9 2 12 2zm0 9.5a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z" />
-                  </svg>
-                  <span aria-hidden="true" className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-primary text-lg font-semibold text-brand-blush">
-                    {siteInitials(site.name)}
-                  </span>
-                  <span className="relative min-w-0 flex-1">
-                    <span className="block text-xs font-medium uppercase tracking-wide text-stone-500">{t('sisters.label')}</span>
-                    <span className="block text-lg font-semibold text-brand-primary">{site.name}</span>
-                    <span className="mt-1 block text-sm text-stone-600">{localized(site.descriptionEs, site.descriptionEn)}</span>
-                  </span>
-                  <span className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-brand-primary ring-1 ring-black/10 transition-colors group-hover:bg-brand-blush motion-reduce:transition-none">
-                    {t('sisters.visit')}
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M7 17L17 7M9 7h8v8" />
+        <section aria-labelledby="home-sisters" className="bg-brand-sage/10 py-12 md:py-16">
+          {/* The title on the left, the cards stacked on the right; one above the other on narrow screens. */}
+          <div className={`${column} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12`}>
+            <div className="text-center lg:text-left">
+              <h2 id="home-sisters" className="text-balance text-2xl font-semibold tracking-tight text-brand-primary">
+                {t('sisters.title')}
+              </h2>
+              <p className="mt-2 text-balance text-stone-600">{t('sisters.subtitle')}</p>
+            </div>
+            <ul className="space-y-5">
+              {sites.map((site) => (
+                <li key={site.id}>
+                  <a
+                    href={site.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative flex h-full flex-col items-center gap-5 overflow-hidden rounded-3xl text-center sm:flex-row sm:text-left bg-white p-6 shadow ring-1 ring-black/5 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
+                  >
+                    {/* The dotted ground and pin of the video band, barely there. */}
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(var(--color-brand-sage)_1px,transparent_1px)] opacity-40 [background-size:16px_16px] [mask-image:linear-gradient(to_right,transparent,black)]" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-1/4 size-24 fill-brand-sage opacity-10">
+                      <path d="M12 2C8.1 2 5 5 5 8.8 5 14 12 22 12 22s7-8 7-13.2C19 5 15.9 2 12 2zm0 9.5a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z" />
                     </svg>
-                  </span>
-                  <span className="sr-only">{t('sisters.newTab')}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+                    <span aria-hidden="true" className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-primary text-lg font-semibold text-brand-blush">
+                      {siteInitials(site.name)}
+                    </span>
+                    <span className="relative min-w-0 flex-1">
+                      <span className="block text-xs font-medium uppercase tracking-wide text-stone-500">{t('sisters.label')}</span>
+                      <span className="block text-lg font-semibold text-brand-primary">{site.name}</span>
+                      <span className="mt-1 block text-sm text-stone-600">{localized(site.descriptionEs, site.descriptionEn)}</span>
+                    </span>
+                    <span className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-brand-primary ring-1 ring-black/10 transition-colors group-hover:bg-brand-blush motion-reduce:transition-none">
+                      {t('sisters.visit')}
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M7 17L17 7M9 7h8v8" />
+                      </svg>
+                    </span>
+                    <span className="sr-only">{t('sisters.newTab')}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
     </div>

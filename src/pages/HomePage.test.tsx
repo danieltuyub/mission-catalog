@@ -83,6 +83,7 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Story' })).toBeInTheDocument()
     expect(screen.getByText('Lo que hacemos')).toBeInTheDocument()
     expect(await screen.findByText('Discipleship')).toBeInTheDocument()
+    expect(screen.getByText('Other communities that share the same mission.')).toBeInTheDocument()
     await i18n.changeLanguage('es')
   })
 
