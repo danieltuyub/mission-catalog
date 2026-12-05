@@ -72,7 +72,7 @@ function VideoForm({ video, projects, onSaved, onCancel }: { video?: HomeVideo; 
     <form noValidate onSubmit={submit} aria-label={t(video ? 'homePage.editVideo' : 'homePage.addVideo')} className="space-y-3">
       <label className="block text-sm text-stone-600">
         {t('homePage.url')}
-        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/…" className={`${inputClass} mt-1 w-full`} />
+        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={`${inputClass} mt-1 w-full`} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm text-stone-600">
