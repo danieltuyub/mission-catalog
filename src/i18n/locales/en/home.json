@@ -9,7 +9,10 @@
     "title": "Why this site exists",
     "problem": "Many people want to gather, serve or support the mission, but do not know who is nearby or where help is needed.",
     "answer": "This site makes those communities and projects visible, while protecting each person's privacy, so taking the first step is simple.",
-    "belief": "We believe the church grows when its people know each other and walk together."
+    "belief": "We believe the church grows when its people know each other and walk together.",
+    "problemTitle": "The need",
+    "answerTitle": "The response",
+    "beliefTitle": "What we believe"
   },
   "map": {
     "title": "Find community near you",

@@ -9,7 +9,10 @@
     "title": "Por qué existe este sitio",
     "problem": "Muchas personas quieren reunirse, servir o apoyar la misión, pero no saben quién está cerca ni dónde hace falta ayuda.",
     "answer": "Este sitio hace visibles esas comunidades y proyectos, cuidando la privacidad de cada persona, para que dar el primer paso sea sencillo.",
-    "belief": "Creemos que la iglesia crece cuando quienes la forman se conocen y caminan juntos."
+    "belief": "Creemos que la iglesia crece cuando quienes la forman se conocen y caminan juntos.",
+    "problemTitle": "La necesidad",
+    "answerTitle": "La respuesta",
+    "beliefTitle": "Lo que creemos"
   },
   "map": {
     "title": "Encuentra comunidad cerca de ti",

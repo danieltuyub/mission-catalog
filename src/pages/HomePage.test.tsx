@@ -94,4 +94,11 @@ describe('HomePage', () => {
     expect(screen.queryByRole('button', { name: /Reproducir/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Proyectos' })).not.toBeInTheDocument()
   })
+
+  it('tells why the site exists as need, response and belief', () => {
+    vi.mocked(getActiveHomeVideo).mockResolvedValue(null)
+    vi.mocked(listHomeProjects).mockResolvedValue([])
+    render(<HomePage />)
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['La necesidad', 'La respuesta', 'Lo que creemos'])
+  })
 })

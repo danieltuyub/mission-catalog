@@ -19,6 +19,7 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 - Una ruta punteada une las franjas, sobre un cambio de color o llegando a la tarjeta del título del mapa, y termina en el pin del cierre «¿Dónde estás tú?», con una frase de apoyo y el botón «Búscate en el mapa», sobre ondas tenues que salen del pin. Los sitios hermanos quedan fuera de la ruta, bajo el título «También caminamos con», en una tarjeta con iniciales, textura tenue y botón «Visitar sitio». Son tramos rectos que cruzan el borde entre franjas y terminan en un punto. Se dibujan al entrar en pantalla; con «reducir movimiento» se ve ya dibujada.
 - El navbar flota (queda fijo al hacer scroll) en todo el sitio. Un borde claro tenue lo separa de las franjas oscuras.
 - Scroll sobre el mapa de la portada: la rueda o dos dedos en trackpad desplazan la página; el mapa se mueve arrastrando y se acerca con sus botones o doble clic. En táctil, un dedo desplaza la página y dos mueven el mapa. El mapa de `#/mapa` no cambia.
+- «Por qué existe este sitio» son tres tarjetas con icono, unidas por una línea punteada: La necesidad, La respuesta y Lo que creemos (en móvil, una bajo otra).
 - Textos de misión y «por qué»: borradores fijos en las traducciones (es/en), no editables desde administración.
 - Títulos en tres niveles: la misión (principal), un mismo tamaño para las secciones de la ruta, y uno menor para sitios hermanos.
 - El título del mapa va en una tarjeta blanca centrada, montada sobre el borde superior del mapa, donde llega la ruta; no tiene franja de color propia. Para abrir el mapa completo hay un botón de icono sobre su esquina superior derecha.
@@ -68,3 +69,4 @@ Subir archivos de video, editar textos desde administración, programar videos p
 - 2026-12-05: mapamundi de puntos tras la misión.
 - 2026-12-05: borde claro en el navbar.
 - 2026-12-05: el título del mapa pasa a una tarjeta sobre el mapa, sin franja verde.
+- 2026-12-05: «Por qué existe este sitio» en tres tarjetas.

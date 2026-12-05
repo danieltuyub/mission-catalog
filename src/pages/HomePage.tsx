@@ -6,6 +6,7 @@ import HomeMap from '../components/HomeMap'
 import HomeProjects from '../components/HomeProjects'
 import { sectionTitle } from '../components/homeStyles'
 import HomeVideoBand from '../components/HomeVideoBand'
+import HomeWhy from '../components/HomeWhy'
 import RouteThread from '../components/RouteThread'
 import { getActiveHomeVideo, listHomeProjects, type HomeVideo } from '../services/home'
 import { localized } from '../services/localized'
@@ -123,12 +124,7 @@ export default function HomePage() {
       <div className="bg-brand-blush pb-14 md:pb-20">
         <RouteThread />
         <div className={`${column} pt-8`}>
-          <div className="mx-auto max-w-2xl space-y-4 text-center leading-relaxed text-brand-primary">
-            <h2 className={sectionTitle}>{t('why.title')}</h2>
-            <p>{t('why.problem')}</p>
-            <p>{t('why.answer')}</p>
-            <p>{t('why.belief')}</p>
-          </div>
+          <HomeWhy />
         </div>
       </div>
 
