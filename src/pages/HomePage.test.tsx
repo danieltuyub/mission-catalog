@@ -18,7 +18,7 @@ vi.mock('../services/sisterSites', async (importOriginal) => ({
   listSisterSites: vi.fn(),
 }))
 
-const video = { id: '1', title: 'Historia', titleEn: 'Story', description: 'Lo que hacemos', descriptionEn: '', youtubeId: 'oePQkt3L-uo', active: true }
+const video = { id: '1', title: 'Historia', titleEn: 'Story', description: 'Lo que hacemos', descriptionEn: '', youtubeId: 'oePQkt3L-uo', active: true, button: 'none' as const, buttonProjectId: null }
 const site = { id: 's1', name: 'The Last Reformation', url: 'https://thelastreformation.com', descriptionEs: 'Discipulado', descriptionEn: 'Discipleship', active: true }
 
 beforeEach(() => {
@@ -43,6 +43,19 @@ describe('HomePage', () => {
     expect(container.querySelector('iframe')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Reproducir video: Historia' }))
     expect(screen.getByTitle('Historia')).toHaveAttribute('src', expect.stringContaining('youtube-nocookie.com/embed/oePQkt3L-uo'))
+  })
+
+  it('puts beside the video the button chosen for it', async () => {
+    vi.mocked(listHomeProjects).mockResolvedValue([])
+    vi.mocked(getActiveHomeVideo).mockResolvedValue({ ...video, button: 'project', buttonProjectId: 'p9' })
+    const chosen = render(<HomePage />)
+    expect(await screen.findByRole('link', { name: 'Ver el proyecto' })).toHaveAttribute('href', '#/proyectos/p9')
+    chosen.unmount()
+
+    vi.mocked(getActiveHomeVideo).mockResolvedValue(video)
+    render(<HomePage />)
+    expect(await screen.findByRole('heading', { name: 'Historia' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Ver proyectos' })).toHaveLength(1)
   })
 
   it('turns more than three projects into a carousel with arrows', async () => {

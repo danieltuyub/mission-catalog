@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Combobox from '../../components/Combobox'
+import FormSelect from '../../components/FormSelect'
 import {
   MAX_HOME_PROJECTS,
   MAX_VIDEO_DESCRIPTION,
   MAX_VIDEO_TITLE,
+  VIDEO_BUTTONS,
   deleteHomeVideo,
   listHomeProjects,
   listHomeVideos,
@@ -12,6 +14,7 @@ import {
   setHomeProjects,
   setHomeVideoActive,
   type HomeVideo,
+  type VideoButton,
 } from '../../services/home'
 import { listAdminProjects, type AdminProject } from '../../services/projectAdmin'
 import { fold } from '../../services/textFold'
@@ -24,7 +27,7 @@ import { ConfirmButton, Empty, LoadError, Loading } from './ui'
 
 const heading = 'text-sm font-semibold text-brand-primary'
 
-function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: () => void; onCancel?: () => void }) {
+function VideoForm({ video, projects, onSaved, onCancel }: { video?: HomeVideo; projects: AdminProject[]; onSaved: () => void; onCancel?: () => void }) {
   const { t } = useTranslation('admin')
   const [url, setUrl] = useState(video ? youtubeUrl(video.youtubeId) : '')
   const [text, setText] = useState({
@@ -33,6 +36,8 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
     description: video?.description ?? '',
     descriptionEn: video?.descriptionEn ?? '',
   })
+  const [button, setButton] = useState<VideoButton>(video?.button ?? 'none')
+  const [projectId, setProjectId] = useState(video?.buttonProjectId ?? '')
   const set = (key: keyof typeof text) => (e: { target: { value: string } }) => setText((v) => ({ ...v, [key]: e.target.value }))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -43,13 +48,16 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
     const id = youtubeId(url)
     if (!id) return setError(t('homePage.invalidUrl'))
     if (!text.title.trim()) return setError(t('homePage.titleRequired'))
+    if (button === 'project' && !projectId) return setError(t('homePage.buttonProjectRequired'))
     setSaving(true)
     setError(null)
     try {
-      await saveHomeVideo({ id: video?.id, ...text, youtubeId: id })
+      await saveHomeVideo({ id: video?.id, ...text, youtubeId: id, button, buttonProjectId: projectId || null })
       if (!video) {
         setUrl('')
         setText({ title: '', titleEn: '', description: '', descriptionEn: '' })
+        setButton('none')
+        setProjectId('')
       }
       showToast(t('homePage.saved'))
       onSaved()
@@ -84,6 +92,35 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
         </label>
       </div>
       <p className="text-xs text-stone-500">{t('homePage.englishHint')}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm text-stone-600">
+          {t('homePage.button')}
+          <div className="mt-1">
+            <FormSelect value={button} onChange={(e) => setButton(e.target.value as VideoButton)} className={`${inputClass} w-full`}>
+              {VIDEO_BUTTONS.map((b) => (
+                <option key={b} value={b}>
+                  {t(`homePage.buttons.${b}`)}
+                </option>
+              ))}
+            </FormSelect>
+          </div>
+        </label>
+        {button === 'project' && (
+          <label className="block text-sm text-stone-600">
+            {t('homePage.buttonProject')}
+            <div className="mt-1">
+              <FormSelect value={projectId} onChange={(e) => setProjectId(e.target.value)} className={`${inputClass} w-full`}>
+                <option value="">{t('homePage.chooseProject')}</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </FormSelect>
+            </div>
+          </label>
+        )}
+      </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -164,7 +201,7 @@ export default function HomePageSection() {
           {t('homePage.videos')}
         </h2>
         <div className={card}>
-          <VideoForm onSaved={reload} />
+          <VideoForm projects={data.all} onSaved={reload} />
         </div>
         {videos.length === 0 ? (
           <Empty>{t('homePage.noVideos')}</Empty>
@@ -175,6 +212,7 @@ export default function HomePageSection() {
                 {editing === v.id ? (
                   <VideoForm
                     video={v}
+                    projects={all}
                     onCancel={() => setEditing(null)}
                     onSaved={() => {
                       setEditing(null)

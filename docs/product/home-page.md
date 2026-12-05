@@ -22,7 +22,8 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 - Títulos en tres niveles: la misión (principal), un mismo tamaño para las secciones de la ruta, y uno menor para sitios hermanos.
 - El título del mapa va centrado bajo la ruta; para abrir el mapa completo hay un botón de icono sobre su esquina superior derecha.
 - Mapa: muestra los pines publicados; no pide ubicación ni permite crear o editar. Tocar un pin lo abre en `#/mapa`.
-- Cada video tiene título y descripción opcional (hasta 300 caracteres) en español, y opcionalmente en inglés; lo que falte en inglés se muestra en español. En la portada van a un lado del video (arriba en móvil), con un botón a proyectos.
+- Cada video tiene título y descripción opcional (hasta 300 caracteres) en español, y opcionalmente en inglés; lo que falte en inglés se muestra en español. En la portada van a un lado del video (arriba en móvil).
+- Botón junto al video, elegido por video: ninguno (por defecto), proyectos, mapa, contacto o un proyecto concreto. Si ese proyecto se borra, queda sin botón.
 - Videos: solo enlaces de YouTube (no se suben archivos). Se pueden guardar varios y mostrar uno o ninguno. El reproductor (`youtube-nocookie.com`) se carga al pulsar.
 - Proyectos: hasta 6, elegidos y ordenados a mano. Sin selección, la sección no aparece. Hasta 3 se ven en cuadrícula; desde 4, en carrusel manual (flechas a los lados, indicadores de posición, deslizar o teclado; en móvil sin flechas), sin avance automático.
 - Sitios hermanos: nombre, dirección (solo `https://`) y descripción es/en (hasta 200 caracteres; si falta un idioma se usa el otro). Se ordenan, ocultan o borran; sin ninguno visible la sección no aparece. Las iniciales salen del nombre.
@@ -60,3 +61,4 @@ Subir archivos de video, editar textos desde administración, programar videos p
 - 2026-12-05: título y descripción del video en español e inglés.
 - 2026-12-05: sitios hermanos administrables desde la portada.
 - 2026-12-05: subtítulo y fondo en la franja de proyectos.
+- 2026-12-05: el botón junto al video se elige por video.

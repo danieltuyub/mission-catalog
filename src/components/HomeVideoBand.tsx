@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { videoText, type HomeVideo } from '../services/home'
+import { videoButtonHref, videoText, type HomeVideo } from '../services/home'
 import HomeBackdrop from './HomeBackdrop'
 import { sectionTitle } from './homeStyles'
 import HomeVideoPlayer from './HomeVideoPlayer'
@@ -12,6 +12,7 @@ const PINS = ['left-[4%] top-[18%] size-10', 'left-[38%] bottom-[8%] size-7', 'r
 export default function HomeVideoBand({ video }: { video: HomeVideo }) {
   const { t } = useTranslation('home')
   const { title, description } = videoText(video)
+  const href = videoButtonHref(video)
   return (
     <section aria-labelledby="home-video" className="relative bg-brand-primary pb-14 md:pb-20">
       <HomeBackdrop pins={PINS} />
@@ -22,12 +23,14 @@ export default function HomeVideoBand({ video }: { video: HomeVideo }) {
             {title}
           </h2>
           {description && <p className="whitespace-pre-line text-lg leading-relaxed text-brand-blush/80">{description}</p>}
-          <a
-            href="#/proyectos"
-            className="inline-block rounded-full bg-brand-blush px-6 py-2.5 text-sm font-medium text-brand-primary transition-colors hover:bg-brand-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
-          >
-            {t('video.projects')}
-          </a>
+          {href && video.button !== 'none' && (
+            <a
+              href={href}
+              className="inline-block rounded-full bg-brand-blush px-6 py-2.5 text-sm font-medium text-brand-primary transition-colors hover:bg-brand-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage motion-reduce:transition-none"
+            >
+              {t(`video.button.${video.button}`)}
+            </a>
+          )}
         </div>
         <div className="md:col-span-2">
           <HomeVideoPlayer key={video.id} video={video} />

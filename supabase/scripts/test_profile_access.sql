@@ -1169,6 +1169,8 @@ select pg_temp.act_as(pg_temp.u(4));
 insert into public.home_videos (title, title_en, description_en, youtube_id) values ('QA', 'QA en', 'QA en', 'ccccccccccc');
 insert into public.home_sister_sites (name, url, active) values ('QA oculto', 'https://qa.example.invalid', false);
 select pg_temp.fails($q$ insert into public.home_sister_sites (name, url) values ('x', 'http://x.org') $q$, 'check constraint');
+select pg_temp.fails($q$ update public.home_videos set button = 'otro' $q$, 'check constraint');
+update public.home_videos set button = 'map' where youtube_id = 'ccccccccccc';
 select public.order_home_sister_sites(array(select id from public.home_sister_sites order by name));
 select pg_temp.ok((select position = 1 from public.home_sister_sites where name = 'QA oculto'), 'sister sites take the given order');
 select pg_temp.act_as(null);

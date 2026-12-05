@@ -569,6 +569,17 @@
       "none": "No sister sites yet.",
       "hidden": "Hidden"
     },
+    "button": "Button beside the video",
+    "buttonProject": "Project of the button",
+    "chooseProject": "Choose a project",
+    "buttonProjectRequired": "Choose the project of the button.",
+    "buttons": {
+      "none": "No button",
+      "projects": "See projects",
+      "map": "Explore the map",
+      "contact": "Contact",
+      "project": "One project"
+    },
     "add": "Add",
     "save": "Save",
     "invalidUrl": "Paste a valid YouTube link.",

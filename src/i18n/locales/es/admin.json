@@ -569,6 +569,17 @@
       "none": "Aún no hay sitios hermanos.",
       "hidden": "Oculto"
     },
+    "button": "Botón junto al video",
+    "buttonProject": "Proyecto del botón",
+    "chooseProject": "Elige un proyecto",
+    "buttonProjectRequired": "Elige el proyecto del botón.",
+    "buttons": {
+      "none": "Sin botón",
+      "projects": "Ver proyectos",
+      "map": "Explorar el mapa",
+      "contact": "Contacto",
+      "project": "Un proyecto concreto"
+    },
     "add": "Agregar",
     "save": "Guardar",
     "invalidUrl": "Pega un enlace de YouTube válido.",

@@ -16,7 +16,12 @@
     "open": "Open the map"
   },
   "video": {
-    "projects": "See projects",
+    "button": {
+      "projects": "See projects",
+      "map": "Explore the map",
+      "contact": "Write to us",
+      "project": "See the project"
+    },
     "play": "Play video: {{title}}"
   },
   "projects": {
