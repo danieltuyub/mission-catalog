@@ -11,9 +11,11 @@ vi.mock('../services/projectService', async (importOriginal) => ({
 }))
 
 const getSkillChoices = vi.hoisted(() => vi.fn())
+const getVerificationStates = vi.hoisted(() => vi.fn().mockResolvedValue({ testimony: 'verified', spiritual_skills: 'verified' }))
 vi.mock('../services/profileDetails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/profileDetails')>()),
   getSkillChoices,
+  getVerificationStates,
 }))
 
 const sendProjectMessage = vi.hoisted(() => vi.fn())

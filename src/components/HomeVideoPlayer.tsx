@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { HomeVideo } from '../services/home'
+import { videoText, type HomeVideo } from '../services/home'
 import { youtubeEmbed, youtubeThumbnail } from '../services/youtube'
 
 /** A thumbnail until clicked: YouTube's player is only loaded for who wants to watch. */
 export default function HomeVideoPlayer({ video }: { video: HomeVideo }) {
   const { t } = useTranslation('home')
+  const { title } = videoText(video)
   const [playing, setPlaying] = useState(false)
   /** Not every video has the large thumbnail: YouTube then answers with a tiny placeholder, or an error. */
   const [large, setLarge] = useState(true)
@@ -14,7 +15,7 @@ export default function HomeVideoPlayer({ video }: { video: HomeVideo }) {
       {playing ? (
         <iframe
           src={youtubeEmbed(video.youtubeId)}
-          title={video.title}
+          title={title}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className="size-full"
@@ -23,7 +24,7 @@ export default function HomeVideoPlayer({ video }: { video: HomeVideo }) {
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          aria-label={t('video.play', { title: video.title })}
+          aria-label={t('video.play', { title })}
           className="group relative block size-full cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-brand-sage"
         >
           <img

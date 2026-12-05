@@ -9,7 +9,7 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 ## Quién puede qué
 
 - Cualquiera, con o sin sesión, ve la página.
-- Quien tiene `home.manage` (los administradores, o un rol al que se le dé) elige el video y los proyectos en Administración → Página de inicio.
+- Quien tiene `home.manage` (los administradores, o un rol al que se le dé) elige el video, los proyectos y los sitios hermanos en Administración → Página de inicio. Para delegarla basta un rol (Administración → Roles) con ese permiso.
 
 ## Reglas
 
@@ -22,10 +22,11 @@ Presentar el sitio a quien llega: misión, por qué existe, mapa, un video, algu
 - Títulos en tres niveles: la misión (principal), un mismo tamaño para las secciones de la ruta, y uno menor para sitios hermanos.
 - El título del mapa va centrado bajo la ruta; para abrir el mapa completo hay un botón de icono sobre su esquina superior derecha.
 - Mapa: muestra los pines publicados; no pide ubicación ni permite crear o editar. Tocar un pin lo abre en `#/mapa`.
-- Cada video tiene título y descripción opcional (hasta 300 caracteres). En la portada van a un lado del video (arriba en móvil), con un botón a proyectos.
+- Cada video tiene título y descripción opcional (hasta 300 caracteres) en español, y opcionalmente en inglés; lo que falte en inglés se muestra en español. En la portada van a un lado del video (arriba en móvil), con un botón a proyectos.
 - Videos: solo enlaces de YouTube (no se suben archivos). Se pueden guardar varios y mostrar uno o ninguno. El reproductor (`youtube-nocookie.com`) se carga al pulsar.
 - Proyectos: hasta 6, elegidos y ordenados a mano. Sin selección, la sección no aparece. Hasta 3 se ven en cuadrícula; desde 4, en carrusel manual (flechas a los lados, indicadores de posición, deslizar o teclado; en móvil sin flechas), sin avance automático.
-- Sitios hermanos: lista fija en el código; hoy, The Last Reformation.
+- Sitios hermanos: nombre, dirección (solo `https://`) y descripción es/en (hasta 200 caracteres; si falta un idioma se usa el otro). Se ordenan, ocultan o borran; sin ninguno visible la sección no aparece. Las iniciales salen del nombre.
+- La franja de proyectos lleva un subtítulo y la trama de puntos con pines tenues, como la del video.
 
 ## Pie de página
 
@@ -56,3 +57,6 @@ Subir archivos de video, editar textos desde administración, programar videos p
 - 2026-12-04: título del mapa centrado y botón de ampliar sobre el mapa.
 - 2026-12-04: títulos de sección homologados.
 - 2026-12-04: «Inicio» en el menú y el pie; el logo vuelve arriba.
+- 2026-12-05: título y descripción del video en español e inglés.
+- 2026-12-05: sitios hermanos administrables desde la portada.
+- 2026-12-05: subtítulo y fondo en la franja de proyectos.

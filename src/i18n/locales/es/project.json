@@ -83,7 +83,7 @@
     "title": "A quién buscamos",
     "have": "Lo tienes",
     "lack": "No lo tienes",
-    "optional": "No es requisito: puedes postular aunque te falte alguno.",
+    "optional": "Estos skills no son requisito.",
     "updateProfile": "Actualizar mi perfil"
   },
   "apply": {
@@ -117,7 +117,11 @@
       "rejected": "Tu solicitud no fue aprobada.",
       "withdrawn": "Retiraste tu solicitud."
     },
-    "prefilled": "Usamos el contacto de tu última postulación."
+    "prefilled": "Usamos el contacto de tu última postulación.",
+    "verification": {
+      "title": "Para postular necesitas tu perfil validado",
+      "complete": "Completar mi ficha"
+    }
   },
   "review": {
     "title": "Solicitud de {{name}}",

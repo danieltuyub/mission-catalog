@@ -982,6 +982,10 @@ insert into public.user_roles (user_id, role) values (pg_temp.u(13), 'creator');
 update public.profile_details set home_country = 'España', testimony = 'Mi historia' where user_id in (pg_temp.u(14), pg_temp.u(15));
 insert into public.profile_backers (user_id, kind, name, phone) values (pg_temp.u(14), 'person', 'QA respaldo', '555');
 insert into public.projects (name, country, created_by) values ('QA postular', 'México', pg_temp.u(13));
+-- Applying takes both verifications.
+insert into public.profile_verifications (user_id, subject)
+select pg_temp.u(n), s from unnest(array[4, 13, 14, 15]) as n, unnest(array['testimony', 'spiritual_skills']) as s
+on conflict (user_id, subject) where invalidated_at is null do nothing;
 select pg_temp.keep('apply_to', id::text) from public.projects where name = 'QA postular';
 
 create function pg_temp.apply(consent boolean default true, message text default 'Quiero ayudar') returns uuid language sql
@@ -1004,6 +1008,14 @@ select pg_temp.fails($q$ select pg_temp.apply() $q$, 'permission denied');
 select pg_temp.fails($q$ select * from public.project_applications $q$, 'permission denied');
 select pg_temp.act_as(pg_temp.u(13));
 select pg_temp.fails($q$ select pg_temp.apply() $q$, 'own_project');
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.root();
+update public.profile_verifications set invalidated_at = clock_timestamp() where user_id = pg_temp.u(14) and subject = 'testimony';
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select pg_temp.apply() $q$, 'not_verified');
+select pg_temp.fails($q$ select public.has_full_verification(pg_temp.u(15)) $q$, 'permission denied');
+select pg_temp.root();
+insert into public.profile_verifications (user_id, subject) values (pg_temp.u(14), 'testimony');
 select pg_temp.act_as(pg_temp.u(14));
 select pg_temp.fails($q$ select pg_temp.apply(false) $q$, 'consent_required');
 select pg_temp.fails($q$ select pg_temp.apply(true, '  ') $q$, 'invalid_message');
@@ -1152,6 +1164,16 @@ select pg_temp.fails($q$ select public.set_home_projects('{}'::uuid[]) $q$, 'per
 select pg_temp.act_as(pg_temp.u(5));
 select pg_temp.fails($q$ insert into public.home_videos (title, youtube_id) values ('x', 'bbbbbbbbbbb') $q$, 'row-level security');
 select pg_temp.fails($q$ select public.set_home_projects('{}'::uuid[]) $q$, 'forbidden');
+select pg_temp.fails($q$ insert into public.home_sister_sites (name, url) values ('x', 'https://x.org') $q$, 'row-level security');
+select pg_temp.act_as(pg_temp.u(4));
+insert into public.home_videos (title, title_en, description_en, youtube_id) values ('QA', 'QA en', 'QA en', 'ccccccccccc');
+insert into public.home_sister_sites (name, url, active) values ('QA oculto', 'https://qa.example.invalid', false);
+select pg_temp.fails($q$ insert into public.home_sister_sites (name, url) values ('x', 'http://x.org') $q$, 'check constraint');
+select public.order_home_sister_sites(array(select id from public.home_sister_sites order by name));
+select pg_temp.ok((select position = 1 from public.home_sister_sites where name = 'QA oculto'), 'sister sites take the given order');
+select pg_temp.act_as(null);
+select pg_temp.ok(not exists (select 1 from public.home_sister_sites where not active), 'visitors see only the active sister sites');
+select pg_temp.fails($q$ select public.order_home_sister_sites('{}'::uuid[]) $q$, 'permission denied');
 select pg_temp.root();
 
 -- ---------------------------------------------------------------------------

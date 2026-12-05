@@ -260,20 +260,11 @@ describe('Navbar', () => {
         window.location.hash = ''
       })
 
-      it.each(['#/proyectos', '#/proyectos/abc', '#/proyectos?x=1', '#/mapa', '#/contacto'])(
-        'stays on the public page %s and confirms with a toast',
+      it.each(['#/proyectos', '#/mapa', '#/contacto', '#/cuenta/mensajes', '#/admin', '#/proyectos/abc/editar'])(
+        'leaves %s for the home page and confirms with a toast',
         async (hash) => {
           await signOutFrom(hash)
-          await vi.waitFor(() => expect(getToast()?.message).toBe('Sesión cerrada'))
-          expect(window.location.hash).toBe(hash)
-        },
-      )
-
-      it.each(['#/cuenta', '#/cuenta/mensajes', '#/admin', '#/proyectos/nuevo', '#/proyectos/abc/editar'])(
-        'leaves the private page %s for the map',
-        async (hash) => {
-          await signOutFrom(hash)
-          await vi.waitFor(() => expect(window.location.hash).toBe('#/mapa'))
+          await vi.waitFor(() => expect(window.location.hash).toBe('#/inicio'))
           expect(getToast()?.message).toBe('Sesión cerrada')
         },
       )

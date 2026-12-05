@@ -90,6 +90,7 @@
   "loadApplications": "The applications could not be loaded. Try again.",
   "applicationFailed": "The application could not be completed. Try again.",
   "alreadyApplied": "You already have an active application for this project.",
+  "notVerified": "You need a verified profile to apply.",
   "notAccepting": "This project no longer takes applications.",
   "applicationNotActive": "This application is no longer active.",
   "applicationStale": "The application changed while you were looking at it. Check its current status.",

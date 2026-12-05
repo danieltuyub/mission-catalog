@@ -103,6 +103,7 @@ export async function getLastContact(userId: string): Promise<Pick<ApplicationIn
 const REFUSALS = {
   already_applied: 'alreadyApplied',
   not_accepting: 'notAccepting',
+  not_verified: 'notVerified',
   not_active: 'applicationNotActive',
 } as const
 

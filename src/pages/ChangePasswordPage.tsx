@@ -88,7 +88,14 @@ export default function ChangePasswordPage() {
         </button>
         <button
           type="button"
-          onClick={() => void signOut().catch(() => {})}
+          onClick={() =>
+            void signOut().then(
+              () => {
+                window.location.hash = '#/inicio'
+              },
+              () => {},
+            )
+          }
           className="block w-full rounded-full py-1.5 text-center text-sm text-stone-500 hover:bg-brand-blush/70 hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-sage"
         >
           {t('first.signOut')}

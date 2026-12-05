@@ -18,6 +18,7 @@ import { fold } from '../../services/textFold'
 import { showToast } from '../../services/toast'
 import { youtubeId, youtubeThumbnail, youtubeUrl } from '../../services/youtube'
 import type { Project } from '../../types'
+import HomeSisterSites from './HomeSisterSites'
 import { card, ghostButton, inputClass, primaryButton } from './styles'
 import { ConfirmButton, Empty, LoadError, Loading } from './ui'
 
@@ -26,8 +27,13 @@ const heading = 'text-sm font-semibold text-brand-primary'
 function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: () => void; onCancel?: () => void }) {
   const { t } = useTranslation('admin')
   const [url, setUrl] = useState(video ? youtubeUrl(video.youtubeId) : '')
-  const [title, setTitle] = useState(video?.title ?? '')
-  const [description, setDescription] = useState(video?.description ?? '')
+  const [text, setText] = useState({
+    title: video?.title ?? '',
+    titleEn: video?.titleEn ?? '',
+    description: video?.description ?? '',
+    descriptionEn: video?.descriptionEn ?? '',
+  })
+  const set = (key: keyof typeof text) => (e: { target: { value: string } }) => setText((v) => ({ ...v, [key]: e.target.value }))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -36,15 +42,14 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
     if (saving) return
     const id = youtubeId(url)
     if (!id) return setError(t('homePage.invalidUrl'))
-    if (!title.trim()) return setError(t('homePage.titleRequired'))
+    if (!text.title.trim()) return setError(t('homePage.titleRequired'))
     setSaving(true)
     setError(null)
     try {
-      await saveHomeVideo({ id: video?.id, title, description, youtubeId: id })
+      await saveHomeVideo({ id: video?.id, ...text, youtubeId: id })
       if (!video) {
         setUrl('')
-        setTitle('')
-        setDescription('')
+        setText({ title: '', titleEn: '', description: '', descriptionEn: '' })
       }
       showToast(t('homePage.saved'))
       onSaved()
@@ -56,20 +61,29 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
 
   return (
     <form noValidate onSubmit={submit} aria-label={t(video ? 'homePage.editVideo' : 'homePage.addVideo')} className="space-y-3">
+      <label className="block text-sm text-stone-600">
+        {t('homePage.url')}
+        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/…" className={`${inputClass} mt-1 w-full`} />
+      </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm text-stone-600">
-          {t('homePage.url')}
-          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/…" className={`${inputClass} mt-1 w-full`} />
+          {t('homePage.videoTitle')}
+          <input value={text.title} maxLength={MAX_VIDEO_TITLE} onChange={set('title')} className={`${inputClass} mt-1 w-full`} />
         </label>
         <label className="block text-sm text-stone-600">
-          {t('homePage.videoTitle')}
-          <input value={title} maxLength={MAX_VIDEO_TITLE} onChange={(e) => setTitle(e.target.value)} className={`${inputClass} mt-1 w-full`} />
+          {t('homePage.videoTitleEn')}
+          <input lang="en" value={text.titleEn} maxLength={MAX_VIDEO_TITLE} onChange={set('titleEn')} className={`${inputClass} mt-1 w-full`} />
+        </label>
+        <label className="block text-sm text-stone-600">
+          {t('homePage.description')}
+          <textarea value={text.description} maxLength={MAX_VIDEO_DESCRIPTION} rows={3} onChange={set('description')} className={`${inputClass} mt-1 h-auto w-full py-2`} />
+        </label>
+        <label className="block text-sm text-stone-600">
+          {t('homePage.descriptionEn')}
+          <textarea lang="en" value={text.descriptionEn} maxLength={MAX_VIDEO_DESCRIPTION} rows={3} onChange={set('descriptionEn')} className={`${inputClass} mt-1 h-auto w-full py-2`} />
         </label>
       </div>
-      <label className="block text-sm text-stone-600">
-        {t('homePage.description')}
-        <textarea value={description} maxLength={MAX_VIDEO_DESCRIPTION} rows={3} onChange={(e) => setDescription(e.target.value)} className={`${inputClass} mt-1 h-auto w-full py-2`} />
-      </label>
+      <p className="text-xs text-stone-500">{t('homePage.englishHint')}</p>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -89,7 +103,7 @@ function VideoForm({ video, onSaved, onCancel }: { video?: HomeVideo; onSaved: (
   )
 }
 
-/** "Página de inicio": which video and which projects the home page shows. */
+/** "Página de inicio": which video, projects and sister sites the home page shows. */
 export default function HomePageSection() {
   const { t } = useTranslation('admin')
   const [data, setData] = useState<{ videos: HomeVideo[]; chosen: Project[]; all: AdminProject[] } | null>(null)
@@ -244,6 +258,8 @@ export default function HomePageSection() {
           </ol>
         )}
       </section>
+
+      <HomeSisterSites />
     </div>
   )
 }

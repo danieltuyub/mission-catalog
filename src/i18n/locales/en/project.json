@@ -83,7 +83,7 @@
     "title": "Who we are looking for",
     "have": "You have it",
     "lack": "You don't have it",
-    "optional": "Not a requirement: you can apply even if you lack some.",
+    "optional": "These skills are not a requirement.",
     "updateProfile": "Update my profile"
   },
   "apply": {
@@ -117,7 +117,11 @@
       "rejected": "Your application was not approved.",
       "withdrawn": "You withdrew your application."
     },
-    "prefilled": "Using the contact from your latest application."
+    "prefilled": "Using the contact from your latest application.",
+    "verification": {
+      "title": "You need a verified profile to apply",
+      "complete": "Complete my profile"
+    }
   },
   "review": {
     "title": "Application from {{name}}",

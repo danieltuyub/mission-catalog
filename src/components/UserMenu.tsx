@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isPrivateRoute, type Route } from '../hooks/useRoute'
+import type { Route } from '../hooks/useRoute'
 import { signOut } from '../services/authService'
 import { fullName, initials } from '../services/displayName'
 import { showToast } from '../services/toast'
@@ -200,8 +200,7 @@ export default function UserMenu({ email, firstName, lastName, loading, unread, 
               showToast(t('userMenu.signOutFailed'))
               return
             }
-            // Public pages stay as they are (they just turn into the guest view); private ones cannot.
-            if (isPrivateRoute()) window.location.hash = '#/mapa'
+            window.location.hash = '#/inicio'
             showToast(t('userMenu.signedOut'))
           }}
           className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-sage"

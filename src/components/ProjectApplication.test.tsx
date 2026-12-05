@@ -2,7 +2,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyToProject, getLastContact, listMyApplications, withdrawApplication, type MyApplication } from '../services/applications'
+import { getVerificationStates } from '../services/profileDetails'
 import ProjectApplication from './ProjectApplication'
+
+vi.mock('../services/profileDetails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/profileDetails')>()),
+  getVerificationStates: vi.fn(),
+}))
 
 const application = (over: Partial<MyApplication> = {}): MyApplication => ({
   id: 'a1', projectId: 'p1', projectName: 'Casa', status: 'pending', message: 'Hola', note: '', createdAt: '2026-12-01T00:00:00Z', unseen: false, ...over,
@@ -12,6 +18,7 @@ const show = (accepting = true) => render(<ProjectApplication projectId="p1" use
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
 beforeEach(() => {
+  vi.mocked(getVerificationStates).mockReset().mockResolvedValue({ testimony: 'verified', spiritual_skills: 'verified' })
   vi.mocked(listMyApplications).mockReset().mockResolvedValue([])
   vi.mocked(applyToProject).mockClear()
   vi.mocked(withdrawApplication).mockClear()
@@ -60,6 +67,15 @@ describe('ProjectApplication', () => {
     show()
     expect(await screen.findByText('Motivo: Sin cupo')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Volver a postular' })).toBeInTheDocument()
+  })
+
+  it('does not offer to apply while a verification is missing', async () => {
+    vi.mocked(getVerificationStates).mockResolvedValue({ testimony: 'verified', spiritual_skills: 'outdated' })
+    show()
+    expect(await screen.findByText('Para postular necesitas tu perfil validado')).toBeInTheDocument()
+    expect(screen.getByText('Habilidades espirituales').closest('li')).toHaveTextContent('Pendiente de nueva validación')
+    expect(screen.getByRole('link', { name: 'Completar mi ficha' })).toHaveAttribute('href', '#/cuenta/ficha')
+    expect(screen.queryByRole('button', { name: 'Quiero participar' })).not.toBeInTheDocument()
   })
 
   it('shows nothing when the project takes none and none was sent', async () => {

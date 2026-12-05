@@ -1,19 +1,23 @@
 import { tError } from '../i18n'
 import type { Project } from '../types'
+import { localized } from './localized'
 import { getProjectsByIds } from './projectService'
 import { supabase } from './supabaseClient'
 
 const VIDEOS = 'home_videos'
-const COLUMNS = 'id, title, description, youtube_id, active'
+const COLUMNS = 'id, title, title_en, description, description_en, youtube_id, active'
 export const MAX_HOME_PROJECTS = 6
 export const MAX_VIDEO_TITLE = 120
 export const MAX_VIDEO_DESCRIPTION = 300
 
 export interface HomeVideo {
   id: string
+  /** In Spanish, as `description`; the `En` ones may be empty. */
   title: string
+  titleEn: string
   /** Shown beside the video; may be empty. */
   description: string
+  descriptionEn: string
   youtubeId: string
   /** On show on the home page; at most one is. */
   active: boolean
@@ -22,12 +26,28 @@ export interface HomeVideo {
 interface VideoRow {
   id: string
   title: string
+  title_en: string
   description: string
+  description_en: string
   youtube_id: string
   active: boolean
 }
 
-const toVideo = (r: VideoRow): HomeVideo => ({ id: r.id, title: r.title, description: r.description, youtubeId: r.youtube_id, active: r.active })
+const toVideo = (r: VideoRow): HomeVideo => ({
+  id: r.id,
+  title: r.title,
+  titleEn: r.title_en,
+  description: r.description,
+  descriptionEn: r.description_en,
+  youtubeId: r.youtube_id,
+  active: r.active,
+})
+
+/** A video's words in the viewer's language. */
+export const videoText = (video: HomeVideo) => ({
+  title: localized(video.title, video.titleEn),
+  description: localized(video.description, video.descriptionEn),
+})
 
 /** Newest first. Without `home.manage` only the one on show comes back. */
 export async function listHomeVideos(): Promise<HomeVideo[]> {
@@ -42,9 +62,17 @@ export async function getActiveHomeVideo(): Promise<HomeVideo | null> {
   return data ? toVideo(data as VideoRow) : null
 }
 
+export type HomeVideoInput = Pick<HomeVideo, 'title' | 'titleEn' | 'description' | 'descriptionEn' | 'youtubeId'> & { id?: string }
+
 /** Adds a video (no `id`) or edits one. */
-export async function saveHomeVideo({ id, title, description, youtubeId }: { id?: string; title: string; description: string; youtubeId: string }): Promise<void> {
-  const values = { title: title.trim(), description: description.trim(), youtube_id: youtubeId }
+export async function saveHomeVideo({ id, title, titleEn, description, descriptionEn, youtubeId }: HomeVideoInput): Promise<void> {
+  const values = {
+    title: title.trim(),
+    title_en: titleEn.trim(),
+    description: description.trim(),
+    description_en: descriptionEn.trim(),
+    youtube_id: youtubeId,
+  }
   const { error } = id ? await supabase.from(VIDEOS).update(values).eq('id', id) : await supabase.from(VIDEOS).insert(values)
   if (error) throw new Error(tError('saveHome'))
 }

@@ -14,7 +14,7 @@ administra el proyecto la revisa y se pone en contacto.
 | --- | --- |
 | Visitante | Ver el proyecto como hoy; no ve los skills requeridos |
 | Con sesión | Ver los skills requeridos |
-| `projects.apply` (de entrada, `subscriber`) | Postular, retirar y ver sus solicitudes |
+| `projects.apply` (de entrada, `subscriber`) | Postular (con la ficha validada), retirar y ver sus solicitudes |
 | Quien puede editar el proyecto (creador con `projects.update_own`, o `projects.update_any` global o de la zona) | Definir skills y recepción; ver, contactar, aprobar y denegar |
 | `users.manage` | Ver además los eventos en Auditoría |
 
@@ -28,6 +28,7 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - Se eligen en el formulario del proyecto, sección «A quién buscamos»; con sesión se ven en la página del proyecto.
 - Un skill que algún proyecto pide no se puede borrar del catálogo; se desactiva.
 - Son orientativos: no tenerlos nunca impide postular.
+- Se muestran como tarjetas (icono por tipo, nombre y área); a quien puede postular, cada una dice si lo tiene.
 - Un skill desactivado se conserva donde ya está, pero no se puede agregar.
 
 ### Recepción
@@ -38,6 +39,11 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 
 ### Solicitud
 
+- Para postular (también para volver a hacerlo) hacen falta vigentes las dos validaciones: testimonio y habilidades
+  espirituales. Sin ellas se ve lo que pide el proyecto y, en «Participar», cuál falta y el enlace a la ficha.
+- Sin habilidades espirituales marcadas no hay qué validar: son necesarias para postular. Cambiar contenido validado
+  bloquea hasta revalidar. Nadie valida su propia ficha.
+- Las solicitudes ya enviadas no cambian si se pierde una validación: se revisan y se retiran igual.
 - Mensaje de presentación obligatorio (máximo 1000 caracteres).
 - Teléfono y email opcionales; empiezan con los de la última solicitud de la persona y se pueden cambiar o borrar.
   Cada solicitud guarda los suyos: cambiarlos no toca las ya enviadas. El email de la cuenta no se precarga.
@@ -121,3 +127,5 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: estado «en revisión».
 - 2026-12-03: la ficha de una solicitud ya no repite la ubicación.
 - 2026-12-03: la conversación de una solicitud se abre en el panel de mensajes anclado.
+- 2026-12-05: postular exige las dos validaciones vigentes.
+- 2026-12-05: los skills pedidos se muestran como tarjetas.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLoad } from '../hooks/useLoad'
 import { ghostButton, inputClass, primaryButton } from '../pages/admin/styles'
 import { ConfirmButton } from '../pages/admin/ui'
 import {
@@ -13,6 +14,7 @@ import {
   withdrawApplication,
   type MyApplication,
 } from '../services/applications'
+import { SUBJECTS, getVerificationStates, type Subject, type VerificationState } from '../services/profileDetails'
 import { APPLICATION_CHIP } from './applicationStatus'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -111,9 +113,38 @@ function ApplicationForm({ projectId, userId, onSent, onCancel }: { projectId: s
   )
 }
 
+/** In place of the offer to apply: which verifications are missing, and where to complete the profile. */
+function VerificationRequired({ states }: { states: Record<Subject, VerificationState> }) {
+  const { t } = useTranslation(['project', 'profile'])
+  return (
+    <div className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700">
+      <p className="font-medium text-brand-primary">{t('apply.verification.title')}</p>
+      <ul className="space-y-1.5">
+        {SUBJECTS.map((subject) => {
+          const done = states[subject] === 'verified'
+          return (
+            <li key={subject} className="flex flex-wrap items-center gap-2">
+              <span aria-hidden="true" className={done ? 'text-green-700' : 'text-amber-700'}>
+                {done ? '✓' : '○'}
+              </span>
+              {t(`verification.${subject}`, { ns: 'profile' })}
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${done ? 'bg-green-100 text-green-800' : 'bg-white text-amber-800'}`}>
+                {t(`verification.${states[subject]}`, { ns: 'profile' })}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <a href="#/cuenta/ficha" className="inline-block underline underline-offset-2 hover:text-brand-primary">
+        {t('apply.verification.complete')}
+      </a>
+    </div>
+  )
+}
+
 /**
  * Taking part in a project: the viewer's application and what they can do with it. Nothing at all when the
- * project takes none and they never sent one.
+ * project takes none and they never sent one. Applying takes every verification of the profile.
  */
 export default function ProjectApplication({ projectId, userId, accepting }: { projectId: string; userId: string; accepting: boolean }) {
   const { t } = useTranslation('project')
@@ -123,6 +154,7 @@ export default function ProjectApplication({ projectId, userId, accepting }: { p
   const [withdrawing, setWithdrawing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
+  const verification = useLoad(getVerificationStates, userId, version)
   const key = `${userId} ${projectId}`
 
   useEffect(() => {
@@ -141,6 +173,7 @@ export default function ProjectApplication({ projectId, userId, accepting }: { p
   const last = current.applications?.[0]
   const active = !!last && isActive(last.status)
   if (!current.error && !last && !accepting) return null
+  const verified = !!verification.data && SUBJECTS.every((s) => verification.data?.[s] === 'verified')
 
   async function withdraw(id: string) {
     setWithdrawing(true)
@@ -177,22 +210,33 @@ export default function ProjectApplication({ projectId, userId, accepting }: { p
             {active && <ConfirmButton label={t('apply.withdraw')} confirmLabel={t('apply.confirmWithdraw')} disabled={withdrawing} onConfirm={() => void withdraw(last.id)} />}
           </div>
         )}
-        {!current.error && !active && accepting &&
-          (writing ? (
-            <ApplicationForm
-              projectId={projectId}
-              userId={userId}
-              onCancel={() => setWriting(false)}
-              onSent={() => {
-                setWriting(false)
-                reload()
-              }}
-            />
-          ) : (
-            <button type="button" onClick={() => setWriting(true)} className={primaryButton}>
-              {t(last ? 'apply.again' : 'apply.start')}
-            </button>
-          ))}
+        {!current.error && !active && accepting && (
+          <>
+            {verification.error && (
+              <p role="alert" className="text-sm text-red-700">
+                {verification.error}
+              </p>
+            )}
+            {verification.data &&
+              (!verified ? (
+                <VerificationRequired states={verification.data} />
+              ) : writing ? (
+                <ApplicationForm
+                  projectId={projectId}
+                  userId={userId}
+                  onCancel={() => setWriting(false)}
+                  onSent={() => {
+                    setWriting(false)
+                    reload()
+                  }}
+                />
+              ) : (
+                <button type="button" onClick={() => setWriting(true)} className={primaryButton}>
+                  {t(last ? 'apply.again' : 'apply.start')}
+                </button>
+              ))}
+          </>
+        )}
       </div>
     </section>
   )

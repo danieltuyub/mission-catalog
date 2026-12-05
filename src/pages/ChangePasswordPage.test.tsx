@@ -48,6 +48,7 @@ describe('ChangePasswordPage', () => {
   it('lets the user sign out instead', async () => {
     render(<ChangePasswordPage />)
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-    await waitFor(() => expect(signOut).toHaveBeenCalled())
+    await waitFor(() => expect(window.location.hash).toBe('#/inicio'))
+    expect(signOut).toHaveBeenCalled()
   })
 })

@@ -1,16 +1,33 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getActiveHomeVideo, listHomeProjects } from '../services/home'
+import { listSisterSites } from '../services/sisterSites'
+import i18n from '../i18n'
 import type { Project } from '../types'
 import HomePage from './HomePage'
 
 vi.mock('../components/HomeMap', () => ({ default: () => <div>home map</div> }))
-vi.mock('../services/home', () => ({ getActiveHomeVideo: vi.fn(), listHomeProjects: vi.fn() }))
+vi.mock('../services/home', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/home')>()),
+  getActiveHomeVideo: vi.fn(),
+  listHomeProjects: vi.fn(),
+}))
+vi.mock('../services/sisterSites', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/sisterSites')>()),
+  listSisterSites: vi.fn(),
+}))
+
+const video = { id: '1', title: 'Historia', titleEn: 'Story', description: 'Lo que hacemos', descriptionEn: '', youtubeId: 'oePQkt3L-uo', active: true }
+const site = { id: 's1', name: 'The Last Reformation', url: 'https://thelastreformation.com', descriptionEs: 'Discipulado', descriptionEn: 'Discipleship', active: true }
+
+beforeEach(() => {
+  vi.mocked(listSisterSites).mockReset().mockResolvedValue([site, { ...site, id: 's2', name: 'Oculto', active: false }])
+})
 
 describe('HomePage', () => {
   it('shows the mission, the video on show, the chosen projects and the sister site', async () => {
-    vi.mocked(getActiveHomeVideo).mockResolvedValue({ id: '1', title: 'Historia', description: 'Lo que hacemos', youtubeId: 'oePQkt3L-uo', active: true })
+    vi.mocked(getActiveHomeVideo).mockResolvedValue(video)
     vi.mocked(listHomeProjects).mockResolvedValue([{ id: 'p1', name: 'Casa Norte', status: 'open' } as Project])
     const { container } = render(<HomePage />)
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
@@ -19,7 +36,8 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Abrir el mapa' })).toHaveAttribute('href', '#/mapa')
     expect(screen.getByRole('link', { name: 'Búscate en el mapa' })).toHaveAttribute('href', '#/mapa')
     expect(await screen.findByRole('link', { name: 'Casa Norte' })).toHaveAttribute('href', '#/proyectos/p1')
-    expect(screen.getByRole('link', { name: /The Last Reformation/ })).toHaveAttribute('href', 'https://thelastreformation.com')
+    expect(await screen.findByRole('link', { name: /The Last Reformation/ })).toHaveAttribute('href', 'https://thelastreformation.com')
+    expect(screen.queryByText('Oculto')).not.toBeInTheDocument()
     expect(screen.getByText('Lo que hacemos')).toBeInTheDocument()
     // The player is only loaded on request.
     expect(container.querySelector('iframe')).toBeNull()
@@ -42,6 +60,17 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: 'Proyectos anteriores' })).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Ir a la página 2 de 2' }))
     expect(screen.getByRole('button', { name: 'Proyectos anteriores' })).toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('shows the video and the sister sites in English, falling back to Spanish', async () => {
+    vi.mocked(getActiveHomeVideo).mockResolvedValue(video)
+    vi.mocked(listHomeProjects).mockResolvedValue([])
+    await i18n.changeLanguage('en')
+    render(<HomePage />)
+    expect(await screen.findByRole('heading', { name: 'Story' })).toBeInTheDocument()
+    expect(screen.getByText('Lo que hacemos')).toBeInTheDocument()
+    expect(await screen.findByText('Discipleship')).toBeInTheDocument()
+    await i18n.changeLanguage('es')
   })
 
   it('leaves out the video and the projects when there are none', async () => {
