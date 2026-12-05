@@ -195,9 +195,10 @@ function Dock({ userId }: { userId: string }) {
   if (newProject || editing || conversations.length === 0) return null
   const unread = conversations.reduce((sum, c) => sum + c.unread, 0)
   return (
-    // It floats over the page, with no room reserved for it. The map keeps a margin of its own below it.
+    // It floats over the page, with no room reserved for it. `data-chat-bar`: the map moves its corner above it.
     <button
       type="button"
+      data-chat-bar
       aria-expanded={false}
       onClick={expandChatDock}
       className="fixed bottom-0 right-4 z-[1050] hidden h-11 w-80 items-center gap-2 rounded-t-2xl bg-white px-4 text-sm font-semibold text-brand-primary shadow-lg ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage md:flex"

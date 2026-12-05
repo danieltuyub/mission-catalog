@@ -76,6 +76,7 @@ export default function PinCard({ pin, onClose, onEdit, profileHref }: Props) {
   return (
     <aside
       aria-label={t('card.label')}
+      data-pin-card
       className={`absolute right-4 top-4 z-[1000] max-h-[calc(100%-2rem)] w-80 max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-black/5 transition-[opacity,translate] ease-out motion-reduce:translate-x-0 motion-reduce:transition-opacity ${
         visible
           ? 'translate-x-0 opacity-100 duration-[180ms]'

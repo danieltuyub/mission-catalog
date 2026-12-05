@@ -21,6 +21,7 @@ Leer y responder sin salir de la página en la que se está, y volver de ahí a 
 - El primer mensaje desde un proyecto o un pin se sigue escribiendo en su ventana; al enviarlo, la conversación se
   abre en el panel. En móvil solo si se pide con «Ver mensajes».
 - Lo escrito sin enviar se conserva al minimizar y al cambiar de página; se borra al cerrar sesión.
+- En el mapa, el mapa llega al borde inferior y la barra flota sobre él; la atribución y la tarjeta del pin quedan por encima de la barra.
 - No aparece en la sección Mensajes. La barra tampoco en los formularios de proyecto.
 - En móvil no hay barra: el panel solo se abre desde una página, a pantalla completa.
 
@@ -35,3 +36,4 @@ Leer y responder sin salir de la página en la que se está, y volver de ahí a 
 - 2026-12-03: se abre tras el primer mensaje desde un proyecto o un pin (fase 2).
 - 2026-12-04: en el mapa la barra también va pegada abajo, en un margen propio bajo el mapa.
 - 2026-12-04: la barra flota sobre la página, sin reservar espacio al final; el mapa conserva su margen inferior para no tapar la atribución.
+- 2026-12-05: el mapa llega al borde inferior, sin margen bajo la barra.

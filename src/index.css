@@ -29,3 +29,14 @@ html {
 .leaflet-container {
   font-family: inherit;
 }
+
+/* The map page reaches the bottom edge: with the folded message bar there, the attribution and the pin card stay above it. */
+@media (width >= 48rem) {
+  body:has([data-chat-bar]) .map-page .leaflet-bottom.leaflet-right {
+    margin-bottom: 2.75rem;
+  }
+
+  body:has([data-chat-bar]) .map-page [data-pin-card] {
+    max-height: calc(100% - 4.75rem);
+  }
+}
