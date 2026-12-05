@@ -13,6 +13,11 @@ const { getPinContactState, sendPinMessage } = vi.hoisted(() => ({
   sendPinMessage: vi.fn(),
 }))
 vi.mock('../services/pinContacts', () => ({ getPinContactState }))
+const setPinStatus = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('../services/pinStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/pinStatus')>()),
+  setPinStatus,
+}))
 const getPinSkills = vi.hoisted(() => vi.fn())
 vi.mock('../services/pinSkills', () => ({ getPinSkills }))
 vi.mock('../services/messages', async (importOriginal) => ({
@@ -47,6 +52,24 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(getAuthSnapshot).mockReturnValue(SIGNED_OUT)
+})
+
+describe('PinDetails availability', () => {
+  it('lets the pin’s contact change it', async () => {
+    getPinContactState.mockResolvedValue('self')
+    const changed = vi.fn()
+    render(<PinDetails pin={pin} onStatusChange={changed} />)
+    await userEvent.selectOptions(await screen.findByLabelText('Disponibilidad de tu pin'), 'paused')
+    expect(setPinStatus).toHaveBeenCalledWith('pin 1', 'paused')
+    await waitFor(() => expect(changed).toHaveBeenCalledWith('paused'))
+  })
+
+  it('takes no new message while unavailable', async () => {
+    render(<PinDetails pin={{ ...pin, status: 'unavailable' }} />)
+    await waitFor(() => expect(getPinContactState).toHaveBeenCalled())
+    expect(button()).toBeDisabled()
+    expect(screen.queryByLabelText('Disponibilidad de tu pin')).not.toBeInTheDocument()
+  })
 })
 
 describe('PinDetails message button', () => {

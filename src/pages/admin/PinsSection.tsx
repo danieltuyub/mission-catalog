@@ -17,10 +17,12 @@ import { placeLabel, placeSuggestions } from '../../services/pinPlace'
 import { deletePin, getPins, pinImageUrl } from '../../services/pinService'
 import { MAX_HIDE_REASON, listHiddenPins, setPinHidden, type HiddenPin } from '../../services/pinVisibility'
 import { countryCode } from '../../services/countries'
+import PinStatusChip from '../../components/PinStatusChip'
+import { PIN_STATUSES, setPinStatus, statusOf } from '../../services/pinStatus'
 import { deleteProfilePin, listProfilePins, type ProfilePin } from '../../services/profilePins'
 import { can, canIn, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
-import type { Pin } from '../../types'
+import type { Pin, PinStatus } from '../../types'
 import UserProfileView from './UserProfileView'
 import { Chips, ConfirmButton, Empty, LoadError, Loading, SearchBox } from './ui'
 import { card, ghostButton, inputClass, matches } from './styles'
@@ -91,10 +93,12 @@ interface ListProps {
 
 function PinList({ away, onOpenProfile }: ListProps) {
   const { t } = useTranslation('admin')
+  const { t: tm } = useTranslation('map')
   const [pins, setPins] = useState<Pin[] | null>(null)
   const [profiles, setProfiles] = useState<Map<string, ProfilePin>>(new Map())
   const [hidden, setHidden] = useState<Map<string, HiddenPin>>(new Map())
   const [showing, setShowing] = useState<Shown>('all')
+  const [status, setStatus] = useState<PinStatus | typeof ALL>(ALL)
   /** The pin whose reason to hide it is being written. */
   const [hiding, setHiding] = useState<string | null>(null)
   const auth = useAuth()
@@ -178,14 +182,15 @@ function PinList({ away, onOpenProfile }: ListProps) {
   const onMap = useCallback((pin: Pin) => !hidden.has(pin.id) && (profiles.get(pin.id)?.visible ?? true), [hidden, profiles])
   // The same filters decide the list and the pins on the map.
   const filtered = useMemo(() => {
-    const byState = showing === 'all' ? all : all.filter((p) => onMap(p) === (showing === 'visible'))
+    const byVisibility = showing === 'all' ? all : all.filter((p) => onMap(p) === (showing === 'visible'))
+    const byState = status === ALL ? byVisibility : byVisibility.filter((p) => statusOf(p) === status)
     const byCountry = country === ALL ? byState : byState.filter((p) => (country === NO_COUNTRY ? !p.country : p.country === country))
     const inCountry = country !== ALL && country !== NO_COUNTRY
     const byRegion = region === ALL || !inCountry ? byCountry : byCountry.filter((p) => (region === NO_REGION ? !p.region : p.region === region))
     return query.trim() ? byRegion.filter((p) => matches(`${titleOf(p)} ${p.description} ${placeLabel(p)}`, query)) : byRegion
-  }, [all, showing, onMap, country, region, query, titleOf])
+  }, [all, showing, status, onMap, country, region, query, titleOf])
   const mapPins = useMemo(
-    () => filtered.map((p) => ({ id: p.id, position: exact.get(p.id) ?? ([p.lat, p.lng] as LatLngTuple) })),
+    () => filtered.map((p) => ({ id: p.id, status: p.status, position: exact.get(p.id) ?? ([p.lat, p.lng] as LatLngTuple) })),
     [filtered, exact],
   )
 
@@ -209,6 +214,18 @@ function PinList({ away, onOpenProfile }: ListProps) {
       setHiding(null)
       showToast(t(hide ? 'pins.hiddenDone' : 'pins.shownDone'))
       setVersion((v) => v + 1)
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('error'))
+    }
+    setBusy(null)
+  }
+
+  async function changeStatus(pin: Pin, next: PinStatus) {
+    setBusy(pin.id)
+    try {
+      await setPinStatus(pin.id, next)
+      setPins((list) => (list ?? []).map((p) => (p.id === pin.id ? { ...p, status: next } : p)))
+      showToast(t('pins.saved'))
     } catch (e) {
       showToast(e instanceof Error ? e.message : t('error'))
     }
@@ -318,6 +335,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
           {totalPages > 1 && <Pagination page={current} totalPages={totalPages} onChange={setPage} />}
         </div>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
       <Chips
         label={t('pins.visibility')}
         value={showing}
@@ -327,6 +345,23 @@ function PinList({ away, onOpenProfile }: ListProps) {
         }}
         options={(['all', 'visible', 'hidden'] as const).map((id) => ({ id, label: t(`pins.show.${id}`) }))}
       />
+        <select
+          aria-label={t('pins.filterStatus')}
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value as PinStatus | typeof ALL)
+            setPage(1)
+          }}
+          className={inputClass}
+        >
+          <option value={ALL}>{t('pins.allStatuses')}</option>
+          {PIN_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {tm(`status.${s}`)}
+            </option>
+          ))}
+        </select>
+      </div>
       {/* Below `lg` the list and the map take turns. */}
       <div className="lg:hidden">
         <Chips
@@ -381,13 +416,12 @@ function PinList({ away, onOpenProfile }: ListProps) {
                       {titleOf(pin)}
                     </button>
                   </h3>
-                  {(profile || mark) && (
-                    <p className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium">
-                      {profile && <span className="rounded-full bg-brand-blush/60 px-2.5 py-0.5 text-brand-primary">{t('pins.profile')}</span>}
-                      {profile && !profile.visible && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">{t('pins.hidden')}</span>}
-                      {mark && <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-stone-700">{t('pins.hiddenByAdmin')}</span>}
-                    </p>
-                  )}
+                  <p className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium">
+                    <PinStatusChip status={statusOf(pin)} />
+                    {profile && <span className="rounded-full bg-brand-blush/60 px-2.5 py-0.5 text-brand-primary">{t('pins.profile')}</span>}
+                    {profile && !profile.visible && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">{t('pins.hidden')}</span>}
+                    {mark && <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-stone-700">{t('pins.hiddenByAdmin')}</span>}
+                  </p>
                   {mark && <p className="mt-1 text-xs text-stone-500">{t('pins.reason', { text: mark.reason })}</p>}
                   {pin.description && <p className="mt-1 line-clamp-2 text-sm text-stone-500">{pin.description}</p>}
                   <p className="mt-2 text-xs text-stone-400">
@@ -435,6 +469,21 @@ function PinList({ away, onOpenProfile }: ListProps) {
                         <button type="button" onClick={() => setEditing(pin)} className={ghostButton}>
                           {t('edit')}
                         </button>
+                      )}
+                      {canIn(auth, 'pins.write', pin.country_code ?? countryCode(pin.country)) && (
+                        <select
+                          aria-label={t('pins.statusOf', { title: titleOf(pin) })}
+                          value={statusOf(pin)}
+                          disabled={busy !== null}
+                          onChange={(e) => void changeStatus(pin, e.target.value as PinStatus)}
+                          className={inputClass}
+                        >
+                          {PIN_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {tm(`status.${s}`)}
+                            </option>
+                          ))}
+                        </select>
                       )}
                       {hides && (
                         <button

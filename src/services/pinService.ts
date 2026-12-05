@@ -8,7 +8,7 @@ export type NewPin = Pick<Pin, 'title' | 'lat' | 'lng'> &
 
 const TABLE = 'pins'
 /** The exact place is private (it is not readable): never `select *` on this table. */
-export const PIN_COLUMNS = 'id, title, description, lat, lng, created_at, image_path, country, country_code, region, city, languages, kind'
+export const PIN_COLUMNS = 'id, title, description, lat, lng, created_at, image_path, country, country_code, region, city, languages, kind, status'
 const BUCKET = 'pin-images'
 
 /** Compress and upload an image; returns its storage path. */

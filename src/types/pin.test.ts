@@ -17,6 +17,7 @@ describe('Pin type', () => {
       city: string
       languages: string[]
       kind: 'person' | 'family' | 'house_church' | 'church' | null
+      status?: 'available' | 'paused' | 'unavailable'
     }>()
   })
 })

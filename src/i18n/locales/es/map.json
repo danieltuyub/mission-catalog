@@ -97,5 +97,15 @@
   "gesture": {
     "touch": "Usa dos dedos para mover el mapa",
     "scroll": "Usa ctrl + rueda para hacer zoom"
+  },
+  "status": {
+    "available": "Disponible",
+    "paused": "En pausa",
+    "unavailable": "No disponible",
+    "legend": "Disponibilidad",
+    "mine": "Disponibilidad de tu pin",
+    "pausedNote": "Está en pausa: puede tardar en responder.",
+    "saved": "Disponibilidad guardada",
+    "saveFailed": "No se pudo guardar la disponibilidad"
   }
 }

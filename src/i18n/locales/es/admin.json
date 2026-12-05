@@ -190,7 +190,10 @@
     "hideReason": "Motivo para ocultarlo",
     "confirmHide": "Sí, ocultar",
     "hiddenDone": "Pin oculto",
-    "shownDone": "Pin visible de nuevo"
+    "shownDone": "Pin visible de nuevo",
+    "filterStatus": "Filtrar por disponibilidad",
+    "allStatuses": "Cualquier disponibilidad",
+    "statusOf": "Disponibilidad de {{title}}"
   },
   "projects": {
     "label": "Proyectos",

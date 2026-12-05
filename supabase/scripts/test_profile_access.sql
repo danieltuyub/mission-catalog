@@ -1231,6 +1231,29 @@ select pg_temp.ok(exists (select 1 from public.pins where title = 'QA oculto'), 
 select pg_temp.root();
 select pg_temp.ok((select count(*) from public.audit_log where entity_id = pg_temp.kept('hide_pin') and action in ('pin.hidden', 'pin.unhidden')) = 2, 'both are audited');
 
+-- Pin status: everyone reads it; its contact and `pins.write` change it; unavailable opens no conversation.
+select pg_temp.root();
+insert into public.pin_contacts (pin_id, user_id) values (pg_temp.kept('hide_pin')::uuid, pg_temp.u(15))
+on conflict (pin_id) do update set user_id = excluded.user_id;
+update auth.users set banned_until = null where id = pg_temp.u(15);
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select public.set_pin_status(pg_temp.kept('hide_pin')::uuid, 'paused') $q$, 'forbidden');
+select pg_temp.act_as(pg_temp.u(15));
+select pg_temp.fails($q$ select public.set_pin_status(pg_temp.kept('hide_pin')::uuid, 'gone') $q$, 'check constraint');
+select public.set_pin_status(pg_temp.kept('hide_pin')::uuid, 'unavailable');
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ insert into public.messages (pin_id, body) values (pg_temp.kept('hide_pin')::uuid, 'QA hola') $q$, 'pin_unavailable');
+select pg_temp.act_as(null);
+select pg_temp.ok((select status = 'unavailable' from public.pins where title = 'QA oculto'), 'visitors read the status');
+select pg_temp.fails($q$ select public.set_pin_status(pg_temp.kept('hide_pin')::uuid, 'paused') $q$, 'permission denied');
+select pg_temp.act_as(pg_temp.u(4));
+select public.set_pin_status(pg_temp.kept('hide_pin')::uuid, 'paused');
+select pg_temp.root();
+select pg_temp.ok(
+  (select count(*) from public.audit_log where entity_id = pg_temp.kept('hide_pin') and action = 'pin.updated' and after ? 'status') = 2,
+  'each change of status is audited'
+);
+
 -- Published places stay inside the circle the map draws, and away from the real one.
 select pg_temp.ok(
   (select bool_and(d between 990 and 2500) from (

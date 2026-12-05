@@ -1,5 +1,7 @@
 export type PinKind = 'person' | 'family' | 'house_church' | 'church'
 
+export type PinStatus = 'available' | 'paused' | 'unavailable'
+
 export interface Pin {
   id: string
   title: string
@@ -19,6 +21,8 @@ export interface Pin {
   languages: string[]
   /** Null for pins from before the type existed. */
   kind: PinKind | null
+  /** Absent means `available`. */
+  status?: PinStatus
 }
 
 export type PinRequestStatus = 'pending' | 'approved' | 'rejected'

@@ -190,7 +190,10 @@
     "hideReason": "Why hide it",
     "confirmHide": "Yes, hide",
     "hiddenDone": "Pin hidden",
-    "shownDone": "Pin visible again"
+    "shownDone": "Pin visible again",
+    "filterStatus": "Filter by availability",
+    "allStatuses": "Any availability",
+    "statusOf": "Availability of {{title}}"
   },
   "projects": {
     "label": "Projects",

@@ -97,5 +97,15 @@
   "gesture": {
     "touch": "Use two fingers to move the map",
     "scroll": "Use ctrl + scroll to zoom"
+  },
+  "status": {
+    "available": "Available",
+    "paused": "Paused",
+    "unavailable": "Unavailable",
+    "legend": "Availability",
+    "mine": "Availability of your pin",
+    "pausedNote": "Paused: a reply may take a while.",
+    "saved": "Availability saved",
+    "saveFailed": "The availability could not be saved"
   }
 }

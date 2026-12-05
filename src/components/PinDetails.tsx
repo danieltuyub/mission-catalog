@@ -13,7 +13,8 @@ import { placeLabel } from '../services/pinPlace'
 import { sharePin } from '../services/shareProject'
 import { getPinSkills, type PinSkill } from '../services/pinSkills'
 import { showToast } from '../services/toast'
-import type { Pin } from '../types'
+import { PIN_STATUSES, setPinStatus, statusOf } from '../services/pinStatus'
+import type { Pin, PinStatus } from '../types'
 
 function Icon({ d }: { d: string }) {
   return (
@@ -46,7 +47,9 @@ function Row({ icon, label, children }: { icon: keyof typeof ICONS; label: strin
 }
 
 /** What a pin is, where, who speaks there, since when, and how to share it. Rows without data are left out. */
-export default function PinDetails({ pin }: { pin: Pin }) {
+export default function PinDetails({ pin, onStatusChange }: { pin: Pin; onStatusChange?: (status: PinStatus) => void }) {
+  const status = statusOf(pin)
+  const [saving, setSaving] = useState(false)
   const { t, i18n } = useTranslation('map')
   const place = placeLabel(pin)
   const since = new Date(pin.created_at)
@@ -94,6 +97,18 @@ export default function PinDetails({ pin }: { pin: Pin }) {
     else setComposing(true)
   }
 
+  async function changeStatus(next: PinStatus) {
+    setSaving(true)
+    try {
+      await setPinStatus(pin.id, next)
+      onStatusChange?.(next)
+      showToast(t('status.saved'))
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('status.saveFailed'))
+    }
+    setSaving(false)
+  }
+
   async function share() {
     const result = await sharePin(pin.id, pin.title)
     if (result === 'copied') showToast(t('details.linkCopied'))
@@ -105,7 +120,7 @@ export default function PinDetails({ pin }: { pin: Pin }) {
       {contact !== 'self' && (
         <button
           type="button"
-          disabled={contact === null || contact === 'none'}
+          disabled={contact === null || contact === 'none' || status === 'unavailable'}
           title={contact === 'none' ? t('details.noContactTitle') : undefined}
           onClick={startMessage}
           className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary text-sm font-medium text-brand-blush hover:bg-brand-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sage disabled:opacity-50"
@@ -115,7 +130,26 @@ export default function PinDetails({ pin }: { pin: Pin }) {
           </svg>
           {t('message.send', { ns: 'common' })}
           {contact === 'none' && <span className="text-xs font-normal opacity-80">· {t('details.noContact')}</span>}
+          {contact !== 'none' && status === 'unavailable' && <span className="text-xs font-normal opacity-80">· {t('status.unavailable')}</span>}
         </button>
+      )}
+      {contact !== 'self' && status === 'paused' && <p className="mt-2 text-xs text-amber-800">{t('status.pausedNote')}</p>}
+      {contact === 'self' && (
+        <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+          {t('status.mine')}
+          <select
+            value={status}
+            disabled={saving}
+            onChange={(e) => void changeStatus(e.target.value as PinStatus)}
+            className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm font-normal normal-case tracking-normal text-gray-900 outline-none focus:border-brand-sage"
+          >
+            {PIN_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`status.${s}`)}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
       {composing && (

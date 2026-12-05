@@ -4,7 +4,7 @@ import 'leaflet-gesture-handling/dist/leaflet-gesture-handling.css'
 import { MapContainer, Marker, TileLayer } from 'react-leaflet'
 import { useTranslation } from 'react-i18next'
 import { usePins } from '../hooks/usePins'
-import { pinIcon } from './pinIcons'
+import { markerIcon } from './pinIcons'
 
 /**
  * The map as the home page shows it: the published pins, nothing to edit, no location asked and the saved
@@ -38,7 +38,7 @@ export default function HomeMap() {
           <Marker
             key={pin.id}
             position={[pin.lat, pin.lng]}
-            icon={pinIcon}
+            icon={markerIcon(pin)}
             title={pin.title}
             eventHandlers={{
               click: () => {

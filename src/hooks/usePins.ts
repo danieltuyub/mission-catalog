@@ -2,7 +2,7 @@ import { tError } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { updatePinWithImage } from '../services/pinEdit'
 import { createPin, getPins, removePinImage, uploadPinImage, type NewPin, type PinPatch } from '../services/pinService'
-import type { Pin } from '../types'
+import type { Pin, PinStatus } from '../types'
 
 export function usePins() {
   const [pins, setPins] = useState<Pin[]>([])
@@ -37,5 +37,8 @@ export function usePins() {
     return updated
   }, [])
 
-  return { pins, error, addPin, editPin }
+  /** Shows a status already saved. */
+  const setStatus = useCallback((id: string, status: PinStatus) => setPins((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p))), [])
+
+  return { pins, error, addPin, editPin, setStatus }
 }

@@ -23,7 +23,8 @@ import { requestPin } from '../services/pinRequests'
 import { listProfilePins } from '../services/profilePins'
 import { readSharedPinId } from '../services/shareProject'
 import { showToast } from '../services/toast'
-import { pinIcon, selectedPinIcon } from './pinIcons'
+import { markerIcon } from './pinIcons'
+import PinStatusLegend from './PinStatusLegend'
 import LocateControl from './LocateControl'
 import PinCard from './PinCard'
 import PinFormModal from './PinFormModal'
@@ -127,7 +128,7 @@ export default function MapView() {
   const canWritePins = canAnywhere(auth, 'pins.write')
   // Admins create pins directly; everyone else with the permission proposes them.
   const canRequestPins = !canWritePins && can(auth, 'pins.request')
-  const { pins, error, addPin, editPin } = usePins()
+  const { pins, error, addPin, editPin, setStatus } = usePins()
   /** Pins that follow a profile, with its user: nobody edits them here. */
   const [profilePins, setProfilePins] = useState<ReadonlyMap<string, string>>(new Map())
   // Who may ask which pins are of a profile.
@@ -238,15 +239,18 @@ export default function MapView() {
           <Marker
             key={pin.id}
             position={[pin.lat, pin.lng]}
-            icon={pin.id === selectedId ? selectedPinIcon : pinIcon}
+            icon={markerIcon(pin, pin.id === selectedId)}
             zIndexOffset={pin.id === selectedId ? 1000 : 0}
             eventHandlers={{ click: () => setSelectedId(pin.id) }}
           />
         ))}
       </MapContainer>
 
+      <PinStatusLegend />
+
       <PinCard
         pin={selected}
+        onStatusChange={(pin, status) => setStatus(pin.id, status)}
         onClose={() => setSelectedId(null)}
         onEdit={selected && canIn(auth, 'pins.write', selected.country_code) && !profilePins.has(selected.id) ? (pin) => setEditingId(pin.id) : undefined}
         profileHref={(knowsProfiles && selected && profilePins.has(selected.id) && profileHref(auth, profilePins.get(selected.id)!)) || undefined}

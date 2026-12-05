@@ -1,11 +1,13 @@
 import L, { type LatLngTuple } from 'leaflet'
 import { useEffect, useMemo, useRef } from 'react'
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
-import { pinIcon, selectedPinIcon } from './pinIcons'
+import type { PinStatus } from '../types'
+import { markerIcon } from './pinIcons'
 
 export interface MapPin {
   id: string
   position: LatLngTuple
+  status?: PinStatus
 }
 
 interface Props {
@@ -81,7 +83,7 @@ export default function AdminPinsMap({ pins, selectedId, onSelect, visible, clas
           <Marker
             key={p.id}
             position={p.position}
-            icon={p.id === selectedId ? selectedPinIcon : pinIcon}
+            icon={markerIcon(p, p.id === selectedId)}
             zIndexOffset={p.id === selectedId ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(p.id) }}
           />

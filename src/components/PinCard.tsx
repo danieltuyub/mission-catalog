@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pinImageUrl } from '../services/pinService'
 import PinDetails from './PinDetails'
-import type { Pin } from '../types'
+import PinStatusChip from './PinStatusChip'
+import { statusOf } from '../services/pinStatus'
+import type { Pin, PinStatus } from '../types'
 
 // Must be >= the longest exit transition below (duration-[120ms]).
 const EXIT_MS = 150
@@ -17,9 +19,11 @@ interface Props {
   onEdit?: (pin: Pin) => void
   /** Link to the profile the pin follows, for who may read it. */
   profileHref?: string
+  /** The viewer changed the status of their own pin. */
+  onStatusChange?: (pin: Pin, status: PinStatus) => void
 }
 
-export default function PinCard({ pin, onClose, onEdit, profileHref }: Props) {
+export default function PinCard({ pin, onClose, onEdit, profileHref, onStatusChange }: Props) {
   const { t } = useTranslation('map')
   const [shown, setShown] = useState<Pin | null>(pin)
   const [entered, setEntered] = useState(false)
@@ -139,6 +143,9 @@ export default function PinCard({ pin, onClose, onEdit, profileHref }: Props) {
           }`}
         >
           <h2 className={`${onEdit ? 'pr-16' : 'pr-9'} text-lg font-semibold text-brand-primary`}>{shown.title}</h2>
+          <div className="mt-1.5">
+            <PinStatusChip status={statusOf(shown)} />
+          </div>
 
           {shown.image_path ? (
             <img
@@ -155,7 +162,7 @@ export default function PinCard({ pin, onClose, onEdit, profileHref }: Props) {
 
           <p className="mt-3 whitespace-pre-line break-words text-sm text-gray-700">{shown.description || t('card.noDescription')}</p>
 
-          <PinDetails pin={shown} />
+          <PinDetails pin={shown} onStatusChange={(status) => onStatusChange?.(shown, status)} />
 
           {/* The link belongs to the selected pin: not shown while another one fades out. */}
           {profileHref && !switching && (

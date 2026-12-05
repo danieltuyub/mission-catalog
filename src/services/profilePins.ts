@@ -204,6 +204,7 @@ export async function listProfilePins(): Promise<ProfilePin[]> {
       languages: r.languages,
       kind: r.kind,
       image_path: r.image_path,
+      status: r.status,
       created_at: '',
     },
   }))
