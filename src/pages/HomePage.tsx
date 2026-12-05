@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import HeroMap from '../components/HeroMap'
 import HomeBackdrop from '../components/HomeBackdrop'
 import HomeMap from '../components/HomeMap'
 import HomeProjects from '../components/HomeProjects'
@@ -76,17 +77,20 @@ export default function HomePage() {
 
   return (
     <div>
-      <div className={`${column} pb-20 pt-12 text-center md:pb-24 md:pt-20`}>
-        <div className="mx-auto max-w-3xl">
-          <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand-primary md:text-5xl">{t('mission.title')}</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-stone-600">{t('mission.text')}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="#/mapa" className={primaryLink}>
-              {t('mission.map')}
-            </a>
-            <a href="#/proyectos" className={secondaryLink}>
-              {t('mission.projects')}
-            </a>
+      <div className="relative overflow-hidden">
+        <HeroMap />
+        <div className={`${column} relative pb-20 pt-12 text-center md:pb-24 md:pt-20`}>
+          <div className="mx-auto max-w-3xl">
+            <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand-primary md:text-5xl">{t('mission.title')}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-stone-600">{t('mission.text')}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <a href="#/mapa" className={primaryLink}>
+                {t('mission.map')}
+              </a>
+              <a href="#/proyectos" className={secondaryLink}>
+                {t('mission.projects')}
+              </a>
+            </div>
           </div>
         </div>
       </div>
