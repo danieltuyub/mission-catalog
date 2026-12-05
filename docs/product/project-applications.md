@@ -105,6 +105,12 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - Cada solicitud muestra a quien revisa su historial: quién, cuándo, de qué estado a cuál y la nota.
 - Los eventos y los cambios de skills y de recepción quedan además en Auditoría.
 
+### Contacto del proyecto
+
+- Teléfono y mail solo se ven con las dos validaciones vigentes; quien puede editar el proyecto los ve siempre.
+- Al resto (también visitantes) los campos le aparecen como «Oculto», con la indicación de validar el perfil o de
+  iniciar sesión. La base de datos no entrega los valores.
+
 ## Fuera de alcance
 
 - Cupos por proyecto o por skill.
@@ -129,3 +135,4 @@ Nadie postula a un proyecto propio ni revisa su propia solicitud.
 - 2026-12-03: la conversación de una solicitud se abre en el panel de mensajes anclado.
 - 2026-12-05: postular exige las dos validaciones vigentes.
 - 2026-12-05: los skills pedidos se muestran como tarjetas.
+- 2026-12-05: teléfono y mail del proyecto solo con las dos validaciones.

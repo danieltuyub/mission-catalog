@@ -164,11 +164,16 @@ describe('getProjectById', () => {
     expect(columns).not.toMatch(/(^|[ ,])\*|details|phone|mail/)
   })
 
-  it('loads every column, including details', async () => {
+  it('adds the details for members and asks apart for the contact, never as columns', async () => {
     select.mockClear()
     maybeSingle.mockResolvedValue({ data: { id: 'x', details: 'texto' }, error: null })
+    rpc.mockResolvedValueOnce({ data: { hidden: false, phone: '555', mail: null }, error: null })
     const project = await getProjectById('00000000-0000-0000-0000-000000000001')
-    expect(select.mock.calls[0][0]).toMatch(/^\*, project_images\(/)
-    expect(project?.details).toBe('texto')
+    expect(select.mock.calls[0][0]).toMatch(/details/)
+    expect(select.mock.calls[0][0]).not.toMatch(/(^|[ ,])\*|phone|mail/)
+    expect(project).toMatchObject({ details: 'texto', phone: '555' })
+
+    rpc.mockResolvedValueOnce({ data: { hidden: true }, error: null })
+    expect(await getProjectById('00000000-0000-0000-0000-000000000001')).toMatchObject({ contact_hidden: true })
   })
 })

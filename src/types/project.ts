@@ -19,9 +19,11 @@ export interface Project {
   /** ISO code derived by the database from `country`; null when it matches none. */
   country_code?: string | null
   region: string | null
-  /** Contact data: only members get it (the guest query leaves it out). */
+  /** Contact data: only for verified profiles and whoever edits the project. */
   phone?: string | null
   mail?: string | null
+  /** The viewer may not read the contact: `phone` and `mail` are absent. */
+  contact_hidden?: boolean
   status: ProjectStatus
   /** Whether people may ask to take part (only while open). Not loaded for guests nor by the lists. */
   accepts_applications?: boolean

@@ -310,11 +310,17 @@ describe('ProjectDetailPage', () => {
       expect(getProjectById).toHaveBeenCalledWith('abc', false)
     })
 
-    it('do not see contact data or the long details, and are invited to sign in', async () => {
+    it('see the contact fields as hidden', async () => {
       render(<ProjectDetailPage id="abc" />)
       await screen.findByRole('heading', { name: 'Iglesia Norte' })
-      expect(screen.queryByText('Teléfono')).not.toBeInTheDocument()
-      expect(screen.queryByText('Mail')).not.toBeInTheDocument()
+      expect(screen.getByText('Teléfono')).toBeInTheDocument()
+      expect(screen.getAllByText('Oculto')).toHaveLength(2)
+      expect(screen.queryByText('999 123 4567')).not.toBeInTheDocument()
+    })
+
+    it('do not see the long details, and are invited to sign in', async () => {
+      render(<ProjectDetailPage id="abc" />)
+      await screen.findByRole('heading', { name: 'Iglesia Norte' })
       expect(screen.queryByRole('region', { name: 'Detalles' })).not.toBeInTheDocument()
       expect(screen.getByText('País')).toBeInTheDocument()
       const login = screen.getByRole('link', { name: 'Iniciar sesión' })
@@ -378,6 +384,15 @@ describe('ProjectDetailPage', () => {
     const section = screen.getByRole('region', { name: 'Detalles' })
     expect(within(section).getByText('Sin detalles')).toBeInTheDocument()
     expect(section).not.toHaveTextContent('nació como un grupo')
+  })
+
+  it('hides the contact from a member without both verifications, pointing to the profile', async () => {
+    vi.mocked(getAuthSnapshot).mockReturnValue(SUBSCRIBER)
+    getProjectById.mockResolvedValue({ ...project, phone: undefined, mail: undefined, contact_hidden: true })
+    render(<ProjectDetailPage id="abc" />)
+    await screen.findByRole('heading', { name: 'Iglesia Norte' })
+    expect(screen.getAllByText('Oculto')).toHaveLength(2)
+    expect(screen.getByRole('link', { name: 'Revisar mi ficha' })).toHaveAttribute('href', '#/cuenta/ficha')
   })
 
   it('fills missing values with dashes', async () => {

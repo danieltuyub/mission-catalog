@@ -1064,6 +1064,23 @@ select pg_temp.act_as(pg_temp.u(14));
 select pg_temp.write_to(pg_temp.u(9));
 select pg_temp.fails($q$ select pg_temp.write_to(pg_temp.u(15)) $q$, 'row-level security');
 
+-- A project's contact: verified profiles and whoever edits it. The columns are off limits.
+select pg_temp.root();
+update public.projects set phone = '555 9', mail = 'qa@example.invalid' where name = 'QA postular';
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select phone from public.projects $q$, 'permission denied');
+select pg_temp.ok(public.project_contact(pg_temp.kept('apply_to')::uuid) ->> 'phone' = '555 9', 'verified profiles read the contact');
+select pg_temp.root();
+update public.profile_verifications set invalidated_at = clock_timestamp() where user_id = pg_temp.u(14) and subject = 'testimony';
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.ok(public.project_contact(pg_temp.kept('apply_to')::uuid) = '{"hidden": true}', 'one verification is not enough');
+select pg_temp.act_as(pg_temp.u(13));
+select pg_temp.ok(public.project_contact(pg_temp.kept('apply_to')::uuid) ->> 'mail' = 'qa@example.invalid', 'its creator always reads it');
+select pg_temp.act_as(null);
+select pg_temp.fails($q$ select public.project_contact(pg_temp.kept('apply_to')::uuid) $q$, 'permission denied');
+select pg_temp.root();
+insert into public.profile_verifications (user_id, subject) values (pg_temp.u(14), 'testimony');
+
 -- Decisions.
 select pg_temp.act_as(pg_temp.u(9));
 select pg_temp.fails($q$ select pg_temp.review('first_application', false, ' ', 'pending') $q$, 'note_required');
@@ -1133,7 +1150,7 @@ select pg_temp.act_as(pg_temp.u(4));
 select pg_temp.keep('own_application', pg_temp.apply()::text);
 select pg_temp.fails($q$ select pg_temp.review('own_application', true, '', 'pending') $q$, 'forbidden');
 select pg_temp.ok(
-  (select count(distinct action) from public.audit_log where entity_type = 'project_application') = 4,
+  (select count(distinct action) from public.audit_log where entity_type = 'project_application') = 5,
   'account managers read the trail'
 );
 select pg_temp.act_as(pg_temp.u(13));

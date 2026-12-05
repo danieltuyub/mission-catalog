@@ -3,10 +3,12 @@ import { supabase } from './supabaseClient'
 
 const TABLE = 'projects'
 const IMAGES = 'project_images(id, path, alt, position)'
-// Summary columns: what the list shows and what guests may read. Contact data (phone, mail)
-// and `details` only come with the members' detail query (the database withholds them from guests).
-const SUMMARY_SELECT = `id, name, responsible, description, started_at, country, country_code, region, status, created_by, created_at, updated_at, ${IMAGES}`
-const FULL_SELECT = `*, ${IMAGES}`
+// Summary columns: what the list shows and what guests may read; members' detail adds `details`. Contact
+// data (phone, mail) is no column anyone selects: `project_contact()` says who reads it.
+export const SUMMARY_COLUMNS = 'id, name, responsible, description, started_at, country, country_code, region, status, created_by, created_at, updated_at'
+export const FULL_COLUMNS = `${SUMMARY_COLUMNS}, details, accepts_applications`
+const SUMMARY_SELECT = `${SUMMARY_COLUMNS}, ${IMAGES}`
+const FULL_SELECT = `${FULL_COLUMNS}, ${IMAGES}`
 
 export const DEFAULT_PAGE_SIZE = 4
 
@@ -142,11 +144,19 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
  * Null when the id is not a valid uuid or no project has it.
- * `full` loads every column (members); without it only the summary (guests).
+ * `full` loads the details and the contact, if the viewer may read it (members); without it only the summary (guests).
  */
 export async function getProjectById(id: string, full = true): Promise<Project | null> {
   if (!UUID.test(id)) return null
   const { data, error } = await supabase.from(TABLE).select(full ? FULL_SELECT : SUMMARY_SELECT).eq('id', id).maybeSingle()
   if (error) throw error
-  return (data as Project | null) ?? null
+  const project = (data as Project | null) ?? null
+  return project && full ? { ...project, ...(await getProjectContact(id)) } : project
+}
+
+async function getProjectContact(id: string): Promise<Pick<Project, 'phone' | 'mail' | 'contact_hidden'>> {
+  const { data, error } = await supabase.rpc('project_contact', { project: id })
+  if (error) throw error
+  const contact = data as { hidden: boolean; phone?: string | null; mail?: string | null } | null
+  return !contact || contact.hidden ? { contact_hidden: true } : { phone: contact.phone, mail: contact.mail }
 }

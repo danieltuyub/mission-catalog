@@ -52,6 +52,18 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** In place of a contact value the viewer may not read. */
+function Hidden({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+      {label}
+    </span>
+  )
+}
+
 const linkClass =
   'underline decoration-stone-300 underline-offset-2 hover:decoration-brand-primary focus-visible:outline-2 focus-visible:outline-brand-sage'
 
@@ -59,6 +71,8 @@ export default function ProjectDetailPage({ id }: { id: string }) {
   const { t, i18n } = useTranslation('project')
   const statusLabel = useStatusLabel()
   const { project, loading, error, full } = useProject(id)
+  /** Guests never read the contact; members only as the database says. */
+  const contactHidden = !full || !!project?.contact_hidden
   const auth = useAuth()
   const { isSaved, toggle: toggleSaved, loading: savedLoading } = useSavedProjects()
   const [composing, setComposing] = useState(false)
@@ -177,10 +191,10 @@ export default function ProjectDetailPage({ id }: { id: string }) {
                     </Field>
                     <Field label={t('country')}>{project.country || EMPTY}</Field>
                     <Field label={t('region')}>{project.region || EMPTY}</Field>
-                    {full && (
-                      <>
                     <Field label={t('phone')}>
-                      {project.phone ? (
+                      {contactHidden ? (
+                        <Hidden label={t('hidden')} />
+                      ) : project.phone ? (
                         <a href={`tel:${project.phone.replace(/[^\d+]/g, '')}`} className={linkClass}>
                           {project.phone}
                         </a>
@@ -189,7 +203,9 @@ export default function ProjectDetailPage({ id }: { id: string }) {
                       )}
                     </Field>
                     <Field label={t('mail')}>
-                      {project.mail ? (
+                      {contactHidden ? (
+                        <Hidden label={t('hidden')} />
+                      ) : project.mail ? (
                         <a href={`mailto:${project.mail}`} className={linkClass}>
                           {project.mail}
                         </a>
@@ -197,12 +213,18 @@ export default function ProjectDetailPage({ id }: { id: string }) {
                         EMPTY
                       )}
                     </Field>
-                      </>
-                    )}
                     <Field label={t('updated')}>
                       {formatDate(project.updated_at, i18n.language) || EMPTY}
                     </Field>
                   </dl>
+                  {contactHidden && (
+                    <p className="text-sm text-stone-500">
+                      {t('contactHidden')}{' '}
+                      <a href={auth.userId ? '#/cuenta/ficha' : loginUrl(`/proyectos/${project.id}`)} className={linkClass}>
+                        {t(auth.userId ? 'contactVerify' : 'contactSignIn')}
+                      </a>
+                    </p>
+                  )}
                 </div>
               </div>
 

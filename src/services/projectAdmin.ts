@@ -9,6 +9,7 @@ import {
   saveImagePositions,
   uploadProjectImage,
 } from './projectImages'
+import { FULL_COLUMNS } from './projectService'
 import { setProjectSkills } from './projectSkills'
 import { supabase } from './supabaseClient'
 
@@ -26,7 +27,7 @@ export type NewProject = Pick<Project, 'name'> &
 export type ImageInput = { kind: 'existing'; id: string; path: string } | { kind: 'new'; file: File }
 
 export async function createProject(input: NewProject): Promise<Project> {
-  const { data, error } = await supabase.from(TABLE).insert(input).select('*').single()
+  const { data, error } = await supabase.from(TABLE).insert(input).select(FULL_COLUMNS).single()
   if (error) throw error
   return data as Project
 }
@@ -60,7 +61,7 @@ export async function createProjectWithImages(input: NewProject, files: File[], 
 }
 
 export async function updateProject(id: string, patch: NewProject): Promise<Project> {
-  const { data, error } = await supabase.from(TABLE).update(patch).eq('id', id).select('*').single()
+  const { data, error } = await supabase.from(TABLE).update(patch).eq('id', id).select(FULL_COLUMNS).single()
   // Row level security refused: for whoever got this far, the new country is outside their zones.
   if (error) throw error.code === '42501' ? new Error(tError('outsideZone')) : error
   return data as Project
