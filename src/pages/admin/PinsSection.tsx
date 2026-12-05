@@ -6,7 +6,7 @@ import Combobox from '../../components/Combobox'
 import Pagination from '../../components/Pagination'
 import PinFormModal from '../../components/PinFormModal'
 import { useAuth } from '../../hooks/useAuth'
-import { useAdminPinUserId } from '../../hooks/useRoute'
+import { useAdminPinId, useAdminPinUserId } from '../../hooks/useRoute'
 import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { languageLabel } from '../../services/languages'
 import { kindLabel } from '../../services/pinKinds'
@@ -23,6 +23,7 @@ import { deleteProfilePin, listProfilePins, type ProfilePin } from '../../servic
 import { can, canIn, hasProfileAccess } from '../../services/permissions'
 import { showToast } from '../../services/toast'
 import type { Pin, PinStatus } from '../../types'
+import PinDetailView from './PinDetailView'
 import UserProfileView from './UserProfileView'
 import { Chips, ConfirmButton, Empty, LoadError, Loading, SearchBox } from './ui'
 import { card, ghostButton, inputClass, matches } from './styles'
@@ -102,6 +103,9 @@ function PinList({ away, onOpenProfile }: ListProps) {
   /** The pin whose reason to hide it is being written. */
   const [hiding, setHiding] = useState<string | null>(null)
   const auth = useAuth()
+  const detailId = useAdminPinId()
+  /** The pin whose detail was opened: brought back into view on return. */
+  const detailed = useRef<string | null>(null)
   const inZones = !can(auth, 'pins.write')
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -168,6 +172,14 @@ function PinList({ away, onOpenProfile }: ListProps) {
     reveal.current = null
     document.getElementById(`pin-card-${selectedId}`)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
   }, [selectedId, page])
+
+  useEffect(() => {
+    if (detailId) detailed.current = detailId
+    else if (detailed.current) {
+      document.getElementById(`pin-card-${detailed.current}`)?.scrollIntoView?.({ block: 'center' })
+      detailed.current = null
+    }
+  }, [detailId])
 
   const all = pins ?? NO_PINS
   /** A profile pin is titled with a first name: here its person goes by the full one. */
@@ -260,8 +272,37 @@ function PinList({ away, onOpenProfile }: ListProps) {
   const current = Math.min(page, totalPages)
   const shown = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
 
+  const profileLink = (userId: string) => (userId === auth.userId || hasProfileAccess(auth) ? `#/admin/pines/${userId}` : undefined)
+  /** Who manages pins there, or reads that part of the audit trail anyway. */
+  const readsDetail = (pin: Pin) =>
+    canIn(auth, 'pins.write', pin.country_code ?? countryCode(pin.country)) || can(auth, profiles.has(pin.id) ? 'profiles.audit_read' : 'users.manage')
+  const detail = detailId ? pins.find((p) => p.id === detailId && readsDetail(p)) : undefined
+  const detailProfile = detail && profiles.get(detail.id)
+
   return (
-    <section aria-label={t('pins.label')} className="space-y-4">
+    <>
+    {detail && (
+      <PinDetailView
+        key={detail.id}
+        pin={detail}
+        title={titleOf(detail)}
+        contact={contacts.has(detail.id) ? nameOf(contacts.get(detail.id)!) : t('pins.noContact')}
+        hidden={hidden.get(detail.id)}
+        hiddenByPerson={detailProfile?.visible === false}
+        exact={exact.get(detail.id)}
+        profileHref={detailProfile && profileLink(detailProfile.userId)}
+        onOpenProfile={() => onOpenProfile(detail.id)}
+      />
+    )}
+    {detailId && !detail && (
+      <div className="space-y-3">
+        <a href="#/admin/pines" className={ghostButton}>
+          {t('pins.back')}
+        </a>
+        <Empty>{t('pins.detail.notFound')}</Empty>
+      </div>
+    )}
+    <section hidden={!!detailId} aria-label={t('pins.label')} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <SearchBox
           label={t('pins.search')}
@@ -388,8 +429,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
             const hides = canIn(auth, 'pins.hide', pin.country_code ?? countryCode(pin.country))
             const faded = onMap(pin) ? '' : 'opacity-60'
             // Opened over this list, so going back returns here.
-            const href =
-              profile && (profile.userId === auth.userId || hasProfileAccess(auth)) ? `#/admin/pines/${profile.userId}` : null
+            const href = profile && profileLink(profile.userId)
             return (
               <li
                 key={pin.id}
@@ -452,6 +492,16 @@ function PinList({ away, onOpenProfile }: ListProps) {
                       >
                         {t('pins.seeOnMap')}
                       </button>
+                      {readsDetail(pin) && (
+                        <a
+                          href={`#/admin/pines/p/${pin.id}`}
+                          aria-label={t('pins.detail.openAria', { title: titleOf(pin) })}
+                          onClick={() => setSelectedId(pin.id)}
+                          className={ghostButton}
+                        >
+                          {t('pins.detail.open')}
+                        </a>
+                      )}
                       {href && (
                         <a
                           href={href}
@@ -557,6 +607,7 @@ function PinList({ away, onOpenProfile }: ListProps) {
         />
       )}
     </section>
+    </>
   )
 }
 

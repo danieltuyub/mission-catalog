@@ -193,7 +193,24 @@
     "shownDone": "Pin visible de nuevo",
     "filterStatus": "Filtrar por disponibilidad",
     "allStatuses": "Cualquier disponibilidad",
-    "statusOf": "Disponibilidad de {{title}}"
+    "statusOf": "Disponibilidad de {{title}}",
+    "detail": {
+      "open": "Ver detalle",
+      "openAria": "Ver el detalle de {{title}}",
+      "tabs": "Secciones del pin",
+      "data": "Datos",
+      "history": "Historial",
+      "noHistory": "Aún no hay cambios registrados.",
+      "notFound": "Este pin no está disponible.",
+      "description": "Descripción",
+      "type": "Tipo",
+      "place": "Lugar",
+      "contact": "Contacto",
+      "public": "Visible en el mapa",
+      "published": "Ubicación publicada",
+      "exact": "Ubicación exacta",
+      "created": "Creado"
+    }
   },
   "projects": {
     "label": "Proyectos",
@@ -328,7 +345,9 @@
       "project_application.rejected": "Denegó una postulación",
       "project_application.withdrawn": "Retiró una postulación",
       "pin.hidden": "Ocultó un pin",
-      "pin.unhidden": "Volvió a mostrar un pin"
+      "pin.unhidden": "Volvió a mostrar un pin",
+      "pin.created": "Creó un pin",
+      "profile_pin.created": "Publicó un pin de ficha"
     },
     "fields": {
       "name": "Nombre",
@@ -383,8 +402,10 @@
       "profile_user_id": "Usuario de la ficha",
       "accepts_applications": "Recibe postulaciones",
       "skills": "Habilidades",
-      "note": "Nota"
-    }
+      "note": "Nota",
+      "reason": "Motivo"
+    },
+    "hiddenValue": "Oculta"
   },
   "requestKinds": {
     "label": "Tipo de solicitud",

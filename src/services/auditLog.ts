@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = [
   'pin_request.approved',
   'pin_request.rejected',
   'pin_request.reopened',
+  'pin.created',
   'pin.updated',
   'pin.contact_changed',
   'pin.hidden',
@@ -49,6 +50,7 @@ export const AUDIT_ACTIONS = [
   'profile_pin_request.approved',
   'profile_pin_request.rejected',
   'profile_pin_request.reopened',
+  'profile_pin.created',
   'profile_pin.updated',
   'profile_pin.deleted',
   'role.created',
@@ -92,7 +94,7 @@ export interface AuditEntry {
   after: Record<string, unknown> | null
 }
 
-interface Row {
+export interface AuditRow {
   id: number
   created_at: string
   actor_id: string | null
@@ -104,6 +106,19 @@ interface Row {
   before: Record<string, unknown> | null
   after: Record<string, unknown> | null
 }
+
+export const toAuditEntry = (r: AuditRow): AuditEntry => ({
+  id: r.id,
+  createdAt: r.created_at,
+  actorId: r.actor_id,
+  actorEmail: r.actor_email,
+  action: r.action,
+  entityType: r.entity_type,
+  entityId: r.entity_id,
+  entityLabel: r.entity_label,
+  before: r.before,
+  after: r.after,
+})
 
 export interface AuditQuery {
   /** 1-based. */
@@ -139,17 +154,6 @@ export async function listAuditLog(query: AuditQuery): Promise<{ entries: AuditE
 
   return {
     total: count ?? 0,
-    entries: (data as Row[]).map((r) => ({
-      id: r.id,
-      createdAt: r.created_at,
-      actorId: r.actor_id,
-      actorEmail: r.actor_email,
-      action: r.action,
-      entityType: r.entity_type,
-      entityId: r.entity_id,
-      entityLabel: r.entity_label,
-      before: r.before,
-      after: r.after,
-    })),
+    entries: (data as AuditRow[]).map(toAuditEntry),
   }
 }

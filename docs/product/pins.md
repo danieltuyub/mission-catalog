@@ -42,9 +42,21 @@ Mostrar en el mapa dónde hay personas, familias e iglesias sin revelar el lugar
 
 - Radio distinto por pin o ajuste global.
 
+## Detalle e historial en administración
+
+«Admin → Pines → Ver detalle» abre el pin con dos pestañas:
+
+- **Datos**: lo que tiene hoy (texto, foto, tipo, lugar, idiomas, contacto, visibilidad, disponibilidad, ubicación publicada, ubicación exacta si se puede conocer y fecha de creación).
+- **Historial**: quién, cuándo y qué cambió, de lo más reciente a lo más antiguo: creación, ediciones, contacto, disponibilidad, ocultar y mostrar, y las solicitudes sobre ese pin (en un pin de ficha, las de esa persona).
+
+Quién lo ve: quien puede gestionar pines (`pins.write`) donde está el pin; además, quien ya lee esa parte de la auditoría (`users.manage` para pines normales, `profiles.audit_read` para los de ficha). La ubicación exacta solo aparece para quien puede conocerla; para el resto se lee «Oculta».
+
+La creación queda registrada desde que existe este historial. La solicitud con la que se pidió un pin normal no queda enlazada con el pin que resultó. Un pin eliminado ya no tiene detalle: su rastro sigue en «Auditoría».
+
 ## Historial
 
 - 2026-12-05: el punto publicado pasa de 300-900 m a 1-2,4 km (círculo de 2,5 km); los pines existentes se
   movieron una vez.
 - 2026-12-05: ocultar pines (`pins.hide`).
 - 2026-12-05: disponibilidad de los pines.
+- 2026-12-05: detalle del pin en administración, con su historial de cambios.

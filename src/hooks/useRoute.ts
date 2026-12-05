@@ -157,11 +157,27 @@ export function useAdminUserId(): string | null {
   })
 }
 
+/** Segment of `#/admin/pines/p/<id>` (the detail of a pin). */
+const PIN = 'p'
+
+/** `#/admin/pines/p/<id>` -> the pin whose detail is open over the pins; null otherwise. */
+export function useAdminPinId(): string | null {
+  return useSyncExternalStore(subscribe, () => {
+    const [name, section, kind, id] = segments()
+    if (name !== 'admin' || section !== 'pines' || kind !== PIN || !id) return null
+    try {
+      return decodeURIComponent(id)
+    } catch {
+      return id
+    }
+  })
+}
+
 /** `#/admin/pines/<id>` -> the user whose profile is open over the pins; null otherwise. */
 export function useAdminPinUserId(): string | null {
   return useSyncExternalStore(subscribe, () => {
     const [name, section, id] = segments()
-    if (name !== 'admin' || section !== 'pines' || !id) return null
+    if (name !== 'admin' || section !== 'pines' || !id || id === PIN) return null
     try {
       return decodeURIComponent(id)
     } catch {

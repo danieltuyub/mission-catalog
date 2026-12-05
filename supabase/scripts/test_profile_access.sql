@@ -1254,6 +1254,35 @@ select pg_temp.ok(
   'each change of status is audited'
 );
 
+-- Pin history: for who manages the pin; the exact place only for who may know it.
+select pg_temp.root();
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select * from public.pin_history(pg_temp.kept('hide_pin')::uuid) $q$, 'forbidden');
+select pg_temp.act_as(null);
+select pg_temp.fails($q$ select * from public.pin_history(pg_temp.kept('hide_pin')::uuid) $q$, 'permission denied');
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.ok(
+  (select count(*) filter (where action = 'pin.created') = 1
+      and count(*) filter (where action in ('pin.hidden', 'pin.unhidden')) = 2
+   from public.pin_history(pg_temp.kept('hide_pin')::uuid)),
+  'managers read the whole history'
+);
+-- A profile pin that moved: reading the trail alone does not tell where.
+select pg_temp.root();
+select pg_temp.keep('moved_pin', id::text) from public.pins where profile_user_id is not null limit 1;
+select pg_temp.ok(pg_temp.kept('moved_pin') is not null, 'there is a profile pin to move');
+update public.pins set exact_lat = exact_lat + 0.5 where id = pg_temp.kept('moved_pin')::uuid;
+insert into public.roles (id, name_es, name_en) values ('qa_auditor', 'QA auditor', 'QA auditor');
+insert into public.role_permissions (role, permission) values ('qa_auditor', 'profiles.audit_read');
+insert into public.user_roles (user_id, role) values (pg_temp.u(14), 'qa_auditor');
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.ok(
+  (select bool_or(after ->> 'exact_lat' = 'hidden') and not bool_or(coalesce(jsonb_typeof(after -> 'exact_lat') = 'number', false))
+   from public.pin_history(pg_temp.kept('moved_pin')::uuid)),
+  'the exact place is masked for who only reads the trail'
+);
+select pg_temp.root();
+
 -- Published places stay inside the circle the map draws, and away from the real one.
 select pg_temp.ok(
   (select bool_and(d between 990 and 2500) from (

@@ -6,19 +6,8 @@ import { useRoles } from '../../hooks/useRoles'
 import { useUserDirectory } from '../../hooks/useUserDirectory'
 import { AUDIT_ACTIONS, PAGE_SIZES, listAuditLog, type AuditEntry } from '../../services/auditLog'
 import { ghostButton, inputClass } from './styles'
+import AuditChanges from './AuditChanges'
 import { Empty, LoadError, Loading } from './ui'
-
-const FIELDS = [
-  'name', 'responsible', 'description', 'details', 'started_at', 'country', 'region', 'city', 'phone', 'mail', 'status', 'title', 'kind',
-  'languages', 'image_path', 'exact_lat', 'exact_lng', 'first_name', 'last_name', 'language', 'role', 'banned_until', 'contact',
-  'requested_by', 'added', 'removed', 'year', 'place', 'email', 'roles', 'household', 'testimony', 'home_country', 'home_description',
-  'show_on_map', 'subject', 'permission', 'name_es', 'name_en', 'system', 'requestable', 'position', 'active', 'category',
-  'message', 'profile_user_id', 'requires_zone', 'countries', 'zones', 'skills', 'accepts_applications', 'note',
-] as const
-type Field = (typeof FIELDS)[number]
-const isField = (key: string): key is Field => (FIELDS as readonly string[]).includes(key)
-
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
 
 interface Filters {
   actorId: string
@@ -34,55 +23,6 @@ const NO_FILTERS: Filters = { actorId: '', action: '', from: '', to: '' }
 /** Smaller than the panel's buttons: it sits in every row of the log. */
 const rowButton =
   'inline-flex h-7 shrink-0 items-center rounded-full bg-white px-3 text-xs text-brand-primary ring-1 ring-black/10 hover:bg-brand-blush focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-sage'
-
-interface ChangesProps {
-  entry: AuditEntry
-  names: (id: string) => string
-  /** A role's name in the current language; its id once deleted. */
-  roleName: (id: string) => string
-}
-
-function Changes({ entry, names, roleName }: ChangesProps) {
-  const { t, i18n } = useTranslation('admin')
-  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
-  const keys = [...new Set([...Object.keys(entry.before ?? {}), ...Object.keys(entry.after ?? {})])]
-  if (keys.length === 0) return <p className="text-stone-500">{t('audit.noDetails')}</p>
-
-  const show = (key: string, value: unknown): string => {
-    if (value === null || value === undefined || value === '') return t('audit.empty')
-    if (key === 'role' && typeof value === 'string') return roleName(value)
-    if ((key === 'requested_by' || key === 'profile_user_id') && typeof value === 'string') return names(value)
-    if (key === 'roles' && Array.isArray(value) && value.length) return value.map((r) => roleName(String(r))).join(', ')
-    if (Array.isArray(value)) return value.length ? value.join(', ') : t('audit.empty')
-    if (typeof value === 'string' && ISO.test(value)) return when.format(new Date(value))
-    return typeof value === 'object' ? JSON.stringify(value) : String(value)
-  }
-
-  return (
-    <div className="grid gap-x-4 gap-y-2 sm:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)]">
-      <div aria-hidden="true" className="hidden text-xs font-medium uppercase tracking-wide text-stone-400 sm:contents">
-        <span />
-        <span>{t('audit.before')}</span>
-        <span>{t('audit.after')}</span>
-      </div>
-      <dl className="contents">
-      {keys.map((key) => (
-        <div key={key} className="contents">
-          <dt className="font-medium text-stone-700">{isField(key) ? t(`audit.fields.${key}`) : key}</dt>
-          <dd className="min-w-0 break-words text-stone-500">
-            <span className="text-xs text-stone-400 sm:hidden">{t('audit.before')}: </span>
-            {show(key, entry.before?.[key])}
-          </dd>
-          <dd className="min-w-0 break-words text-stone-800">
-            <span className="text-xs text-stone-400 sm:hidden">{t('audit.after')}: </span>
-            {show(key, entry.after?.[key])}
-          </dd>
-        </div>
-      ))}
-      </dl>
-    </div>
-  )
-}
 
 /** "Auditoría": who did what and when, newest first. The trail is written by the database; this only reads it. */
 export default function AuditSection() {
@@ -197,7 +137,7 @@ export default function AuditSection() {
                   </div>
                   {expanded && (
                     <div className="border-t border-stone-200 py-2 text-[13px]">
-                      <Changes entry={e} names={names} roleName={nameOfRole} />
+                      <AuditChanges entry={e} names={names} roleName={nameOfRole} />
                     </div>
                   )}
                 </li>

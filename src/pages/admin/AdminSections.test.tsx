@@ -88,6 +88,7 @@ vi.mock('../../services/pinService', () => ({
   deletePin: svc.deletePin,
   pinImageUrl: (p: string) => `https://img/${p}`,
 }))
+vi.mock('../../services/pinHistory', () => ({ listPinHistory: vi.fn() }))
 vi.mock('../../services/pinContacts', () => ({
   listPinContacts: svc.listPinContacts,
   setPinContact: svc.setPinContact,
@@ -132,6 +133,7 @@ import { listAuditLog } from '../../services/auditLog'
 import { listContactMessages, setContactRead } from '../../services/contactMessages'
 import PinRequestsSection from './PinRequestsSection'
 import PinsSection from './PinsSection'
+import { listPinHistory } from '../../services/pinHistory'
 import ProjectsAdminSection from './ProjectsAdminSection'
 import UsersSection from './UsersSection'
 
@@ -710,6 +712,30 @@ describe('PinsSection', () => {
     expect(screen.getByRole('button', { name: 'Mostrar Pozo' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Visibles' }))
     expect(screen.queryByText('Pozo')).not.toBeInTheDocument()
+  })
+
+  it('opens the detail of a pin with its data and its history', async () => {
+    svc.getPins.mockResolvedValue([pin])
+    svc.listPinLocations.mockResolvedValue(new Map([['k1', [1.00001, 2]]]))
+    vi.mocked(listPinHistory).mockResolvedValue([
+      { id: 1, createdAt: '2026-12-01T10:00:00Z', actorId: 'u2', actorEmail: 'leo@x.com', action: 'pin.updated', entityType: 'pin', entityId: null, entityLabel: null, before: { status: 'available' }, after: { status: 'paused' } },
+    ])
+    window.location.hash = '#/admin/pines'
+    render(<PinsSection />)
+    const link = await screen.findByRole('link', { name: 'Ver el detalle de Pozo' })
+    expect(link).toHaveAttribute('href', '#/admin/pines/p/k1')
+    act(() => {
+      window.location.hash = '#/admin/pines/p/k1'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    const detail = await screen.findByRole('article', { name: 'Pozo' })
+    await vi.waitFor(() => expect(detail).toHaveTextContent('1.00001, 2.00000'))
+    await userEvent.click(within(detail).getByRole('button', { name: 'Historial' }))
+    const history = await screen.findByRole('list', { name: 'Historial' })
+    expect(history).toHaveTextContent('Modificó un pin')
+    expect(history).toHaveTextContent('Leo')
+    expect(history).toHaveTextContent('En pausa')
+    expect(listPinHistory).toHaveBeenCalledWith('k1')
   })
 
   it('only lets a profile pin be deleted, hidden ones included', async () => {

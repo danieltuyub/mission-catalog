@@ -193,7 +193,24 @@
     "shownDone": "Pin visible again",
     "filterStatus": "Filter by availability",
     "allStatuses": "Any availability",
-    "statusOf": "Availability of {{title}}"
+    "statusOf": "Availability of {{title}}",
+    "detail": {
+      "open": "View details",
+      "openAria": "View details of {{title}}",
+      "tabs": "Pin sections",
+      "data": "Details",
+      "history": "History",
+      "noHistory": "No changes recorded yet.",
+      "notFound": "This pin is not available.",
+      "description": "Description",
+      "type": "Type",
+      "place": "Place",
+      "contact": "Contact",
+      "public": "Visible on the map",
+      "published": "Published location",
+      "exact": "Exact location",
+      "created": "Created"
+    }
   },
   "projects": {
     "label": "Projects",
@@ -328,7 +345,9 @@
       "project_application.rejected": "Rejected an application",
       "project_application.withdrawn": "Withdrew an application",
       "pin.hidden": "Hid a pin",
-      "pin.unhidden": "Showed a pin again"
+      "pin.unhidden": "Showed a pin again",
+      "pin.created": "Created a pin",
+      "profile_pin.created": "Published a profile pin"
     },
     "fields": {
       "name": "Name",
@@ -383,8 +402,10 @@
       "profile_user_id": "Profile user",
       "accepts_applications": "Takes applications",
       "skills": "Skills",
-      "note": "Note"
-    }
+      "note": "Note",
+      "reason": "Reason"
+    },
+    "hiddenValue": "Hidden"
   },
   "requestKinds": {
     "label": "Request type",
