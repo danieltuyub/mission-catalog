@@ -116,6 +116,47 @@ curl -X POST "$VITE_SUPABASE_URL/functions/v1/admin-create-user" \
   -d '{"email":"nuevo@example.com","password":"Temporal-123456","firstName":"Ana","lastName":"Paz","roles":["subscriber"]}'
 ```
 
+## Email
+
+The database queues emails (`email_outbox`); the `send-emails` Edge Function sends them over SMTP, called every minute by `pg_cron`. Set up once per Supabase project, after applying the migrations.
+
+1. **Secrets of the function.** Write them in a file outside the repo and load it:
+
+   ```
+   SMTP_HOST=smtp.example.com
+   SMTP_PORT=465
+   SMTP_USER=...
+   SMTP_PASS=...
+   MAIL_FROM=Mission Catalog <no-reply@example.com>
+   APP_URL=https://dev.example.com
+   CRON_SECRET=<a long random string>
+   # Development only: nobody else receives anything.
+   MAIL_ONLY_TO=you@example.com
+   ```
+
+   ```bash
+   npx supabase secrets set --env-file ~/mail-dev.env --project-ref <ref>
+   ```
+
+   Ports 25 and 587 are closed to Edge Functions. Changing secrets needs no redeploy.
+
+2. **Let the database call it** (SQL editor of that project), with the same `CRON_SECRET`:
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-emails', 'send_emails_url');
+   select vault.create_secret('<the CRON_SECRET>', 'send_emails_secret');
+   ```
+
+3. **Deploy** (the workflow does it on push; by hand):
+
+   ```bash
+   npx supabase functions deploy send-emails
+   ```
+
+4. **Check** with Admin → Correos → "Enviar correo de prueba". It does not go through the cron: to check step 2, look at `email_outbox` and at the function's logs once events exist.
+
+Invitations and password recovery are sent by Supabase Auth, with its own settings (Dashboard → Authentication → Emails → SMTP).
+
 ## Deploy (GitHub Actions + Caddy)
 
 `.github/workflows/deploy.yml`:
@@ -123,7 +164,7 @@ curl -X POST "$VITE_SUPABASE_URL/functions/v1/admin-create-user" \
 - **Every push (main, dev) and pull request to main:** `npm run lint`, `npx tsc -b`, `npm test`. The tests mock Supabase: no container or network needed (the workflow only sets dummy `VITE_SUPABASE_*` values, which the client requires to exist).
 - **Push to main or dev, after the checks pass:** builds with that target's `VITE_SUPABASE_*`, uploads `dist/` over SSH (rsync) to `<VPS_PATH>/releases/<commit>/` and then points `<VPS_PATH>/current` at it with an atomic rename. The 5 newest releases are kept (`RELEASES_TO_KEEP`), never the one in use.
 - **Manual run:** GitHub → Actions → "CI and deploy" → Run workflow, choosing the branch and the target. It runs the checks and publishes that branch.
-- **Not included:** migrations ("Migrations from GitHub", manual) and the Edge Function (by hand).
+- **Not included:** migrations ("Migrations from GitHub", manual) and the Edge Functions (their own workflow, `functions.yml`, runs when `supabase/functions` changes on `dev` or `main`).
 
 | Target | Published by | Settings | Folder on the VPS | Deploy user |
 | --- | --- | --- | --- | --- |

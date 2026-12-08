@@ -18,6 +18,7 @@ Acuerdos de funcionamiento: cómo se comporta la aplicación y por qué. El deta
 | [Menú de usuario](user-menu.md) | disponible |
 | [Página de inicio](home-page.md) | disponible |
 | [Pines](pins.md) | disponible |
+| [Correo y notificaciones](notifications.md) | acordado |
 
 ## Plantilla
 

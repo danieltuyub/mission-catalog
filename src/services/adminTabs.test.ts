@@ -7,7 +7,7 @@ const tabs = (...permissions: string[]) => adminTabsFor({ permissions }).slice(1
 
 describe('admin tabs', () => {
   it('gives admins every tab', () => {
-    expect(adminTabsFor(ADMIN)).toHaveLength(14)
+    expect(adminTabsFor(ADMIN)).toHaveLength(15)
   })
 
   it('keeps members without panel permissions out', () => {

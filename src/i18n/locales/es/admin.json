@@ -14,7 +14,8 @@
     "contacto": "Contacto",
     "auditoria": "Auditoría",
     "postulaciones": "Postulaciones",
-    "portada": "Página de inicio"
+    "portada": "Página de inicio",
+    "correos": "Correos"
   },
   "pending_one": "{{count}} pendiente",
   "pending_other": "{{count}} pendientes",
@@ -646,5 +647,16 @@
     "notOpen_other": "{{count}} proyectos elegidos no están abiertos.",
     "removeNotOpen_one": "Quitarlo",
     "removeNotOpen_other": "Quitarlos"
+  },
+  "emails": {
+    "testTitle": "Correo de prueba",
+    "testHint": "Envía un correo a tu propia dirección para comprobar que el servidor de correo funciona.",
+    "send": "Enviar correo de prueba",
+    "sending": "Enviando…",
+    "result": {
+      "sent": "Enviado a {{to}}. Revisa también la carpeta de spam.",
+      "skipped": "No se envió.",
+      "failed": "No se pudo enviar."
+    }
   }
 }

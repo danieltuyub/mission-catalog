@@ -1292,6 +1292,39 @@ select pg_temp.ok(
   'pins are published 1 - 2.4 km away'
 );
 
+-- Emails: only the database queues them, only `notifications.manage` asks for a test, only the sender takes them.
+select pg_temp.act_as(pg_temp.u(14));
+select pg_temp.fails($q$ select public.queue_test_email() $q$, 'forbidden');
+select pg_temp.fails($q$ select public.notify(pg_temp.u(14), 'system.test') $q$, 'permission denied');
+select pg_temp.fails($q$ select * from public.claim_emails() $q$, 'permission denied');
+select pg_temp.fails($q$ select * from public.email_outbox $q$, 'permission denied');
+select pg_temp.act_as(pg_temp.u(4));
+select pg_temp.keep('mail', public.queue_test_email()::text);
+select pg_temp.root();
+select pg_temp.ok(
+  (select count(*) = 1 and bool_and(email <> '' and subject <> '' and attempts = 1) from public.claim_emails(20, pg_temp.kept('mail')::bigint)),
+  'the sender takes it with its address and template'
+);
+select pg_temp.ok(not exists (select 1 from public.claim_emails(20, pg_temp.kept('mail')::bigint)), 'nobody takes it twice');
+select public.finish_email(pg_temp.kept('mail')::bigint, 'failed', 'boom');
+select pg_temp.ok(
+  (select status = 'queued' and error = 'boom' and send_after > now() from public.email_outbox where id = pg_temp.kept('mail')::bigint),
+  'a failure waits for another try'
+);
+-- What a person turns off is not queued, unless it is mandatory.
+insert into public.notification_types (key, category) values ('qa.optional', 'activity');
+select pg_temp.ok(public.notify(pg_temp.u(14), 'qa.optional', '{}', 'qa:1') is not null, 'optional types are on by default');
+select pg_temp.ok(public.notify(pg_temp.u(14), 'qa.optional', '{}', 'qa:1') is null, 'one waiting email per thing');
+insert into public.notification_preferences (user_id, key) values (pg_temp.u(14), 'qa.optional');
+select pg_temp.ok(public.notify(pg_temp.u(14), 'qa.optional') is null, 'turned off by the person');
+delete from public.notification_preferences where user_id = pg_temp.u(14);
+update public.email_settings set unsubscribed_all = true where user_id = pg_temp.u(14);
+select pg_temp.ok(public.notify(pg_temp.u(14), 'qa.optional') is null, 'unsubscribed from everything optional');
+select pg_temp.ok(public.notify(pg_temp.u(14), 'system.test') is not null, 'mandatory ones still go');
+update public.notification_types set enabled = false where key = 'system.test';
+select pg_temp.ok(public.notify(pg_temp.u(4), 'system.test') is null, 'a type switched off sends nothing');
+select public.dispatch_emails() where false;
+
 select 'all access tests passed' as result;
 
 rollback;

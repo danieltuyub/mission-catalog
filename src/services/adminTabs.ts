@@ -29,6 +29,7 @@ const TABS: readonly AdminTab[] = [
   { id: 'zonas', group: 'personas', permissions: ['*'] },
   { id: 'mensajes', group: 'comunicacion', permissions: ['messages.moderate'] },
   { id: 'contacto', group: 'comunicacion', permissions: ['messages.moderate'] },
+  { id: 'correos', group: 'comunicacion', permissions: ['notifications.manage'] },
   { id: 'auditoria', group: 'sistema', permissions: ['users.manage', 'profiles.audit_read'] },
 ]
 
