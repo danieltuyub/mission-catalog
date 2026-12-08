@@ -49,4 +49,4 @@ jobs:
           cache: npm
       # Scripts on: the `supabase` package downloads its CLI binary when it installs.
       - run: npm ci
-      - run: npx supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+      - run: npx supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
