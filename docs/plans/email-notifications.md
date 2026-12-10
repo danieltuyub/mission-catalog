@@ -1,6 +1,6 @@
 # Correo y notificaciones
 
-Estado: fases 0 y 1 hechas. Fecha: 2026-12-08.
+Estado: fases 0 a 2 hechas; en pausa desde 2026-12-10.
 
 ## Solicitud de cuenta (decidido 2026-12-07)
 
@@ -127,7 +127,7 @@ Cada una se puede desplegar sola, con su commit, pruebas y `docs/product/notific
 
 - [x] 0. Configurar el SMTP propio en dev y comprobar el puerto desde una función.
 - [x] 1. Base: tablas, `notify`, `send-emails`, cron, «Enviar prueba» y despliegue automático de funciones.
-- [ ] 2. Eventos: pines, postulaciones, mensajes, contraseña.
+- [x] 2. Eventos: pines, postulaciones, mensajes, contraseña.
 - [ ] 3. Preferencias en la cuenta y baja desde el correo.
 - [ ] 4. Administración: tipos, plantillas, registro.
 - [ ] 5. Solicitud de cuenta e invitación por correo.

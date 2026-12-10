@@ -1325,6 +1325,62 @@ update public.notification_types set enabled = false where key = 'system.test';
 select pg_temp.ok(public.notify(pg_temp.u(4), 'system.test') is null, 'a type switched off sends nothing');
 select public.dispatch_emails() where false;
 
+-- Events: each one queues its email for the right person.
+select pg_temp.root();
+update public.notification_types set enabled = true;
+delete from public.email_settings where user_id in (pg_temp.u(14), pg_temp.u(15));
+delete from public.email_outbox;
+create function pg_temp.mails(uid uuid, k text) returns int language sql stable
+as $$ select count(*)::int from public.email_outbox where user_id = uid and key = k $$;
+
+select pg_temp.keep('mail_req', gen_random_uuid()::text);
+insert into public.pin_requests (id, requested_by, title, lat, lng) values (pg_temp.kept('mail_req')::uuid, pg_temp.u(14), 'QA correo', 19, -99);
+update public.pin_requests set status = 'rejected' where id = pg_temp.kept('mail_req')::uuid;
+select pg_temp.ok(
+  (select data ->> 'title' = 'QA correo' from public.email_outbox where user_id = pg_temp.u(14) and key = 'pin_request.rejected'),
+  'a resolved pin request tells who asked'
+);
+
+insert into public.project_applications (project_id, user_id, message)
+select id, pg_temp.u(14), 'QA correo' from public.projects
+where id not in (select project_id from public.project_applications where user_id = pg_temp.u(14)) limit 1;
+update public.project_applications set status = 'in_review' where user_id = pg_temp.u(14) and message = 'QA correo';
+update public.project_applications set status = 'approved' where user_id = pg_temp.u(14) and message = 'QA correo';
+select pg_temp.ok(
+  pg_temp.mails(pg_temp.u(14), 'application.in_review') = 1 and pg_temp.mails(pg_temp.u(14), 'application.approved') = 1,
+  'each step of an application is told'
+);
+
+update public.pins set status = 'available' where id = pg_temp.kept('hide_pin')::uuid;
+select pg_temp.act_as(pg_temp.u(14));
+insert into public.messages (pin_id, body) values (pg_temp.kept('hide_pin')::uuid, 'QA uno');
+insert into public.messages (pin_id, body) values (pg_temp.kept('hide_pin')::uuid, 'QA dos');
+select pg_temp.root();
+select pg_temp.ok(
+  (select count(*) = 1 and bool_and(send_after = now() + interval '5 minutes') from public.email_outbox
+   where user_id = pg_temp.u(15) and key = 'message.received'),
+  'one email per conversation, after a wait'
+);
+update public.email_outbox set status = 'sent', sent_at = now() where key = 'message.received';
+select pg_temp.act_as(pg_temp.u(14));
+insert into public.messages (pin_id, body) values (pg_temp.kept('hide_pin')::uuid, 'QA tres');
+select pg_temp.root();
+select pg_temp.keep('mail', id::text) from public.email_outbox where key = 'message.received' and status = 'queued';
+select pg_temp.ok(
+  (select send_after = now() + interval '1 hour' from public.email_outbox where id = pg_temp.kept('mail')::bigint),
+  'the next one waits an hour'
+);
+update public.email_outbox set send_after = now() where id = pg_temp.kept('mail')::bigint;
+update public.messages set read_at = now() where recipient_id = pg_temp.u(15);
+select pg_temp.ok(not exists (select 1 from public.claim_emails(20, pg_temp.kept('mail')::bigint)), 'read before it left');
+select pg_temp.ok((select status = 'skipped' from public.email_outbox where id = pg_temp.kept('mail')::bigint), 'and left as skipped');
+
+update auth.users set encrypted_password = 'qa-first' where id = pg_temp.u(14);
+update auth.users set encrypted_password = 'qa-first' where id = pg_temp.u(14);
+select pg_temp.ok(pg_temp.mails(pg_temp.u(14), 'security.password_changed') = 0, 'a first password is not a change');
+update auth.users set encrypted_password = 'qa-second' where id = pg_temp.u(14);
+select pg_temp.ok(pg_temp.mails(pg_temp.u(14), 'security.password_changed') = 1, 'a new password is told');
+
 select 'all access tests passed' as result;
 
 rollback;
